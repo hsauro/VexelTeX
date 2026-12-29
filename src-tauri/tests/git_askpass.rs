@@ -1,14 +1,14 @@
-//! The Git sign-in prompt end to end: the real `git`, the real KernTeX
+//! The Git sign-in prompt end to end: the real `git`, the real VexelTeX
 //! executable as `GIT_ASKPASS` helper (`main.rs` → `askpass::helper_main`),
 //! and the prompt server inside the app (core/askpass.rs).
 
-use kerntex_lib::core::askpass::{self, Answer, Outcome, Prompt, PromptKind};
-use kerntex_lib::core::git::{self, GitCancel};
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex, Once};
+use vexeltex_lib::core::askpass::{self, Answer, Outcome, Prompt, PromptKind};
+use vexeltex_lib::core::git::{self, GitCancel};
 
 fn has_git() -> bool {
     Command::new("git").arg("--version").stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
@@ -16,7 +16,7 @@ fn has_git() -> bool {
 
 fn tmp(name: &str) -> PathBuf {
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let d = std::env::temp_dir().join(format!("kerntex-askpass-{name}-{}-{nanos}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("vexeltex-askpass-{name}-{}-{nanos}", std::process::id()));
     std::fs::create_dir_all(&d).unwrap();
     d
 }
@@ -35,7 +35,7 @@ fn isolate_git() {
         for v in ["NO_PROXY", "no_proxy"] {
             std::env::set_var(v, "127.0.0.1,localhost");
         }
-        git::set_askpass_helper(PathBuf::from(env!("CARGO_BIN_EXE_kerntex")));
+        git::set_askpass_helper(PathBuf::from(env!("CARGO_BIN_EXE_vexeltex")));
     });
 }
 
@@ -45,7 +45,7 @@ fn run_git(dir: &Path, args: &[&str]) {
 }
 
 /// `git credential fill` with no helper configured asks `GIT_ASKPASS` for the
-/// username and the password; KernTeX's helper gets both from the server.
+/// username and the password; VexelTeX's helper gets both from the server.
 #[test]
 fn git_gets_the_answers_through_the_helper() {
     if !has_git() {
@@ -70,7 +70,7 @@ fn git_gets_the_answers_through_the_helper() {
     let mut child = Command::new("git")
         .current_dir(&dir)
         .args(["credential", "fill"])
-        .envs(server.env(Path::new(env!("CARGO_BIN_EXE_kerntex"))))
+        .envs(server.env(Path::new(env!("CARGO_BIN_EXE_vexeltex"))))
         .env("GIT_TERMINAL_PROMPT", "0")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -93,7 +93,7 @@ fn git_gets_the_answers_through_the_helper() {
     let mut child = Command::new("git")
         .current_dir(&dir)
         .args(["credential", "fill"])
-        .envs(server.env(Path::new(env!("CARGO_BIN_EXE_kerntex"))))
+        .envs(server.env(Path::new(env!("CARGO_BIN_EXE_vexeltex"))))
         .env("GIT_TERMINAL_PROMPT", "0")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

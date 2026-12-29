@@ -11,12 +11,12 @@ test("MSIX version has four parts ending in 0", () => {
 });
 
 test("identity comes from env, else placeholders", () => {
-  const real = identityFromEnv({ MSIX_IDENTITY_NAME: "123Nico.KernTeX", MSIX_PUBLISHER: "CN=ABC", MSIX_PUBLISHER_DISPLAY_NAME: "Nicolas Sauer" });
+  const real = identityFromEnv({ MSIX_IDENTITY_NAME: "123Nico.VexelTeX", MSIX_PUBLISHER: "CN=ABC", MSIX_PUBLISHER_DISPLAY_NAME: "Nicolas Sauer" });
   assert.equal(real.storeReady, true);
-  assert.equal(real.IDENTITY_NAME, "123Nico.KernTeX");
-  const partial = identityFromEnv({ MSIX_IDENTITY_NAME: "123Nico.KernTeX", MSIX_PUBLISHER: " " });
+  assert.equal(real.IDENTITY_NAME, "123Nico.VexelTeX");
+  const partial = identityFromEnv({ MSIX_IDENTITY_NAME: "123Nico.VexelTeX", MSIX_PUBLISHER: " " });
   assert.equal(partial.storeReady, false);
-  assert.equal(partial.PUBLISHER, "CN=KernTeX Development");
+  assert.equal(partial.PUBLISHER, "CN=VexelTeX Development");
 });
 
 test("manifest template renders every placeholder and escapes XML", () => {

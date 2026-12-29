@@ -55,7 +55,7 @@ jobs:
               echo
               cat .github/release-download.md
             } > "$RUNNER_TEMP/body.md"
-            id=$(gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f name="KernTeX $TAG" -F body=@"$RUNNER_TEMP/body.md" -F draft=true --jq .id)
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f name="VexelTeX $TAG" -F body=@"$RUNNER_TEMP/body.md" -F draft=true --jq .id)
           fi
           echo "release_id=$id" >> "$GITHUB_OUTPUT"
 
@@ -74,7 +74,7 @@ jobs:
             target: x86_64-apple-darwin
     runs-on: ${{ matrix.os }}
     env:
-      # Sidecars (Tectonic, kerntex-mcp) and the app are built for this target; empty = the runner's own.
+      # Sidecars (Tectonic, vexeltex-mcp) and the app are built for this target; empty = the runner's own.
       TAURI_TARGET_TRIPLE: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@v7
@@ -113,7 +113,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run setup:tectonic
 
-      - name: Build kerntex-mcp (lets AI assistants connect)
+      - name: Build vexeltex-mcp (lets AI assistants connect)
         run: npm run build:mcp
 
       # Uploads the installers to the draft from the job above; a plain manual build has none.
@@ -138,7 +138,7 @@ jobs:
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v7
         with:
-          name: KernTeX-msix
+          name: VexelTeX-msix
           path: ${{ steps.msix.outputs.msix }}
 
       - name: Attach the MSIX to the release

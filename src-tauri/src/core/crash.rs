@@ -1,6 +1,6 @@
 //! Crash reports that stay on this computer.
 //!
-//! KernTeX sends nothing anywhere (no telemetry). When it panics, or on Windows
+//! VexelTeX sends nothing anywhere (no telemetry). When it panics, or on Windows
 //! when it hits an unhandled native exception, it writes a short text report into
 //! `<local data>/crashes/`. On the next start the app offers to open a GitHub issue
 //! with it ("Report a problem"); the user sees and sends it themselves.
@@ -68,7 +68,7 @@ pub fn record_error(what: &str, detail: &str) {
 
 fn header() -> String {
     let secs = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    format!("KernTeX {}\nOS: {} {}\nTime: {secs} (Unix)\n", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH)
+    format!("VexelTeX {}\nOS: {} {}\nTime: {secs} (Unix)\n", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH)
 }
 
 fn write_report(body: &str) -> std::io::Result<PathBuf> {
@@ -179,7 +179,7 @@ mod tests {
 
     #[test]
     fn unseen_reports_are_returned_once_newest_first() {
-        let dir = std::env::temp_dir().join(format!("kerntex-crash-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("vexeltex-crash-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("crash-100.txt"), "old").unwrap();
@@ -194,7 +194,7 @@ mod tests {
 
     #[test]
     fn only_the_newest_reports_are_kept() {
-        let dir = std::env::temp_dir().join(format!("kerntex-crash-prune-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("vexeltex-crash-prune-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         for n in 1..=(KEEP as u32 + 3) {

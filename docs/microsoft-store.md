@@ -1,6 +1,6 @@
 # Publishing to the Microsoft Store
 
-The release workflow builds an **MSIX package** (`KernTeX_<version>_x64.msix`) next to the `.exe`/`.msi` installers and attaches it to the GitHub release. That package is what you upload to Partner Center.
+The release workflow builds an **MSIX package** (`VexelTeX_<version>_x64.msix`) next to the `.exe`/`.msi` installers and attaches it to the GitHub release. That package is what you upload to Partner Center.
 
 ## Signing
 
@@ -8,7 +8,7 @@ The release workflow builds an **MSIX package** (`KernTeX_<version>_x64.msix`) n
 
 ## One-time setup
 
-1. **Reserve the name** in [Partner Center](https://partner.microsoft.com/dashboard) → *Apps and games* → *New product* → *MSIX or PWA app* → name `KernTeX`.
+1. **Reserve the name** in [Partner Center](https://partner.microsoft.com/dashboard) → *Apps and games* → *New product* → *MSIX or PWA app* → name `VexelTeX`.
 2. Open the new product → *Product management* → **Product identity**. Copy three values:
 
    | Partner Center field | GitHub variable |
@@ -41,7 +41,7 @@ One-time setup:
 
 1. **Entra ID app** (lets the workflow sign in): Partner Center → ⚙️ *Account settings* → *User management* → *Microsoft Entra applications* → **Create Azure AD application** (role *Manager*). Note the *Tenant ID* and *Client ID*, then *Add new key* and copy the secret (shown once; it expires, renew it before then).
 2. **Seller ID**: Partner Center → *Account settings* → *Legal info* → *Developer* → *Seller ID*.
-3. **Product ID**: the 12-character Store ID of KernTeX (*Product management → Product identity*, e.g. `9NXXXXXXXXXX`).
+3. **Product ID**: the 12-character Store ID of VexelTeX (*Product management → Product identity*, e.g. `9NXXXXXXXXXX`).
 4. In GitHub, *Settings → Environments* → create **`microsoft-store`** (optionally with yourself as required reviewer, so each submission waits for a click) and add:
 
    | Kind | Name | Value |
@@ -56,11 +56,11 @@ One-time setup:
 
 **What's new in this version:** each release body starts with a *What's new* section listing the commits since the previous tag. Edit it in the draft release before publishing if you like; the Store gets that section as plain text (all languages, at most 1500 characters). A release without the section keeps the Store's previous text, and if setting it fails, the update is submitted anyway (with a warning in the run).
 
-Only one submission can be in progress at a time: if the previous one is still in certification, the run fails and can be re-run later. Updates via the CLI work for free products only (KernTeX is free).
+Only one submission can be in progress at a time: if the previous one is still in certification, the run fails and can be re-run later. Updates via the CLI work for free products only (VexelTeX is free).
 
 ## Things to know
 
-- **Capability `runFullTrust`:** KernTeX is a classic desktop app (it reads and writes the folders you open and runs the TeX engine), so the package declares `runFullTrust`. Partner Center asks why — answer: "LaTeX editor that opens user-chosen project folders and runs a bundled TeX engine (Tectonic) as a separate process."
+- **Capability `runFullTrust`:** VexelTeX is a classic desktop app (it reads and writes the folders you open and runs the TeX engine), so the package declares `runFullTrust`. Partner Center asks why — answer: "LaTeX editor that opens user-chosen project folders and runs a bundled TeX engine (Tectonic) as a separate process."
 - **WebView2:** the UI uses Microsoft Edge WebView2, which ships with Windows 11 and up-to-date Windows 10.
 - **App data:** MSIX redirects writes to `%LOCALAPPDATA%` into a per-app location, so Tectonic's package cache is removed cleanly when the app is uninstalled. Projects stay where the user saved them (usually *Documents*).
 - **Updates:** the Store updates the app automatically; no auto-updater is needed for Store installs.

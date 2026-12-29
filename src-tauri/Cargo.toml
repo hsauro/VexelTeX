@@ -2,21 +2,20 @@
 members = ["mcp-proxy", "ffi"]
 
 [package]
-name = "kerntex"
+name = "vexeltex"
 version = "0.8.2"
 description = "A fast, modern, local LaTeX editor"
-authors = ["Nicolas Sauer"]
+authors = ["VexelTeX contributors", "Nicolas Sauer (KernTeX, the original)"]
 license = "MIT"
-repository = "https://github.com/nicolasasauer/kerntex"
 edition = "2021"
 rust-version = "1.92"
 
 [lib]
-name = "kerntex_lib"
+name = "vexeltex_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [[bin]]
-name = "kerntex"
+name = "vexeltex"
 path = "src/main.rs"
 required-features = ["app"]
 
@@ -24,7 +23,7 @@ required-features = ["app"]
 default = ["app"]
 # The Tauri app (`commands`, `run`). Without it only `core` and `mcp` are
 # built: that is what the Flutter shell links through `ffi/` (docs/flutter.md).
-app = ["dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-plugin-opener", "dep:tauri-build", "dep:gtk"]
+app = ["dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-plugin-opener", "dep:tauri-plugin-window-state", "dep:tauri-build", "dep:gtk"]
 # Android end-to-end tests (scripts/android/e2e.mjs) drive the WebView over
 # the DevTools protocol; only test builds enable this.
 e2e = ["app", "tauri/devtools"]
@@ -53,7 +52,7 @@ typst-layout = "0.15.1"
 typst-ide = "0.15.1"
 rmcp = { version = "3.11", default-features = false, features = ["server", "macros"] }
 tokio-util = "0.7"
-kerntex-mcp = { path = "mcp-proxy" }
+vexeltex-mcp = { path = "mcp-proxy" }
 interprocess = { version = "2.4", features = ["tokio"] }
 schemars = "1"
 tokio = { version = "1", features = ["rt", "macros", "io-util", "sync", "time"] }
@@ -73,6 +72,8 @@ ignore = "0.4"
 gtk = { version = "0.19", optional = true }
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
+# The window opens where it was closed, at the same size.
+tauri-plugin-window-state = { version = "2", optional = true }
 # Android has no system trash; core::project keeps its own (see trash_dir).
 trash = "5"
 

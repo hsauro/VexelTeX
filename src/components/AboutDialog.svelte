@@ -1,34 +1,26 @@
 <script lang="ts">
   import Modal from "./Modal.svelte";
-  import Bug from "@lucide/svelte/icons/bug";
-  import CodeXml from "@lucide/svelte/icons/code-xml";
-  import Shield from "@lucide/svelte/icons/shield";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
   import { ui } from "../lib/commands.svelte";
   import { openUrl } from "../lib/api";
-  import { APP_VERSION, CREDITS, LINKS, reportProblemUrl } from "../lib/about";
+  import { APP_VERSION, CREDITS, ORIGINAL } from "../lib/about";
   import logoSvg from "../../assets/logo/logo.svg?raw";
+  import license from "../../LICENSE?raw";
 </script>
 
-<Modal title="About KernTeX" width={480} onClose={() => (ui.about = false)}>
+<Modal title="About VexelTeX" width={480} onClose={() => (ui.about = false)}>
   <div class="body">
     <header>
       <span class="logo" aria-hidden="true">{@html logoSvg}</span>
       <div>
-        <h3>KernTeX <span class="ver">{APP_VERSION}</span></h3>
+        <h3>VexelTeX <span class="ver">{APP_VERSION}</span></h3>
         <p class="muted">A fast, modern, local LaTeX editor. Free and open source, written in Rust.</p>
       </div>
     </header>
 
-    <div class="actions">
-      <button class="btn primary" onclick={() => openUrl(reportProblemUrl())}>
-        <Bug size={14} /> Report a problem
-      </button>
-      <button class="btn" onclick={() => openUrl(LINKS.repo)}><CodeXml size={14} /> Source on GitHub</button>
-      <button class="btn" onclick={() => openUrl(LINKS.releases)}><Sparkles size={14} /> What's new</button>
-      <button class="btn" onclick={() => openUrl(LINKS.privacy)}><Shield size={14} /> Privacy</button>
-    </div>
-    <p class="note muted">“Report a problem” opens GitHub with your KernTeX version, system and engine already filled in — nothing is sent before you submit it.</p>
+    <p class="origin">
+      VexelTeX is derived from <button class="link" onclick={() => openUrl(ORIGINAL.url)}>{ORIGINAL.name}</button> by {ORIGINAL.author}.
+      It is developed independently and isn't affiliated with or endorsed by the original project.
+    </p>
 
     <section>
       <h4>Built with</h4>
@@ -42,10 +34,10 @@
       </ul>
     </section>
 
-    <footer class="muted">
-      © 2026 Nicolas Sauer ·
-      <button class="link" onclick={() => openUrl(LINKS.license)}>MIT License</button>
-    </footer>
+    <details class="license">
+      <summary>MIT License</summary>
+      <pre>{license}</pre>
+    </details>
   </div>
 </Modal>
 
@@ -82,19 +74,15 @@
     margin: var(--space-1) 0 0;
     line-height: 1.45;
   }
-  .actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-2);
-    margin-top: var(--space-4);
+  .origin {
+    margin: var(--space-4) 0 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    line-height: 1.5;
   }
-  .actions .btn {
-    justify-content: center;
-  }
-  .note {
-    font-size: var(--text-sm);
-    margin: var(--space-2) 0 0;
-    line-height: 1.45;
+  .origin .link {
+    text-decoration: underline;
   }
   section {
     margin-top: var(--space-4);
@@ -136,8 +124,17 @@
   .link:hover {
     text-decoration: underline;
   }
-  footer {
+  .license {
     margin-top: var(--space-4);
     font-size: var(--text-sm);
+  }
+  .license summary {
+    cursor: pointer;
+    color: var(--text-muted);
+  }
+  .license pre {
+    white-space: pre-wrap;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
   }
 </style>

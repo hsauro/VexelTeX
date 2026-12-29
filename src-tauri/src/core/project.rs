@@ -11,8 +11,8 @@ use serde::Serialize;
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 
-/// Folder KernTeX writes build output into (inside the project).
-pub const BUILD_DIR: &str = ".kerntex";
+/// Folder VexelTeX writes build output into (inside the project).
+pub const BUILD_DIR: &str = ".vexeltex";
 
 pub(crate) const SKIP_DIRS: &[&str] = &[".git", ".svn", "node_modules", BUILD_DIR, ".vscode", ".idea"];
 
@@ -94,7 +94,7 @@ pub fn resolve(root: &Path, rel: &str) -> Result<PathBuf> {
             _ => {
                 return Err(AppError::new(ErrorSource::App, "Path outside the project was refused")
                     .detail(rel.to_string())
-                    .hint("KernTeX only reads and writes files inside the open project folder. Use a path relative to the project root."))
+                    .hint("VexelTeX only reads and writes files inside the open project folder. Use a path relative to the project root."))
             }
         }
     }
@@ -371,7 +371,7 @@ pub fn read_text(root: &Path, rel: &str) -> Result<String> {
     }
     String::from_utf8(bytes).map_err(|_| {
         AppError::new(ErrorSource::FileSystem, format!("“{rel}” isn't a text file"))
-            .hint("KernTeX can only edit UTF-8 text. If this is an older Latin-1 file, convert it to UTF-8 (most editors offer “Save with encoding”).")
+            .hint("VexelTeX can only edit UTF-8 text. If this is an older Latin-1 file, convert it to UTF-8 (most editors offer “Save with encoding”).")
     })
 }
 
@@ -415,8 +415,8 @@ pub fn write_text(root: &Path, rel: &str, content: &str) -> Result<()> {
                 return Err(AppError::new(ErrorSource::FileSystem, format!("“{rel}” is read-only"))
                     .detail(abs.display().to_string())
                     .hint(
-                        "KernTeX didn't save. Make the file writable (file properties or chmod u+w), or save your text under another name.",
-                    ));
+                    "VexelTeX didn't save. Make the file writable (file properties or chmod u+w), or save your text under another name.",
+                ));
             }
         }
     }
@@ -434,13 +434,13 @@ pub fn write_text(root: &Path, rel: &str, content: &str) -> Result<()> {
     })
 }
 
-/// `main.tex` → `main.tex.<pid>-<n>.kerntex-tmp`, unique within this run.
+/// `main.tex` → `main.tex.<pid>-<n>.vexeltex-tmp`, unique within this run.
 fn temp_path(abs: &Path) -> PathBuf {
     use std::sync::atomic::{AtomicU64, Ordering};
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let n = NEXT.fetch_add(1, Ordering::Relaxed);
     let mut name = abs.file_name().map(|n| n.to_os_string()).unwrap_or_default();
-    name.push(format!(".{}-{n}.kerntex-tmp", std::process::id()));
+    name.push(format!(".{}-{n}.vexeltex-tmp", std::process::id()));
     abs.with_file_name(name)
 }
 
@@ -473,14 +473,14 @@ pub fn write_text_checked(root: &Path, rel: &str, content: &str, expected: Optio
         let abs = resolve(root, rel)?;
         match fs::read(&abs) {
             Ok(bytes) if content_tag(&bytes) != expected => {
-                return Err(AppError::new(ErrorSource::FileSystem, format!("“{rel}” was changed outside KernTeX"))
-                    .detail("Saving would overwrite those changes, so KernTeX didn't save.")
+                return Err(AppError::new(ErrorSource::FileSystem, format!("“{rel}” was changed outside VexelTeX"))
+                    .detail("Saving would overwrite those changes, so VexelTeX didn't save.")
                     .hint("Choose which version to keep: compare them, keep yours, or load the version on disk.")
                     .code(CHANGED_ON_DISK))
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                return Err(AppError::new(ErrorSource::FileSystem, format!("“{rel}” was deleted outside KernTeX"))
-                    .detail("KernTeX didn't save, so the file stays deleted for now.")
+                return Err(AppError::new(ErrorSource::FileSystem, format!("“{rel}” was deleted outside VexelTeX"))
+                    .detail("VexelTeX didn't save, so the file stays deleted for now.")
                     .hint("Keep your version to save it again, or close the file.")
                     .code(DELETED_ON_DISK))
             }
@@ -542,11 +542,11 @@ pub fn trash(root: &Path, rel: &str) -> Result<()> {
 }
 
 /// Android has no system trash: deleted files move to the app's own trash
-/// folder (`KERNTEX_TRASH_DIR`, set at start-up), `<unix-seconds>-<name>`.
+/// folder (`VEXELTEX_TRASH_DIR`, set at start-up), `<unix-seconds>-<name>`.
 /// Entries older than 30 days are removed by [`purge_app_trash`].
 #[cfg(target_os = "android")]
 fn app_trash(abs: &Path) -> std::result::Result<(), String> {
-    let dir = std::env::var_os("KERNTEX_TRASH_DIR").map(PathBuf::from).ok_or("no trash folder configured")?;
+    let dir = std::env::var_os("VEXELTEX_TRASH_DIR").map(PathBuf::from).ok_or("no trash folder configured")?;
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     let name = abs.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "item".into());
@@ -648,7 +648,7 @@ mod tests {
     use super::*;
 
     fn tmp() -> PathBuf {
-        let d = std::env::temp_dir().join(format!("kerntex-test-{}-{}", std::process::id(), rand_suffix()));
+        let d = std::env::temp_dir().join(format!("vexeltex-test-{}-{}", std::process::id(), rand_suffix()));
         fs::create_dir_all(&d).unwrap();
         d
     }
@@ -713,7 +713,7 @@ mod tests {
         let root = tmp();
         write_text(&root, "a.tex", "hällo").unwrap();
         assert_eq!(read_text(&root, "a.tex").unwrap(), "hällo");
-        assert!(!root.join("a.tex.kerntex-tmp").exists());
+        assert!(!root.join("a.tex.vexeltex-tmp").exists());
         fs::remove_dir_all(root).ok();
     }
 

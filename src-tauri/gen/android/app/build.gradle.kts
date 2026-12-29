@@ -16,18 +16,18 @@ val tauriProperties = Properties().apply {
 
 // Release signing comes from the environment (GitHub Actions secrets, see
 // docs/android.md). Without it, release builds stay unsigned.
-val keystorePath: String? = System.getenv("KERNTEX_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+val keystorePath: String? = System.getenv("VEXELTEX_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
 
 android {
     compileSdk = 36
-    namespace = "io.github.nicolasasauer.kerntex"
+    namespace = "org.vexeltex.editor"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "io.github.nicolasasauer.kerntex"
+        applicationId = "org.vexeltex.editor"
         minSdk = 24
         targetSdk = 36
-        // CI sets KERNTEX_VERSION_CODE so every Play upload gets a higher code.
-        versionCode = System.getenv("KERNTEX_VERSION_CODE")?.takeIf { it.isNotBlank() }?.toInt()
+        // CI sets VEXELTEX_VERSION_CODE so every Play upload gets a higher code.
+        versionCode = System.getenv("VEXELTEX_VERSION_CODE")?.takeIf { it.isNotBlank() }?.toInt()
             ?: tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
     }
@@ -35,9 +35,9 @@ android {
         if (keystorePath != null) {
             create("release") {
                 storeFile = file(keystorePath)
-                storePassword = System.getenv("KERNTEX_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("KERNTEX_KEY_ALIAS")
-                keyPassword = System.getenv("KERNTEX_KEY_PASSWORD") ?: System.getenv("KERNTEX_KEYSTORE_PASSWORD")
+                storePassword = System.getenv("VEXELTEX_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("VEXELTEX_KEY_ALIAS")
+                keyPassword = System.getenv("VEXELTEX_KEY_PASSWORD") ?: System.getenv("VEXELTEX_KEYSTORE_PASSWORD")
             }
         }
     }

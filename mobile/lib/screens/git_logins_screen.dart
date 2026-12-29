@@ -9,7 +9,7 @@ import '../backend/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
-/// The Git sign-ins KernTeX keeps on this device (there is no system
+/// The Git sign-ins VexelTeX keeps on this device (there is no system
 /// credential manager): “Sign in with GitHub”, or a user name and access
 /// token per server.
 class GitLoginsScreen extends StatefulWidget {
@@ -168,7 +168,7 @@ class _GithubDialogState extends State<_GithubDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Enter this code on github.com to let KernTeX pull and push your repositories:', style: TextStyle(color: c.textMuted)),
+                Text('Enter this code on github.com to let VexelTeX pull and push your repositories:', style: TextStyle(color: c.textMuted)),
                 const SizedBox(height: 14),
                 Center(
                   child: SelectableText(

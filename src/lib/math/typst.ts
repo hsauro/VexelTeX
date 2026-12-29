@@ -41,6 +41,24 @@ const SYMBOLS: Record<string, string> = {
   "%": "%", "#": "\\#", $: "\\$", "&": "amp", _: "\\_", "{": "\\{", "}": "\\}", "|": "||", colon: "colon", langle: "chevron.l", rangle: "chevron.r",
   lfloor: "floor.l", rfloor: "floor.r", lceil: "ceil.l", rceil: "ceil.r", lvert: "|", rvert: "|", vert: "|", Vert: "||",
   prime: "prime", angle: "angle", square: "square", Box: "square", triangle: "triangle", star: "star", dagger: "dagger",
+  // More operators, relations, arrows and signs (the symbol palette)
+  varkappa: "kappa.alt", digamma: "digamma",
+  ominus: "minus.o", odot: "dot.o", oslash: "slash.o", boxplus: "plus.square", boxtimes: "times.square", bullet: "bullet",
+  ddagger: "dagger.double", uplus: "union.plus", sqcap: "inter.sq", sqcup: "union.sq", wr: "wreath", ltimes: "times.l", rtimes: "times.r",
+  leqslant: "lt.eq.slant", geqslant: "gt.eq.slant", lesssim: "lt.tilde", gtrsim: "gt.tilde", lessgtr: "lt.gt",
+  nless: "lt.not", ngtr: "gt.not", nleq: "lt.eq.not", ngeq: "gt.eq.not", triangleq: "eq.delta", doteq: "eq.dot", asymp: "asymp",
+  nsim: "tilde.not", ncong: "tilde.equiv.not", prec: "prec", succ: "succ", preceq: "prec.eq", succeq: "succ.eq",
+  nmid: "divides.not", nparallel: "parallel.not", bowtie: "bowtie.stroked",
+  updownarrow: "arrow.t.b", Uparrow: "arrow.t.double", Downarrow: "arrow.b.double",
+  nearrow: "arrow.tr", searrow: "arrow.br", swarrow: "arrow.bl", nwarrow: "arrow.tl",
+  longleftrightarrow: "<-->", Longrightarrow: "==>", Longleftarrow: "<==", Longleftrightarrow: "<==>", longmapsto: "arrow.r.long.bar",
+  hookrightarrow: "arrow.r.hook", hookleftarrow: "arrow.l.hook", twoheadrightarrow: "arrow.r.twohead", rightarrowtail: "arrow.r.tail",
+  leadsto: "arrow.r.squiggly", nrightarrow: "arrow.r.not", nRightarrow: "arrow.r.double.not",
+  circlearrowleft: "arrow.ccw", circlearrowright: "arrow.cw",
+  leftrightharpoons: "harpoons.ltrb", rightleftarrows: "arrows.rl", rightharpoonup: "harpoon.rt", rightharpoondown: "harpoon.rb",
+  subsetneq: "subset.neq", supsetneq: "supset.neq", nsubseteq: "subset.eq.not", sqsubseteq: "subset.eq.sq", sqsupseteq: "supset.eq.sq",
+  vdash: "tack.r", dashv: "tack.l", models: "tack.r.double", top: "top", bot: "bot",
+  wp: "pee", measuredangle: "angle.arc", blacksquare: "square.filled", bigstar: "star.filled", checkmark: "checkmark", sharp: "sharp", flat: "flat",
 };
 
 /** One-argument commands that are Typst functions of the same shape. */

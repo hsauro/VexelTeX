@@ -5,7 +5,7 @@
 //! `\usepackage` and friends, and environments like `equation`, `verbatim` or
 //! `lstlisting`. Words are checked against bundled Hunspell dictionaries
 //! (`src-tauri/dictionaries`, read by `spellbook`) plus the project's own
-//! word list in `.kerntex/dictionary.txt`.
+//! word list in `.vexeltex/dictionary.txt`.
 //!
 //! The checker sits behind [`Speller::check_text`], so a grammar checker such
 //! as LanguageTool can be added next to it later.
@@ -20,7 +20,7 @@ use std::ops::Range;
 use std::path::Path;
 use std::sync::{Mutex, OnceLock};
 
-/// The project's own words, one per line, in `.kerntex/`.
+/// The project's own words, one per line, in `.vexeltex/`.
 pub const PROJECT_DICTIONARY: &str = "dictionary.txt";
 /// Most suggestions shown for a word.
 const MAX_SUGGESTIONS: usize = 6;
@@ -87,7 +87,7 @@ impl Lang {
 /// Which language a document is checked in; `None` means not at all.
 ///
 /// In order: `% !TEX spellcheck = …` in the file or its main file (`off`, or a
-/// language KernTeX has no dictionary for, turns checking off), the project
+/// language VexelTeX has no dictionary for, turns checking off), the project
 /// setting, the language babel or polyglossia sets up, then `fallback` (the
 /// app's language).
 pub fn resolve_lang(text: &str, preamble: Option<&str>, project: Option<&str>, fallback: Option<&str>) -> Option<Lang> {
@@ -700,7 +700,7 @@ impl Speller {
             .map_err(|e| {
                 AppError::new(ErrorSource::App, format!("Can't load the {} dictionary", lang.name()))
                     .detail(e.clone())
-                    .hint("Spell checking is off for this language. Please report this on GitHub; it's a bug in KernTeX.")
+                    .hint("Spell checking is off for this language. Please report this on GitHub; it's a bug in VexelTeX.")
             })
     }
 
@@ -794,14 +794,14 @@ fn dictionary_path() -> String {
     format!("{BUILD_DIR}/{PROJECT_DICTIONARY}")
 }
 
-/// The words in `.kerntex/dictionary.txt` (empty if there is none).
+/// The words in `.vexeltex/dictionary.txt` (empty if there is none).
 pub fn project_words(root: &Path) -> HashSet<String> {
     let Ok(text) = project::read_text(root, &dictionary_path()) else { return HashSet::new() };
     let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
     text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')).map(str::to_string).collect()
 }
 
-/// Adds a word to `.kerntex/dictionary.txt`, kept sorted so Git diffs stay small.
+/// Adds a word to `.vexeltex/dictionary.txt`, kept sorted so Git diffs stay small.
 pub fn add_project_word(root: &Path, word: &str) -> Result<()> {
     let word = word.trim().replace('’', "'");
     if word.is_empty() || word.contains(char::is_whitespace) || word.starts_with('#') {
@@ -840,7 +840,7 @@ pub fn add_project_word(root: &Path, word: &str) -> Result<()> {
     project::write_text(root, &dictionary_path(), &text)
 }
 
-const DICTIONARY_HEADER: &str = "# Words the spell checker accepts in this project, one per line.\n# Written by KernTeX (\"Add to project dictionary\"); you can edit it.\n";
+const DICTIONARY_HEADER: &str = "# Words the spell checker accepts in this project, one per line.\n# Written by VexelTeX (\"Add to project dictionary\"); you can edit it.\n";
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -958,7 +958,7 @@ Siehe \ref{fig:plot} und \cite[S.~3]{knuth84}, \label{sec:intro}
 
     #[test]
     fn tokenizer_leaves_out_false_alarms() {
-        let t = "LaTeX PDF iPhone a M\\\"uller Stra\\ss{}e caf\\'e mail@example.org www.kerntex.org https://x.y don't Peter’s 3D 2nd";
+        let t = "LaTeX PDF iPhone a M\\\"uller Stra\\ss{}e caf\\'e mail@example.org www.vexeltex.org https://x.y don't Peter’s 3D 2nd";
         assert_eq!(checked(t), ["don't", "Peter’s"]);
         let t = "Fran\\c{c}ois Gr\"o\"se \\\"{u}ber Ende\\\\ Zeile Text\\footnote{Notiz} \"zitiert\" \\textbf{fett}";
         assert_eq!(checked(t), ["Ende", "Zeile", "Text", "Notiz", "zitiert", "fett"]);
@@ -966,10 +966,10 @@ Siehe \ref{fig:plot} und \cite[S.~3]{knuth84}, \label{sec:intro}
 
     #[test]
     fn adding_a_word_keeps_what_is_in_the_dictionary() {
-        let root = std::env::temp_dir().join(format!("kerntex-spell-dict-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex-spell-dict-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
-        fs::create_dir_all(root.join(".kerntex")).unwrap();
-        let file = root.join(".kerntex/dictionary.txt");
+        fs::create_dir_all(root.join(".vexeltex")).unwrap();
+        let file = root.join(".vexeltex/dictionary.txt");
 
         // Edited by hand: a BOM, Windows line endings, the user's own comment.
         fs::write(&file, "\u{feff}# Fachbegriffe der Arbeit\r\nZeta\r\n\r\nalpha\r\n").unwrap();
@@ -1100,8 +1100,8 @@ Siehe \ref{fig:plot} und \cite[S.~3]{knuth84}, \label{sec:intro}
             ["Hasu"]
         );
         assert_eq!(bad("The quick brown fox doesn't jump over teh lazy dog's tail.", Lang::En), ["teh"]);
-        let extra: HashSet<String> = ["kerntex".to_string()].into();
-        assert!(speller().check_text("kerntex Kerntex", Lang::En, &extra).unwrap().is_empty());
+        let extra: HashSet<String> = ["vexeltex".to_string()].into();
+        assert!(speller().check_text("vexeltex Vexeltex", Lang::En, &extra).unwrap().is_empty());
         assert!(speller().suggest(Lang::En, "teh").unwrap().contains(&"the".to_string()));
         assert!(speller().suggest(Lang::De, "Hasu").unwrap().contains(&"Haus".to_string()));
     }
@@ -1129,7 +1129,7 @@ Siehe \ref{fig:plot} und \cite[S.~3]{knuth84}, \label{sec:intro}
 
     #[test]
     fn project_dictionary_and_check_file() {
-        let root = std::env::temp_dir().join(format!("kerntex-spell-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex-spell-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         project::write_text(
@@ -1147,7 +1147,7 @@ Siehe \ref{fig:plot} und \cite[S.~3]{knuth84}, \label{sec:intro}
         add_project_word(&root, "abc").unwrap();
         add_project_word(&root, "Kernteks").unwrap();
         assert!(add_project_word(&root, "zwei Wörter").is_err());
-        let file = fs::read_to_string(root.join(".kerntex/dictionary.txt")).unwrap();
+        let file = fs::read_to_string(root.join(".vexeltex/dictionary.txt")).unwrap();
         assert!(file.ends_with("abc\nKernteks\n"), "{file}");
         let r = check_file(&root, "kapitel.tex", chapter, Some("main.tex"), None).unwrap();
         assert_eq!(r.misspelled, [[28, 33]]);

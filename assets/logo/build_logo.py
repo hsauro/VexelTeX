@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Builds the KernTeX logo as pure-vector SVGs (glyph outlines, no fonts needed).
+"""Builds the VexelTeX logo as pure-vector SVGs (glyph outlines, no fonts needed).
 
     python3 assets/logo/build_logo.py
 
-Writes assets/logo/logo.svg (full: K, lowered T and a small "eX" under the T's
-arm) and assets/logo/logo-small.svg (K + T only, for 16-32 px icons).
-Glyphs come from Latin Modern Roman Bold (the classic TeX typeface); requires
-fontTools and the lmodern OTF fonts (TeX Live: fonts-lmodern / lm package).
+Writes assets/logo/logo.svg and assets/logo/logo-small.svg (the same art; the
+small one is set a little larger, for 16-32 px icons): a V and a lowered X.
+Glyphs come from KaTeX's Computer Modern Bold in node_modules; needs fontTools.
 """
 
 from pathlib import Path
@@ -14,29 +13,23 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 
 HERE = Path(__file__).resolve().parent
-FONT_CANDIDATES = [
-    "/usr/share/texmf/fonts/opentype/public/lm/lmroman10-bold.otf",
-    "/usr/share/texlive/texmf-dist/fonts/opentype/public/lm/lmroman10-bold.otf",
-]
+FONT_CANDIDATES = [HERE.parents[1] / "node_modules/katex/dist/fonts/KaTeX_Main-Bold.ttf"]
 
 NAVY = "#1f2a5c"
 CREAM = "#fbf7ef"
 GOLD = "#ffc94d"
 
-# Layout in a 512×512 box (designed by eye). Each variant gets its own offset
-# so its ink is optically centred: the full logo is wider because of "eX".
-OFFSET_FULL = (-35, 6)
-OFFSET_SMALL = (0, 6)
-K = dict(char="K", x=200, y=312, size=300, fill=CREAM)
-T = dict(char="T", x=335, y=394, size=300, fill=GOLD)
-EX = dict(text="eX", x=431, y=338, size=88, fill=GOLD)
+# Layout in a 512x512 box (designed by eye).
+# The small icon is drawn a little larger, so it stays legible.
+V = dict(char="V", x=186, y=304, size=300, fill=CREAM)
+X = dict(char="X", x=330, y=402, size=300, fill=GOLD)
 
 
 def load_font():
     for p in FONT_CANDIDATES:
         if Path(p).is_file():
             return TTFont(p)
-    raise SystemExit("Latin Modern Roman Bold (lmroman10-bold.otf) not found; install the lmodern fonts.")
+    raise SystemExit("KaTeX_Main-Bold.ttf not found; run npm install first.")
 
 
 def glyph_path(font, char, x0, baseline, size):
@@ -65,26 +58,20 @@ def centered_text(font, text, cx, baseline, size, fill):
     return f'<g fill="{fill}">{"".join(parts)}</g>'
 
 
-def svg(font, with_ex):
-    items = [
-        centered_text(font, K["char"], K["x"], K["y"], K["size"], K["fill"]),
-        centered_text(font, T["char"], T["x"], T["y"], T["size"], T["fill"]),
-    ]
-    off = OFFSET_FULL if with_ex else OFFSET_SMALL
-    if with_ex:
-        items.append(centered_text(font, EX["text"], EX["x"], EX["y"], EX["size"], EX["fill"]))
+def svg(font, zoom):
+    items = [centered_text(font, g["char"], g["x"], g["y"], g["size"], g["fill"]) for g in (V, X)]
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">\n'
         f'  <rect width="512" height="512" rx="112" fill="{NAVY}"/>\n'
-        f'  <g transform="translate({off[0]} {off[1]})">{"".join(items)}</g>\n'
+        f'  <g transform="translate(256 256) scale({zoom}) translate(-256 -252)">{"".join(items)}</g>\n'
         "</svg>\n"
     )
 
 
 def main():
     font = load_font()
-    (HERE / "logo.svg").write_text(svg(font, True))
-    (HERE / "logo-small.svg").write_text(svg(font, False))
+    (HERE / "logo.svg").write_text(svg(font, 1.0))
+    (HERE / "logo-small.svg").write_text(svg(font, 1.12))
     print("wrote", HERE / "logo.svg", "and", HERE / "logo-small.svg")
 
 

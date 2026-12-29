@@ -137,7 +137,7 @@
       <div class="empty">
         <GitBranch size={24} />
         <p class="title">Git isn't installed</p>
-        <p class="muted">KernTeX uses the Git on your computer. On Windows, install “Git for Windows” — it also signs you in to GitHub through your browser.</p>
+        <p class="muted">VexelTeX uses the Git on your computer. On Windows, install “Git for Windows” — it also signs you in to GitHub through your browser.</p>
         <button class="btn primary" onclick={() => openUrl("https://git-scm.com/downloads")}><Download size={14} />Download Git</button>
         <button class="btn ghost" onclick={refresh}>I installed it — check again</button>
       </div>

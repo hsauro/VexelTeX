@@ -27,7 +27,7 @@ const TARGETS = [
 
 /**
  * Each scene opens the example project and gets the app into one state.
- * `run` gets the page; `window.__kerntex` is the dev-only workspace handle.
+ * `run` gets the page; `window.__vexeltex` is the dev-only workspace handle.
  * `settings` are stored before the app loads.
  */
 const SCENES = [
@@ -42,7 +42,7 @@ const SCENES = [
     async run(page) {
       // A typo and a command whose package isn't loaded, after a paragraph.
       await page.evaluate(() => {
-        const ed = window.__kerntex.editor;
+        const ed = window.__vexeltex.editor;
         const text = ed.text("main.tex");
         const line = "Paragraphs are separated by an empty line in the source.";
         const at = text.indexOf(line) + line.length;
@@ -61,7 +61,7 @@ const SCENES = [
     storeName: "figures",
     theme: "light",
     async run(page) {
-      await page.evaluate(() => window.__kerntex.openFile("images/example.png"));
+      await page.evaluate(() => window.__vexeltex.openFile("images/example.png"));
       await page.getByRole("button", { name: /Insert into/ }).waitFor();
     },
   },
@@ -117,7 +117,7 @@ const SCENES = [
 
 /** Waits until a build has finished and no other one starts right after it. */
 async function waitForBuild(page) {
-  const done = () => page.waitForFunction(() => window.__kerntex?.status?.state === "done", null, { timeout: 15000 });
+  const done = () => page.waitForFunction(() => window.__vexeltex?.status?.state === "done", null, { timeout: 15000 });
   await done();
   await page.waitForTimeout(800);
   await done();
@@ -155,7 +155,7 @@ async function shoot(browser, scene, target) {
   // A frozen clock also stops editor hover tooltips, so only where times are shown.
   if (scene.fixedClock) await context.clock.setFixedTime(new Date("2026-11-23T10:30:00+01:00"));
   await context.addInitScript((stored) => {
-    localStorage.setItem("kerntex.settings.v1", JSON.stringify(stored));
+    localStorage.setItem("vexeltex.settings.v1", JSON.stringify(stored));
   }, { theme: scene.theme, welcomed: true, ...scene.settings });
   const page = await context.newPage();
   await page.goto(`${BASE}/${scene.query ?? "?demo"}`);

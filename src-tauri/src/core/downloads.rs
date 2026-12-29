@@ -203,7 +203,7 @@ mod tests {
 
     #[test]
     fn dir_size_sums_nested_files() {
-        let d = std::env::temp_dir().join(format!("kerntex-dirsize-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("vexeltex-dirsize-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(d.join("files/ab")).unwrap();
         std::fs::write(d.join("index"), [0u8; 100]).unwrap();

@@ -1,4 +1,4 @@
-/// The door to KernTeX's Rust core: commands in, answers and events out.
+/// The door to VexelTeX's Rust core: commands in, answers and events out.
 /// The commands are the Tauri app's (`src/lib/api.ts`, docs/flutter.md).
 library;
 
@@ -23,7 +23,7 @@ class AppError implements Exception {
   /// Something the shell itself didn't expect.
   factory AppError.internal(Object? error) => AppError(
     source: 'app',
-    title: 'Something went wrong inside KernTeX',
+    title: 'Something went wrong inside VexelTeX',
     detail: '$error',
     hint: 'Please try again. If it keeps happening, report it on GitHub with the details above.',
   );
@@ -45,7 +45,7 @@ class AppError implements Exception {
     'archive' => 'ZIP',
     'git' => 'Git',
     'zotero' => 'Zotero',
-    _ => 'KernTeX',
+    _ => 'VexelTeX',
   };
 
   @override

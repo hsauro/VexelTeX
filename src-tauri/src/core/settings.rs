@@ -1,4 +1,4 @@
-//! Per-project settings stored in `<project>/.kerntex/project.json`, plus
+//! Per-project settings stored in `<project>/.vexeltex/project.json`, plus
 //! detection of the hints a project already carries (`% !TEX root`,
 //! `% !TEX program`, a `latexmkrc`).
 
@@ -40,7 +40,7 @@ pub fn load(root: &Path) -> ProjectSettings {
     fs::read_to_string(path).ok().map(|s| parse(&s)).unwrap_or_default()
 }
 
-/// Lenient: a value this version doesn't understand (a newer KernTeX wrote
+/// Lenient: a value this version doesn't understand (a newer VexelTeX wrote
 /// `"engine": "…"` it doesn't know, or a hand edit) drops only that setting,
 /// not all of them. A UTF-8 BOM (Notepad) is fine too.
 fn parse(text: &str) -> ProjectSettings {
@@ -151,7 +151,7 @@ mod tests {
     use super::*;
 
     fn tmp(tag: &str) -> std::path::PathBuf {
-        let d = std::env::temp_dir().join(format!("kerntex-settings-{tag}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("vexeltex-settings-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         d

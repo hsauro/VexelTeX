@@ -7,10 +7,10 @@ plugins {
 // Release signing comes from the environment, like the Tauri app's
 // (docs/android.md). Without it, release builds use the debug key: fine for
 // testing, not for a store.
-val keystorePath: String? = System.getenv("KERNTEX_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+val keystorePath: String? = System.getenv("VEXELTEX_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
 
 android {
-    namespace = "io.github.nicolasasauer.kerntex_mobile"
+    namespace = "org.vexeltex.editor_mobile"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,8 +21,8 @@ android {
 
     defaultConfig {
         // Its own id while the shell is experimental: it installs next to the
-        // released app (io.github.nicolasasauer.kerntex) and never replaces it.
-        applicationId = "io.github.nicolasasauer.kerntex.flutter"
+        // released app (org.vexeltex.editor) and never replaces it.
+        applicationId = "org.vexeltex.editor.flutter"
         // Android 7, as the Tauri app and the bundled Tectonic and Git.
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
@@ -34,9 +34,9 @@ android {
         if (keystorePath != null) {
             create("release") {
                 storeFile = file(keystorePath)
-                storePassword = System.getenv("KERNTEX_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("KERNTEX_KEY_ALIAS")
-                keyPassword = System.getenv("KERNTEX_KEY_PASSWORD") ?: System.getenv("KERNTEX_KEYSTORE_PASSWORD")
+                storePassword = System.getenv("VEXELTEX_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("VEXELTEX_KEY_ALIAS")
+                keyPassword = System.getenv("VEXELTEX_KEY_PASSWORD") ?: System.getenv("VEXELTEX_KEYSTORE_PASSWORD")
             }
         }
     }

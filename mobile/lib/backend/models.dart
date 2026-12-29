@@ -17,7 +17,7 @@ class PlatformInfo {
 
   final String projectsDir;
 
-  /// Git sign-ins are kept by KernTeX (no system credential manager).
+  /// Git sign-ins are kept by VexelTeX (no system credential manager).
   final bool managesGitLogins;
   final bool githubSignIn;
   final String version;
@@ -73,7 +73,7 @@ class ProjectInfo {
   final List<FileNode> tree;
   final String? mainFile;
 
-  /// `.kerntex/project.json` as it is, so saving keeps what the shell doesn't know.
+  /// `.vexeltex/project.json` as it is, so saving keeps what the shell doesn't know.
   final Map<String, Object?> settings;
   final String? hintFlavor;
 }

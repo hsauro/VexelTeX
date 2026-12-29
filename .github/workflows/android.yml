@@ -76,7 +76,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: |
-            ~/.cache/kerntex-android
+            ~/.cache/vexeltex-android
           key: android-native-${{ matrix.target }}-${{ hashFiles('scripts/android/build-tectonic.sh', 'scripts/android/build-git.sh') }}
 
       - name: Build Tectonic
@@ -165,7 +165,7 @@ jobs:
             console.log(a * 1e7 + b * 1e5 + c * 1e3 + (Number(process.argv[2]) % 1000));
           ' "$version" "$GITHUB_RUN_NUMBER")
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "KERNTEX_VERSION_CODE=$code" >> "$GITHUB_ENV"
+          echo "VEXELTEX_VERSION_CODE=$code" >> "$GITHUB_ENV"
           echo "Version $version, version code $code" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Signing key
@@ -194,10 +194,10 @@ jobs:
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
             {
-              echo "KERNTEX_KEYSTORE_PATH=$ks"
-              echo "KERNTEX_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
-              echo "KERNTEX_KEY_ALIAS=$KEY_ALIAS"
-              echo "KERNTEX_KEY_PASSWORD=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+              echo "VEXELTEX_KEYSTORE_PATH=$ks"
+              echo "VEXELTEX_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "VEXELTEX_KEY_ALIAS=$KEY_ALIAS"
+              echo "VEXELTEX_KEY_PASSWORD=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
             } >> "$GITHUB_ENV"
             echo "Signed with the upload key from the repository secrets." >> "$GITHUB_STEP_SUMMARY"
           else
@@ -207,13 +207,13 @@ jobs:
             fi
             pw=$(openssl rand -hex 16)
             keytool -genkeypair -v -keystore "$ks" -storepass "$pw" -keypass "$pw" -alias test \
-              -keyalg RSA -keysize 2048 -validity 30 -dname "CN=KernTeX test build" > /dev/null 2>&1
+              -keyalg RSA -keysize 2048 -validity 30 -dname "CN=VexelTeX test build" > /dev/null 2>&1
             echo "::add-mask::$pw"
             {
-              echo "KERNTEX_KEYSTORE_PATH=$ks"
-              echo "KERNTEX_KEYSTORE_PASSWORD=$pw"
-              echo "KERNTEX_KEY_ALIAS=test"
-              echo "KERNTEX_KEY_PASSWORD=$pw"
+              echo "VEXELTEX_KEYSTORE_PATH=$ks"
+              echo "VEXELTEX_KEYSTORE_PASSWORD=$pw"
+              echo "VEXELTEX_KEY_ALIAS=test"
+              echo "VEXELTEX_KEY_PASSWORD=$pw"
             } >> "$GITHUB_ENV"
             echo "⚠️ No ANDROID_KEYSTORE_BASE64 secret: signed with a throwaway test key (not for the Play Store)." >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -237,15 +237,15 @@ jobs:
           x86=$(find $out/apk -name '*x86_64*release*.apk' | head -n1)
           aab=$(find $out/bundle -name '*.aab' | head -n1)
           [ "$(find $out/bundle -name '*.aab' | wc -l)" = 1 ] || { echo "::error::expected one AAB"; find $out/bundle -name '*.aab'; exit 1; }
-          cp "$arm" "dist-android/KernTeX_${v}_android_arm64.apk"
-          cp "$x86" "dist-android/KernTeX_${v}_android_x86_64.apk"
-          cp "$aab" "dist-android/KernTeX_${v}_android.aab"
-          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)/apksigner" verify --print-certs "dist-android/KernTeX_${v}_android_arm64.apk" | head -n 3
+          cp "$arm" "dist-android/VexelTeX_${v}_android_arm64.apk"
+          cp "$x86" "dist-android/VexelTeX_${v}_android_x86_64.apk"
+          cp "$aab" "dist-android/VexelTeX_${v}_android.aab"
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)/apksigner" verify --print-certs "dist-android/VexelTeX_${v}_android_arm64.apk" | head -n 3
           ls -lh dist-android | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7
         with:
-          name: KernTeX-android
+          name: VexelTeX-android
           path: dist-android
 
       # Test build: x86_64 for the emulator, with WebView debugging so the
@@ -255,11 +255,11 @@ jobs:
           rm -rf src-tauri/gen/android/app/build/outputs/apk
           for i in 1 2 3; do npx tauri android build --apk --target x86_64 --features e2e --ci && break; [ $i = 3 ] && exit 1; sleep $((i * 60)); done
           apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*-release*.apk' | head -n1)
-          mkdir -p dist-e2e && cp "$apk" dist-e2e/KernTeX-e2e.apk
+          mkdir -p dist-e2e && cp "$apk" dist-e2e/VexelTeX-e2e.apk
 
       - uses: actions/upload-artifact@v7
         with:
-          name: KernTeX-android-e2e
+          name: VexelTeX-android-e2e
           path: dist-e2e
           retention-days: 7
 
@@ -328,7 +328,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: KernTeX-flutter-android
+          name: VexelTeX-flutter-android
           path: mobile/build/app/outputs/flutter-apk/*.apk
           retention-days: 7
 
@@ -358,7 +358,7 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          name: KernTeX-android-e2e
+          name: VexelTeX-android-e2e
           path: dist-e2e
 
       - name: Enable KVM
@@ -394,7 +394,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: KernTeX-android
+          name: VexelTeX-android
           path: dist-android
       - name: Upload the APK
         env:
@@ -419,14 +419,14 @@ jobs:
       - uses: actions/download-artifact@v8
         if: env.HAS_PLAY == 'true' && env.TRACK != 'none'
         with:
-          name: KernTeX-android
+          name: VexelTeX-android
           path: dist-android
       - name: Upload
         if: env.HAS_PLAY == 'true' && env.TRACK != 'none'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: io.github.nicolasasauer.kerntex
+          packageName: org.vexeltex.editor
           releaseFiles: dist-android/*.aab
           track: ${{ env.TRACK }}
           status: completed

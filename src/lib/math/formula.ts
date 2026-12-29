@@ -182,6 +182,17 @@ export function previewSource(code: string, active: number | null = null): strin
   return hasLines(code) ? `\\begin{aligned}${src}\\end{aligned}` : src;
 }
 
+/** Blocks that only change how letters look: an empty box would say nothing, so their button shows a sample. */
+const SAMPLES: Record<string, string> = {
+  mathbb: "A", mathcal: "A", mathfrak: "A", mathbf: "A", mathrm: "A", text: "abc", operatorname: "op",
+};
+
+/** What a block's button shows. The block itself keeps its empty place. */
+export function tileSource(b: { id: string; latex: string }): string {
+  const sample = SAMPLES[b.id];
+  return previewSource(sample ? b.latex.replace(SLOT, sample) : b.latex);
+}
+
 /** Commands whose arguments are formulas (and so can be clicked in the preview), with how many. */
 const MATH_ARGS: Record<string, number> = {
   frac: 2, dfrac: 2, tfrac: 2, cfrac: 2, binom: 2, dbinom: 2, tbinom: 2, overset: 2, underset: 2, stackrel: 2,

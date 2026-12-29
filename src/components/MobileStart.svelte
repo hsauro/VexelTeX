@@ -63,10 +63,10 @@
   }
 
   async function remove(p: ProjectEntry) {
-    if (!(await confirmDialog(`Delete the project “${p.name}”?\n\nKernTeX keeps it in its trash for 30 days.${p.git ? " Changes you haven't pushed exist only on this device." : ""}`))) return;
+    if (!(await confirmDialog(`Delete the project “${p.name}”?\n\nVexelTeX keeps it in its trash for 30 days.${p.git ? " Changes you haven't pushed exist only on this device." : ""}`))) return;
     try {
       await api.deleteProject(p.root);
-      toast({ kind: "success", source: "KernTeX", title: `Deleted “${p.name}”` });
+      toast({ kind: "success", source: "VexelTeX", title: `Deleted “${p.name}”` });
       await refresh();
     } catch (e) {
       toastError(toAppError(e));
@@ -102,7 +102,7 @@
     <div class="brand">
       <img src={logo} alt="" width="38" height="38" />
       <div>
-        <h1>KernTeX</h1>
+        <h1>VexelTeX</h1>
         <p class="muted">LaTeX & Typst, on your device</p>
       </div>
     </div>
@@ -169,7 +169,7 @@
   </section>
 
   <footer class="muted">
-    KernTeX {APP_VERSION} · <button class="link" onclick={() => (ui.about = true)}>About</button>
+    VexelTeX {APP_VERSION} · <button class="link" onclick={() => (ui.about = true)}>About</button>
   </footer>
 </main>
 

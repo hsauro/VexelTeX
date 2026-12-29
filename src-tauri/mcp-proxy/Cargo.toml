@@ -1,18 +1,17 @@
 [package]
-name = "kerntex-mcp"
+name = "vexeltex-mcp"
 version = "0.8.2"
-description = "Connects AI agents (MCP clients) to the running KernTeX app"
-authors = ["Nicolas Sauer"]
+description = "Connects AI agents (MCP clients) to the running VexelTeX app"
+authors = ["VexelTeX contributors", "Nicolas Sauer (KernTeX, the original)"]
 license = "MIT"
-repository = "https://github.com/nicolasasauer/kerntex"
 edition = "2021"
 rust-version = "1.92"
 
 [lib]
-name = "kerntex_mcp"
+name = "vexeltex_mcp"
 
 [[bin]]
-name = "kerntex-mcp"
+name = "vexeltex-mcp"
 path = "src/main.rs"
 
 [dependencies]

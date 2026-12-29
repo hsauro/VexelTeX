@@ -147,8 +147,8 @@ mod tests {
     #[test]
     fn applies_unique_edits_in_order() {
         let text = "\\section{Intro}\nHello world.\n\\section{End}\n";
-        let out = apply_edits("main.tex", text, &[e("Hello world.", "Hello KernTeX."), e("{End}", "{Conclusion}")]).unwrap();
-        assert_eq!(out, "\\section{Intro}\nHello KernTeX.\n\\section{Conclusion}\n");
+        let out = apply_edits("main.tex", text, &[e("Hello world.", "Hello VexelTeX."), e("{End}", "{Conclusion}")]).unwrap();
+        assert_eq!(out, "\\section{Intro}\nHello VexelTeX.\n\\section{Conclusion}\n");
     }
 
     #[test]

@@ -15,7 +15,7 @@
 #
 # Needs: ANDROID_NDK_HOME (r26+), cmake, ninja, make, perl, a host C/C++
 # compiler, and the Rust target installed (`rustup target add <target>`).
-# Downloads are cached in $KERNTEX_ANDROID_CACHE (default: ~/.cache/kerntex-android).
+# Downloads are cached in $VEXELTEX_ANDROID_CACHE (default: ~/.cache/vexeltex-android).
 set -euo pipefail
 
 TARGET="${1:?usage: build-tectonic.sh <rust-target> [out-dir]}"
@@ -34,7 +34,7 @@ case "$TARGET" in
   *) echo "unknown target $TARGET" >&2; exit 1 ;;
 esac
 
-CACHE="${KERNTEX_ANDROID_CACHE:-$HOME/.cache/kerntex-android}"
+CACHE="${VEXELTEX_ANDROID_CACHE:-$HOME/.cache/vexeltex-android}"
 SRC="$CACHE/src"
 WORK="$CACHE/build/$TARGET"
 PREFIX="$CACHE/prefix/$TARGET"

@@ -7,13 +7,13 @@
 //! 'https://github.com': ") as its only argument and reads the answer from
 //! its standard output.
 //!
-//! KernTeX points `GIT_ASKPASS` at its own executable. Started that way
+//! VexelTeX points `GIT_ASKPASS` at its own executable. Started that way
 //! (`main.rs` calls [`helper_main`] before anything else), it opens no
 //! window: it connects back to the running app, hands over the prompt, waits
-//! for what the user types into KernTeX's sign-in dialog, prints it and exits.
+//! for what the user types into VexelTeX's sign-in dialog, prints it and exits.
 //!
 //! ```text
-//! KernTeX ──spawns──▶ git push ──runs──▶ kerntex "Password for '…': "
+//! VexelTeX ──spawns──▶ git push ──runs──▶ vexeltex "Password for '…': "
 //!    ▲                    ▲                       │
 //!    │ dialog             │ answer on stdout      │ {token, prompt}
 //!    └──── Server (127.0.0.1, random port, one-time token) ◀──┘
@@ -26,7 +26,7 @@
 //! - **Token:** 256 random bits, created per operation. Without it the server
 //!   answers nothing; it is compared in constant time.
 //! - **Secrets:** the address and token travel in the environment of Git and
-//!   its children (`KERNTEX_ASKPASS`, `KERNTEX_ASKPASS_TOKEN`), never on a
+//!   its children (`VEXELTEX_ASKPASS`, `VEXELTEX_ASKPASS_TOKEN`), never on a
 //!   command line. The user's answer is never logged, written to disk or put
 //!   on a command line; saving it is left to Git's credential helpers.
 //! - **Nothing hangs:** the user has [`PROMPT_TIMEOUT`] to answer; the helper
@@ -46,9 +46,9 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 
 /// Address of the app's prompt server (`127.0.0.1:port`).
-pub const ENV_ADDR: &str = "KERNTEX_ASKPASS";
+pub const ENV_ADDR: &str = "VEXELTEX_ASKPASS";
 /// One-time token the helper must present.
-pub const ENV_TOKEN: &str = "KERNTEX_ASKPASS_TOKEN";
+pub const ENV_TOKEN: &str = "VEXELTEX_ASKPASS_TOKEN";
 
 /// How long the user has to answer a prompt.
 pub const PROMPT_TIMEOUT: Duration = Duration::from_secs(5 * 60);
@@ -192,7 +192,7 @@ pub fn token_help(host: &str) -> Option<TokenHelp> {
 
 // ---------- What the UI shows and answers ----------
 
-/// A question for the user, shown as KernTeX's sign-in dialog.
+/// A question for the user, shown as VexelTeX's sign-in dialog.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Prompt {
@@ -218,7 +218,7 @@ pub struct RememberOption {
     /// e.g. "Git Credential Manager".
     pub label: String,
     /// Git already uses this helper (it saves the sign-in after a success
-    /// unless the user says no). `false`: KernTeX would set it up.
+    /// unless the user says no). `false`: VexelTeX would set it up.
     pub configured: bool,
     /// The helper keeps the password in a plain-text file (`store`).
     pub plain_text: bool,
@@ -345,7 +345,7 @@ impl Server {
         Ok(Server { addr, token, stop, thread: Some(thread) })
     }
 
-    /// Environment for `git`: run `helper` (KernTeX's own executable) as the
+    /// Environment for `git`: run `helper` (VexelTeX's own executable) as the
     /// askpass program and tell it where to ask.
     pub fn env(&self, helper: &Path) -> Vec<(&'static str, OsString)> {
         vec![
@@ -430,7 +430,7 @@ pub fn helper_main() -> Option<i32> {
         Ok(None) => 1,
         Err(e) => {
             // Shows up in Git's error output; never contains the answer.
-            eprintln!("KernTeX couldn't show the sign-in prompt: {e}");
+            eprintln!("VexelTeX couldn't show the sign-in prompt: {e}");
             1
         }
     })
@@ -451,7 +451,7 @@ pub fn ask(addr: &str, token: &str, prompt: &str, timeout: Duration) -> io::Resu
     let mut line = String::new();
     BufReader::new((&conn).take(MAX_LINE)).read_line(&mut line)?;
     if line.is_empty() {
-        return Err(io::Error::new(io::ErrorKind::ConnectionAborted, "KernTeX closed the connection"));
+        return Err(io::Error::new(io::ErrorKind::ConnectionAborted, "VexelTeX closed the connection"));
     }
     let reply: Reply = serde_json::from_str(&line).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
     // Git reads one line: a line break inside the answer would cut it.

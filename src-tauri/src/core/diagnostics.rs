@@ -123,7 +123,7 @@ pub fn parse_tectonic(output: &str) -> Vec<Diagnostic> {
         if is_null_device_probe(rest) {
             // A package finding out the operating system, see `is_null_device_probe`.
         } else if let Some(blocked) = blocked_access(rest, &message, writing.take().filter(|_| severity == Severity::Error)) {
-            push(&mut out, Severity::Error, "KernTeX".into(), None, None, blocked);
+            push(&mut out, Severity::Error, "VexelTeX".into(), None, None, blocked);
         } else if severity == Severity::Warning && is_font_request(rest) {
             // XeTeX reporting each font it loads, not a problem.
         } else if let Some((file, ln, msg)) = split_console_line(rest) {
@@ -242,7 +242,7 @@ pub fn fold_shell_escape(diags: &mut Vec<Diagnostic>) {
     diags.sort_by_key(|d| d.severity);
 }
 
-const SHELL_ESCAPE_HINT: &str = "A package wanted to run a program on your computer while compiling (shell escape). KernTeX doesn't allow that, so a document can't run programs or touch files outside the project. The package went on without it; if something is missing in the PDF, use a package that works without shell escape.";
+const SHELL_ESCAPE_HINT: &str = "A package wanted to run a program on your computer while compiling (shell escape). VexelTeX doesn't allow that, so a document can't run programs or touch files outside the project. The package went on without it; if something is missing in the PDF, use a package that works without shell escape.";
 
 /// ifplatform tries to open the Windows null device (`nul:`) to find out the
 /// operating system; Windows refuses that kind of open. Harmless.
@@ -613,7 +613,7 @@ pub fn mark_unconfirmed_reruns(diags: &mut [Diagnostic]) {
         let m = &d.message;
         if d.severity == Severity::Warning && (m.starts_with("There were undefined references") || m.starts_with("Please (re)run BibTeX")) {
             d.severity = Severity::Info;
-            d.hint = Some("No reference or citation is actually undefined: biblatex asks for another BibTeX run anyway. KernTeX already runs BibTeX and LaTeX as often as needed; with backend=bibtex and sorting=none this request comes back after every run. If your citations and the bibliography look right in the PDF, there's nothing to do.".into());
+            d.hint = Some("No reference or citation is actually undefined: biblatex asks for another BibTeX run anyway. VexelTeX already runs BibTeX and LaTeX as often as needed; with backend=bibtex and sorting=none this request comes back after every run. If your citations and the bibliography look right in the PDF, there's nothing to do.".into());
         }
     }
     diags.sort_by_key(|d| d.severity);
@@ -1014,7 +1014,7 @@ fn is_tectonic_noise(msg: &str) -> bool {
         || msg.starts_with("the TeX engine had an error")
         || msg.starts_with("failed to run ")
         || msg.starts_with("an error occurred while processing")
-        // Only points at the log, whose warnings KernTeX reads anyway.
+        // Only points at the log, whose warnings VexelTeX reads anyway.
         || msg.starts_with("warnings were issued by the TeX engine")
 }
 
@@ -1099,11 +1099,11 @@ pub fn hint_for(msg: &str) -> Option<String> {
     .unwrap_or_default();
 
     let hint = if m.starts_with(BLOCKED) && m.contains(" read ") {
-        "KernTeX runs the TeX engine in a sandbox that can only read the project, TeX's packages and system fonts, so documents can't reach your other files. Copy the file into the project and use a relative path such as images/logo.png.".to_string()
+        "VexelTeX runs the TeX engine in a sandbox that can only read the project, TeX's packages and system fonts, so documents can't reach your other files. Copy the file into the project and use a relative path such as images/logo.png.".to_string()
     } else if m.starts_with(BLOCKED) {
-        "KernTeX runs the TeX engine in a sandbox that can only write into the build folder. Use a plain file name in \\openout (e.g. notes.txt, without ../ or C:/); it ends up in .kerntex/out.".to_string()
+        "VexelTeX runs the TeX engine in a sandbox that can only write into the build folder. Use a plain file name in \\openout (e.g. notes.txt, without ../ or C:/); it ends up in .vexeltex/out.".to_string()
     } else if m.contains("pygmentize") || m.contains("Pygments") && m.contains("installed") {
-        "minted runs Pygments, a Python program, to colour code, and it isn't installed (or not on your PATH). Install Python, then run “pip install Pygments” in a terminal, restart KernTeX and compile again.".to_string()
+        "minted runs Pygments, a Python program, to colour code, and it isn't installed (or not on your PATH). Install Python, then run “pip install Pygments” in a terminal, restart VexelTeX and compile again.".to_string()
     } else if m.starts_with(SHELL_ESCAPE_REFUSED) {
         SHELL_ESCAPE_HINT.to_string()
     } else if m.contains("Invalid font") {
@@ -1173,7 +1173,7 @@ pub fn hint_for(msg: &str) -> Option<String> {
     } else if is_bibtex_fallback(m) {
         "biblatex uses BibTeX instead of Biber here. That's fine for most documents (and what the built-in Tectonic engine supports); install Biber and remove `backend=bibtex` if you need Biber-only features.".to_string()
     } else if m.contains("Label(s) may have changed") || m.contains("Rerun") {
-        "Cross-references changed. KernTeX re-runs automatically; if it persists, compile once more.".to_string()
+        "Cross-references changed. VexelTeX re-runs automatically; if it persists, compile once more.".to_string()
     } else if m.contains("I didn't find a database entry") {
         let key = if quoted.is_empty() { String::new() } else { format!(" for “{quoted}”") };
         format!("Your .bib file has no entry{key}. Check the citation key and that the right .bib file is referenced.")
@@ -1297,8 +1297,8 @@ mod tests {
         // Real Tectonic 0.17 output inside the sandbox (Windows, German).
         let out = "warning: open of input C:/Users/n/secret.txt failed\n\
             caused by: Zugriff verweigert (os error 5)\n\
-            note: Writing `C:\\p\\.kerntex\\out\\main.aux` (32 B)\n\
-            note: Writing `C:\\p\\.kerntex\\out\\../../../escaped.txt` (2 B)\n\
+            note: Writing `C:\\p\\.vexeltex\\out\\main.aux` (32 B)\n\
+            note: Writing `C:\\p\\.vexeltex\\out\\../../../escaped.txt` (2 B)\n\
             error: Eine Datei kann nicht erstellt werden, wenn sie bereits vorhanden ist. (os error 183)\n";
         let d = parse_tectonic(out);
         assert_eq!(d.len(), 2, "{d:#?}");
@@ -1316,7 +1316,7 @@ mod tests {
 
     #[test]
     fn tectonic_log_warnings_get_their_files() {
-        let root = std::env::temp_dir().join(format!("kerntex-diag-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex-diag-{}", std::process::id()));
         std::fs::create_dir_all(root.join("kapitel/test")).unwrap();
         std::fs::write(root.join("ok.tex"), "").unwrap();
         std::fs::write(root.join("kapitel/test/warn.tex"), "").unwrap();
@@ -1350,7 +1350,7 @@ mod tests {
         // Real Tectonic 0.17 output and log for `\input{chapters/mit space}`.
         let d = parse_tectonic("error: chapters/mit space:2: Undefined control sequence\n");
         assert_eq!((d[0].file.as_deref(), d[0].line), (Some("chapters/mit space.tex"), Some(2)));
-        let root = std::env::temp_dir().join(format!("kerntex-diag-space-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex-diag-space-{}", std::process::id()));
         std::fs::create_dir_all(root.join("chapters")).unwrap();
         std::fs::write(root.join("chapters/mit space.tex"), "").unwrap();
         let log = "(main.tex\n(chapters/mit space\nLaTeX Warning: Reference `x' on page 1 undefined on input line 1.\n\n))";
@@ -1464,7 +1464,7 @@ mod tests {
     /// The project's own files, for telling them from the bundle's packages.
     fn kit_project(test: &str) -> std::path::PathBuf {
         // One folder per test: tests run in parallel and each removes its own.
-        let root = std::env::temp_dir().join(format!("kerntex-diag-kit-{test}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex-diag-kit-{test}-{}", std::process::id()));
         std::fs::create_dir_all(root.join("sections")).unwrap();
         for f in ["thesis.tex", "thesisclass.cls", "macros.tex", "titlepage.tex"] {
             std::fs::write(root.join(f), "").unwrap();

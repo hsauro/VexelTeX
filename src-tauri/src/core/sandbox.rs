@@ -8,7 +8,7 @@
 //! engine sees only what is granted to the container's SID.
 //!
 //! * the project folder: read
-//! * the build folder (`.kerntex/out`): read and write
+//! * the build folder (`.vexeltex/out`): read and write
 //! * Tectonic's package cache: read and write
 //! * the network (to download packages): the `internetClient` capability
 //!
@@ -59,7 +59,7 @@ use windows_sys::Win32::System::Threading::{
 };
 use windows_sys::Win32::UI::Shell::{FOLDERID_RoamingAppData, SHGetKnownFolderPath};
 
-const CONTAINER: &str = "KernTeX.TeXEngine";
+const CONTAINER: &str = "VexelTeX.TeXEngine";
 /// `SE_GROUP_ENABLED` (winnt.h): the capability is in effect.
 const SE_GROUP_ENABLED: u32 = 0x4;
 const READ: u32 = FILE_GENERIC_READ | FILE_GENERIC_EXECUTE;
@@ -69,7 +69,7 @@ const ATTRIBUTES: u32 = FILE_READ_ATTRIBUTES | SYNCHRONIZE;
 
 /// Set to `off` to run the engine without the sandbox (for documents that
 /// must read files outside the project).
-pub const DISABLE_VAR: &str = "KERNTEX_ENGINE_SANDBOX";
+pub const DISABLE_VAR: &str = "VEXELTEX_ENGINE_SANDBOX";
 
 pub fn disabled_by_user() -> bool {
     std::env::var(DISABLE_VAR).is_ok_and(|v| v.eq_ignore_ascii_case("off") || v == "0")
@@ -122,7 +122,7 @@ fn container_sid() -> Result<PSID, String> {
     static SID: OnceLock<Result<Vec<u8>, String>> = OnceLock::new();
     let sid = SID.get_or_init(|| {
         let name = wide(CONTAINER);
-        let display = wide("KernTeX TeX engine");
+        let display = wide("VexelTeX TeX engine");
         let mut sid: PSID = std::ptr::null_mut();
         // SAFETY: valid NUL-terminated strings; `sid` receives a SID we free below.
         unsafe {
@@ -521,7 +521,7 @@ mod tests {
             return;
         }
         let exe = std::env::current_exe().unwrap();
-        let dir = std::env::temp_dir().join(format!("kerntex-probe-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("vexeltex-probe-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut cmd = Command::new(&exe);
         cmd.args(["--exact", "core::sandbox::tests::known_folders_probe", "--ignored", "--nocapture", "--test-threads=1"])
@@ -543,9 +543,9 @@ mod tests {
     #[test]
     fn environment_applies_changes() {
         let mut c = Command::new("x");
-        c.env("KERNTEX_TEST_VAR", "1").env_remove("PATH");
+        c.env("VEXELTEX_TEST_VAR", "1").env_remove("PATH");
         let block = String::from_utf16_lossy(&environment(&c));
-        assert!(block.contains("KERNTEX_TEST_VAR=1\0"));
+        assert!(block.contains("VEXELTEX_TEST_VAR=1\0"));
         assert!(!block.split('\0').any(|v| v.to_uppercase().starts_with("PATH=")));
         assert!(block.ends_with("\0\0"));
     }

@@ -1,4 +1,4 @@
-% Welcome to KernTeX!
+% Welcome to VexelTeX!
 %
 % This project is a short tour of what LaTeX can do. Every section shows the
 % source next to the result -- change anything, press Ctrl+S and watch the PDF
@@ -31,7 +31,7 @@
 
 \newcommand{\source}[1]{\par\noindent\textcolor{gray}{\small\texttt{#1}}\par\medskip}
 
-\title{Welcome to \textsf{KernTeX}}
+\title{Welcome to \textsf{VexelTeX}}
 \author{A short tour of \LaTeX}
 \date{\today}
 
@@ -105,13 +105,13 @@ Table~\ref{tab:engines} uses the \verb|booktabs| package for clean rules.
     \toprule
     Engine   & Unicode & Comes with \\
     \midrule
-    Tectonic & yes     & KernTeX (built in) \\
+    Tectonic & yes     & VexelTeX (built in) \\
     pdfLaTeX & limited & TeX Live, MiKTeX \\
     XeLaTeX  & yes     & TeX Live, MiKTeX \\
     LuaLaTeX & yes     & TeX Live, MiKTeX \\
     \bottomrule
   \end{tabular}
-  \caption{TeX engines you can choose in KernTeX's settings.}
+  \caption{TeX engines you can choose in VexelTeX's settings.}
   \label{tab:engines}
 \end{table}
 
@@ -129,13 +129,13 @@ Figure~\ref{fig:example} lives in the \texttt{images} folder of this project.
 Give anything a \verb|\label{...}| and refer to it with \verb|\ref{...}|,
 \verb|\eqref{...}| or \verb|\pageref{...}|: Section~\ref{sec:math} contains
 Equation~\eqref{eq:gauss} on page~\pageref{eq:gauss}. In the editor, type
-\verb|\ref{| and KernTeX suggests all labels of the project.
+\verb|\ref{| and VexelTeX suggests all labels of the project.
 
 \section{Bibliography}
 Sources live in \texttt{references.bib}. Cite them with \verb|\cite|:
 \LaTeX{} was created by Lamport~\cite{lamport1994}, building on Knuth's
 \TeX~\cite{knuth1984}. Tips on writing are in~\cite{strunk}.
-In the editor, type \verb|\cite{| and KernTeX suggests all keys.
+In the editor, type \verb|\cite{| and VexelTeX suggests all keys.
 
 \section{Drawings with TikZ}
 \begin{center}
@@ -157,9 +157,9 @@ def greet(name):
 
 \section{Footnotes and links}
 Footnotes are numbered automatically.\footnote{Like this one.} Links work too:
-\url{https://www.ctan.org} or \href{https://github.com/nicolasasauer/kerntex}{KernTeX on GitHub}.
+\url{https://www.ctan.org} or \href{https://github.com/nicolasasauer/kerntex}{KernTeX, which VexelTeX is derived from}.
 
-\section{KernTeX tips}
+\section{VexelTeX tips}
 \begin{description}
   \item[Ctrl+S] Save and compile (can be turned off in Settings).
   \item[Ctrl+K] Command palette --- every action, searchable.

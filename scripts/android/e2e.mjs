@@ -1,6 +1,6 @@
 // End-to-end test of the Android app on an emulator or device.
 //
-//   node scripts/android/e2e.mjs [--out e2e-out] [--package io.github.nicolasasauer.kerntex]
+//   node scripts/android/e2e.mjs [--out e2e-out] [--package org.vexeltex.editor]
 //
 // Needs: adb on PATH with one device, the app installed from a build with
 // the `e2e` Cargo feature (WebView debugging on), and `playwright-core`
@@ -26,7 +26,7 @@ const opt = (name, def) => {
   return i >= 0 ? args[i + 1] : def;
 };
 const OUT = path.resolve(opt("out", "e2e-out"));
-const PKG = opt("package", "io.github.nicolasasauer.kerntex");
+const PKG = opt("package", "org.vexeltex.editor");
 const ONLY = opt("only", "");
 mkdirSync(OUT, { recursive: true });
 
@@ -316,7 +316,7 @@ for (const name of [...projects.filter((p) => p.startsWith("latex")), ...project
         }
         if (expect.logExcludes) {
           const stem = expect.main.replace(/\.[^.]+$/, "");
-          const texLog = await invoke("read_file", { root: rootDir, path: `.kerntex/out/${stem}.log` }).catch(() => "");
+          const texLog = await invoke("read_file", { root: rootDir, path: `.vexeltex/out/${stem}.log` }).catch(() => "");
           writeFileSync(path.join(OUT, `${name}.tex.log`), texLog);
           for (const bad of expect.logExcludes) {
             if (`${r.log ?? ""}\n${texLog}`.includes(bad)) throw new Error(`log contains “${bad}”`);
@@ -374,7 +374,7 @@ await step("export PDF and ZIP for sharing", async () => {
   const rootDir = `${P}/e2e-latex-article-math`;
   const pdf = await invoke("export_for_share", { root: rootDir, mainFile: "main.tex", kind: "pdf" });
   const zip = await invoke("export_for_share", { root: rootDir, mainFile: "main.tex", kind: "clean-zip" });
-  // The exported ZIP comes back in as a new project ("Open with KernTeX" takes this path).
+  // The exported ZIP comes back in as a new project ("Open with VexelTeX" takes this path).
   const imported = await invoke("import_zip", { zip, destParent: P });
   const proj = await invoke("open_project", { root: imported });
   if (proj.mainFile !== "main.tex") throw new Error(`imported project has main file ${proj.mainFile}`);
@@ -409,7 +409,7 @@ await step("git: init, identity, commit", async () => {
     (e) => String(e?.message ?? e),
   );
   if (!/name and email/i.test(refused)) throw new Error(`commit without identity: ${refused}`);
-  await invoke("git_set_identity", { root: rootDir, name: "KernTeX Test", email: "test@example.com" });
+  await invoke("git_set_identity", { root: rootDir, name: "VexelTeX Test", email: "test@example.com" });
   const msg = await invoke("git_suggest_message", { root: rootDir });
   const c = await invoke("git_commit", { root: rootDir, message: msg || "Initial commit" });
   const st = await invoke("git_status", { root: rootDir });
@@ -542,7 +542,7 @@ await step("UI: system font size 130 % and 200 %", async () => {
 writeFileSync(path.join(OUT, "console.txt"), consoleLines.join("\n") + "\n");
 await browser.close().catch(() => {});
 const lines = [
-  `## KernTeX Android end-to-end test`,
+  `## VexelTeX Android end-to-end test`,
   ``,
   `${results.length - failures} of ${results.length} checks passed.`,
   ``,

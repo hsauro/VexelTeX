@@ -1,4 +1,4 @@
-package io.github.nicolasasauer.kerntex
+package org.vexeltex.editor
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -28,7 +28,7 @@ class MainActivity : TauriActivity() {
   private lateinit var saveLauncher: ActivityResultLauncher<Intent>
   /** Theme chosen in the app (null = follow the system). */
   private var appDark: Boolean? = null
-  /** A ZIP handed to KernTeX by another app, copied into the cache, until the UI takes it. */
+  /** A ZIP handed to VexelTeX by another app, copied into the cache, until the UI takes it. */
   @Volatile private var incoming: String? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -95,7 +95,7 @@ class MainActivity : TauriActivity() {
         val dest = File(dir, name)
         contentResolver.openInputStream(uri)!!.use { input -> dest.outputStream().use { input.copyTo(it) } }
         incoming = dest.path
-        runOnUiThread { webView?.evaluateJavascript("window.__kerntexIncoming && window.__kerntexIncoming()", null) }
+        runOnUiThread { webView?.evaluateJavascript("window.__vexeltexIncoming && window.__vexeltexIncoming()", null) }
       } catch (e: Exception) {
         // Nothing to import; the app opens as usual.
       }
@@ -105,7 +105,7 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     this.webView = webView
-    webView.addJavascriptInterface(Bridge(), "KernTeXAndroid")
+    webView.addJavascriptInterface(Bridge(), "VexelTeXAndroid")
     applyTextZoom(resources.configuration)
   }
 
@@ -126,7 +126,7 @@ class MainActivity : TauriActivity() {
     // The activity isn't recreated on a dark-mode switch (uiMode is in
     // configChanges), so the WebView wouldn't notice: tell the UI directly.
     val dark = systemDark()
-    webView?.evaluateJavascript("window.__kerntexSystemDark && window.__kerntexSystemDark($dark)", null)
+    webView?.evaluateJavascript("window.__vexeltexSystemDark && window.__vexeltexSystemDark($dark)", null)
   }
 
   private fun systemDark(): Boolean =
@@ -143,7 +143,7 @@ class MainActivity : TauriActivity() {
   }
 
   private fun notifySaved(ok: Boolean, error: String) {
-    val js = "window.__kerntexSaved && window.__kerntexSaved(${if (ok) "true" else "false"}, ${JSONObject.quote(error)})"
+    val js = "window.__vexeltexSaved && window.__vexeltexSaved(${if (ok) "true" else "false"}, ${JSONObject.quote(error)})"
     runOnUiThread { webView?.evaluateJavascript(js, null) }
   }
 

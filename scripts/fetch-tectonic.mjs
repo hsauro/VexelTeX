@@ -55,7 +55,7 @@ function cmpVersion(a, b) {
 }
 
 async function listReleases() {
-  const headers = { Accept: "application/vnd.github+json", "User-Agent": "kerntex-build" };
+  const headers = { Accept: "application/vnd.github+json", "User-Agent": "vexeltex-build" };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const all = [];
   for (let page = 1; page <= 5; page++) {
@@ -107,10 +107,10 @@ async function main() {
   if (!asset) throw new Error(`No Tectonic release asset found for ${triple}. Install Tectonic manually and put it at ${dest}.`);
 
   console.log(`Downloading ${asset.name} (Tectonic ${asset.version})…`);
-  const tmp = mkdtempSync(join(tmpdir(), "kerntex-tectonic-"));
+  const tmp = mkdtempSync(join(tmpdir(), "vexeltex-tectonic-"));
   try {
     const archive = join(tmp, asset.name);
-    const res = await fetch(asset.url, { headers: { "User-Agent": "kerntex-build" } });
+    const res = await fetch(asset.url, { headers: { "User-Agent": "vexeltex-build" } });
     if (!res.ok || !res.body) throw new Error(`Download failed: ${res.status} ${res.statusText}`);
     await pipeline(Readable.fromWeb(res.body), createWriteStream(archive));
 

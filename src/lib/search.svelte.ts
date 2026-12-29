@@ -18,7 +18,7 @@ const EDIT_DEBOUNCE_MS = 600;
 /** What one replace changed, so it can be undone. */
 interface UndoStep {
   label: string;
-  /** Files written on disk: their text before, and the tag of what KernTeX wrote. */
+  /** Files written on disk: their text before, and the tag of what VexelTeX wrote. */
   disk: { path: string; original: string; tag: string }[];
   /** Open files changed in the editor: text before and after. */
   buffers: { path: string; before: string; after: string }[];
@@ -226,7 +226,7 @@ async function replace(files: FileMatches[], only: MatchAt[] | null, label: stri
     const n = `${left.matchCount}${left.truncated ? "+" : ""}`;
     toast(
       {
-        kind: "info", source: "KernTeX",
+        kind: "info", source: "VexelTeX",
         title: `Replaced ${count} match${count === 1 ? "" : "es"} in ${changed} file${changed === 1 ? "" : "s"}; ${n} more ${left.matchCount === 1 && !left.truncated ? "is" : "are"} left`,
         body: "The search stops at 5000 results, so the other files weren't touched yet.",
         action: { label: "Replace the rest", run: () => void replace(left.files, null, "Replace all", { more: left.truncated, rest: undo }) },
@@ -236,10 +236,10 @@ async function replace(files: FileMatches[], only: MatchAt[] | null, label: stri
     return;
   }
   if (failed.length) {
-    toast({ kind: "warning", source: "KernTeX", title: `${failed.length} file${failed.length === 1 ? " was" : "s were"} left unchanged`, body: failed.slice(0, 5).join("\n") + (failed.length > 5 ? "\n…" : "") }, 9000);
+    toast({ kind: "warning", source: "VexelTeX", title: `${failed.length} file${failed.length === 1 ? " was" : "s were"} left unchanged`, body: failed.slice(0, 5).join("\n") + (failed.length > 5 ? "\n…" : "") }, 9000);
   } else if (count > 1 || changed > 1) {
     toast(
-      { kind: "success", source: "KernTeX", title: `Replaced ${count} match${count === 1 ? "" : "es"} in ${changed} file${changed === 1 ? "" : "s"}`, action: { label: "Undo", run: () => void undoReplace() } },
+      { kind: "success", source: "VexelTeX", title: `Replaced ${count} match${count === 1 ? "" : "es"} in ${changed} file${changed === 1 ? "" : "s"}`, action: { label: "Undo", run: () => void undoReplace() } },
       6000,
     );
   }
@@ -318,9 +318,9 @@ export async function undoReplace() {
     void ws.loadRefs();
   }
   if (skipped.length) {
-    toast({ kind: "warning", source: "KernTeX", title: "Some files changed since the replace", body: `Left as they are: ${skipped.join(", ")}.${open ? " In an open file, Ctrl+Z still takes the replacement back." : ""}` }, 9000);
+    toast({ kind: "warning", source: "VexelTeX", title: "Some files changed since the replace", body: `Left as they are: ${skipped.join(", ")}.${open ? " In an open file, Ctrl+Z still takes the replacement back." : ""}` }, 9000);
   } else {
-    toast({ kind: "success", source: "KernTeX", title: "Replace undone" }, 2500);
+    toast({ kind: "success", source: "VexelTeX", title: "Replace undone" }, 2500);
   }
   await runSearch();
 }

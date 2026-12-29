@@ -111,7 +111,7 @@ test("listing texts come from docs/store-listing.md and fit the Store's limits",
   for (const t of [texts.en, texts.de]) {
     assert.match(t.shortTitle, /Typst/);
     assert.match(t.shortDescription, /Typst/);
-    assert.match(t.description, /^KernTeX /);
+    assert.match(t.description, /^VexelTeX /);
     assert.ok(!/\*\*|^>/m.test(t.description), "no markdown left");
     assert.ok(t.description.includes("\n\n"), "paragraphs kept");
     assert.ok(t.features.length >= 15 && t.features.length <= 20);

@@ -1,39 +1,39 @@
-//! `kerntex-mcp`: the command AI agents start to talk to KernTeX.
+//! `vexeltex-mcp`: the command AI agents start to talk to VexelTeX.
 //!
-//! It speaks MCP over stdio and forwards messages to the running KernTeX app
+//! It speaks MCP over stdio and forwards messages to the running VexelTeX app
 //! (see `lib.rs` for where the app listens). All MCP logic lives in the app.
 //! Until the agent first calls a tool, this program answers the requests about
 //! the server itself (see `offline.rs`), so starting the agent doesn't open
-//! KernTeX; the first tool call starts it if it isn't running (`proxy.rs`).
+//! VexelTeX; the first tool call starts it if it isn't running (`proxy.rs`).
 //! Log messages go to stderr, as MCP requires.
 
 mod offline;
 mod proxy;
 
 use interprocess::local_socket::tokio::{prelude::*, Stream};
-use kerntex_mcp::{Endpoint, APP_PATH_FILE};
 use std::io;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
+use vexeltex_mcp::{Endpoint, APP_PATH_FILE};
 
-const HELP: &str = "kerntex-mcp — connects AI assistants (MCP clients) to the KernTeX app
+const HELP: &str = "vexeltex-mcp — connects AI assistants (MCP clients) to the VexelTeX app
 
-Usage: kerntex-mcp [--no-launch]
+Usage: vexeltex-mcp [--no-launch]
 
 Add this command as a local (stdio) MCP server in your AI assistant, e.g.
-  claude mcp add --scope user kerntex -- kerntex-mcp
-KernTeX → Command palette → “AI assistants” shows the exact setup for your system.
+  claude mcp add --scope user vexeltex -- vexeltex-mcp
+VexelTeX → Command palette → “AI assistants” shows the exact setup for your system.
 
-KernTeX is started when the assistant first uses one of its tools, not when
+VexelTeX is started when the assistant first uses one of its tools, not when
 the assistant starts.
 
 Options:
-  --no-launch   Don't start KernTeX if it isn't running
+  --no-launch   Don't start VexelTeX if it isn't running
   --version     Print the version
   --help        Print this help";
 
-/// How long to wait for a freshly started KernTeX to accept connections.
+/// How long to wait for a freshly started VexelTeX to accept connections.
 const LAUNCH_WAIT: Duration = Duration::from_secs(30);
 
 fn main() -> ExitCode {
@@ -43,14 +43,14 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     if args.iter().any(|a| a == "--version" || a == "-V") {
-        println!("kerntex-mcp {}", env!("CARGO_PKG_VERSION"));
+        println!("vexeltex-mcp {}", env!("CARGO_PKG_VERSION"));
         return ExitCode::SUCCESS;
     }
     let launch = !args.iter().any(|a| a == "--no-launch");
 
     let endpoint = match Endpoint::for_current_user() {
         Ok(e) => e,
-        Err(e) => return fail(&format!("Couldn't determine where KernTeX listens: {e}")),
+        Err(e) => return fail(&format!("Couldn't determine where VexelTeX listens: {e}")),
     };
     let runtime = match tokio::runtime::Builder::new_current_thread().enable_all().build() {
         Ok(r) => r,
@@ -64,14 +64,14 @@ fn main() -> ExitCode {
         }
     });
     if let Err(e) = result {
-        eprintln!("kerntex-mcp: {e}");
+        eprintln!("vexeltex-mcp: {e}");
     }
     // Reading stdin blocks a thread that would keep the runtime from shutting down.
     std::process::exit(0)
 }
 
 fn fail(msg: &str) -> ExitCode {
-    eprintln!("kerntex-mcp: {msg}");
+    eprintln!("vexeltex-mcp: {msg}");
     ExitCode::FAILURE
 }
 
@@ -79,19 +79,19 @@ async fn try_connect(endpoint: &Endpoint) -> io::Result<Stream> {
     Stream::connect(endpoint.name()?).await
 }
 
-/// Connects to KernTeX, starting it first if it isn't running and `launch` is set.
+/// Connects to VexelTeX, starting it first if it isn't running and `launch` is set.
 async fn connect(endpoint: &Endpoint, launch: bool) -> Result<Stream, String> {
     if let Ok(s) = try_connect(endpoint).await {
         return Ok(s);
     }
-    let not_running = "KernTeX isn't running. Open KernTeX, then try again.";
+    let not_running = "VexelTeX isn't running. Open VexelTeX, then try again.";
     if !launch {
         return Err(not_running.into());
     }
     let Some(app) = find_app() else {
-        return Err(format!("{not_running} (The KernTeX app wasn't found next to kerntex-mcp, so it can't be started automatically.)"));
+        return Err(format!("{not_running} (The VexelTeX app wasn't found next to vexeltex-mcp, so it can't be started automatically.)"));
     };
-    eprintln!("kerntex-mcp: starting KernTeX ({})…", app.display());
+    eprintln!("vexeltex-mcp: starting VexelTeX ({})…", app.display());
     if let Err(e) = start_detached(&app) {
         return Err(format!("{not_running} (Starting {} failed: {e})", app.display()));
     }
@@ -103,17 +103,17 @@ async fn connect(endpoint: &Endpoint, launch: bool) -> Result<Stream, String> {
         }
     }
     Err(format!(
-        "KernTeX was started but didn't answer within {} s (listening at {}). Check that it opened, then try again.",
+        "VexelTeX was started but didn't answer within {} s (listening at {}). Check that it opened, then try again.",
         LAUNCH_WAIT.as_secs(),
         endpoint.display()
     ))
 }
 
-/// The KernTeX app: next to this program, or named in `kerntex-app-path`.
+/// The VexelTeX app: next to this program, or named in `vexeltex-app-path`.
 fn find_app() -> Option<PathBuf> {
     let me = std::env::current_exe().ok()?;
     let dir = me.parent()?;
-    let sibling = dir.join(format!("kerntex{}", std::env::consts::EXE_SUFFIX));
+    let sibling = dir.join(format!("vexeltex{}", std::env::consts::EXE_SUFFIX));
     if sibling.is_file() {
         return Some(sibling);
     }

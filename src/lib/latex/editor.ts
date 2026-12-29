@@ -327,7 +327,7 @@ function latexLinter(host: EditorHost, getPath: () => string) {
       const included = host.getPreambleIncludes?.(path) ?? "";
       for (const m of findMissingPackages(text, preamble ?? text, included)) {
         out.push({
-          from: m.from, to: m.to, severity: "warning", source: "KernTeX",
+          from: m.from, to: m.to, severity: "warning", source: "VexelTeX",
           message: `${m.trigger} needs the “${m.pkg}” package, which isn't loaded.`,
           actions: [{
             name: `Add \\usepackage{${m.pkg}} to preamble`,

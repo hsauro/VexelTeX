@@ -7,23 +7,23 @@
 //! paths: `import_files`, `import_zip`). Added: `pdf_path`, because a native
 //! PDF view opens the file itself.
 
-use kerntex_lib::core::askpass::{self, Answer, Prompts};
-use kerntex_lib::core::compile::{self, CancelHandle, CompileRequest};
-use kerntex_lib::core::error::{AppError, ErrorSource, Result};
-use kerntex_lib::core::git::{self, GitCancel};
-use kerntex_lib::core::project::{self, BUILD_DIR};
-use kerntex_lib::core::settings::{self, ProjectSettings};
-use kerntex_lib::core::spell::{self, Lang};
-use kerntex_lib::core::synctex;
-use kerntex_lib::core::templates::{self, Template};
-use kerntex_lib::core::watch::{self, ProjectWatcher};
-use kerntex_lib::core::zotero_library::Wanted;
-use kerntex_lib::core::{archive, github, refs, typst_sync, zotero_web};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+use vexeltex_lib::core::askpass::{self, Answer, Prompts};
+use vexeltex_lib::core::compile::{self, CancelHandle, CompileRequest};
+use vexeltex_lib::core::error::{AppError, ErrorSource, Result};
+use vexeltex_lib::core::git::{self, GitCancel};
+use vexeltex_lib::core::project::{self, BUILD_DIR};
+use vexeltex_lib::core::settings::{self, ProjectSettings};
+use vexeltex_lib::core::spell::{self, Lang};
+use vexeltex_lib::core::synctex;
+use vexeltex_lib::core::templates::{self, Template};
+use vexeltex_lib::core::watch::{self, ProjectWatcher};
+use vexeltex_lib::core::zotero_library::Wanted;
+use vexeltex_lib::core::{archive, github, refs, typst_sync, zotero_web};
 
 /// Folders the app works in.
 #[derive(Debug, Clone, Deserialize)]
@@ -49,7 +49,7 @@ pub struct Shell {
     prompts: Prompts,
     /// “Sign in with GitHub”, while it waits for the user's confirmation.
     github: Arc<github::SignIn>,
-    /// Watches the open project for changes made outside KernTeX.
+    /// Watches the open project for changes made outside VexelTeX.
     watcher: Mutex<Option<ProjectWatcher>>,
     synctex: Arc<synctex::Cache>,
 }
@@ -105,10 +105,10 @@ fn github_state() -> Result<PathBuf> {
 
 impl Shell {
     /// Creates the folders and, on Android, the environment Tectonic and Git
-    /// need inside the app sandbox (`kerntex_lib::mobile`).
+    /// need inside the app sandbox (`vexeltex_lib::mobile`).
     pub fn new(dirs: Dirs, emit: Emit) -> Self {
         #[cfg(target_os = "android")]
-        kerntex_lib::mobile::init(&kerntex_lib::mobile::Dirs {
+        vexeltex_lib::mobile::init(&vexeltex_lib::mobile::Dirs {
             projects: dirs.projects.clone(),
             data: dirs.data.clone(),
             cache: dirs.cache.clone(),

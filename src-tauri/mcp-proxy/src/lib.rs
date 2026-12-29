@@ -1,9 +1,9 @@
-//! Shared by the KernTeX app and the `kerntex-mcp` proxy: where the app
+//! Shared by the VexelTeX app and the `vexeltex-mcp` proxy: where the app
 //! listens for MCP connections.
 //!
-//! - **Windows:** a named pipe, `\\.\pipe\kerntex-mcp-<user>`.
+//! - **Windows:** a named pipe, `\\.\pipe\vexeltex-mcp-<user>`.
 //! - **Linux / Unix:** a Unix socket in `$XDG_RUNTIME_DIR` (a folder only the
-//!   user can access), or in a private `kerntex-<user>` folder in the temp
+//!   user can access), or in a private `vexeltex-<user>` folder in the temp
 //!   directory when that isn't set.
 //!
 //! No network port is opened, so web pages can't reach it.
@@ -12,12 +12,12 @@ use interprocess::local_socket::Name;
 use std::io;
 use std::path::PathBuf;
 
-/// File next to an installed copy of `kerntex-mcp` that holds the path of the
-/// KernTeX app, so the proxy can start the app (used for AppImages, whose
+/// File next to an installed copy of `vexeltex-mcp` that holds the path of the
+/// VexelTeX app, so the proxy can start the app (used for AppImages, whose
 /// files live in a temporary mount).
-pub const APP_PATH_FILE: &str = "kerntex-app-path";
+pub const APP_PATH_FILE: &str = "vexeltex-app-path";
 
-/// Where the KernTeX app listens for MCP connections.
+/// Where the VexelTeX app listens for MCP connections.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Endpoint {
     /// Unix socket file.
@@ -30,13 +30,13 @@ impl Endpoint {
     /// The endpoint for the current user.
     pub fn for_current_user() -> io::Result<Endpoint> {
         if cfg!(windows) {
-            Ok(Endpoint::Pipe(format!("kerntex-mcp-{}", sanitize(&user_name()))))
+            Ok(Endpoint::Pipe(format!("vexeltex-mcp-{}", sanitize(&user_name()))))
         } else {
             let dir = match std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from) {
                 Some(d) if d.is_dir() => d,
                 _ => private_temp_dir()?,
             };
-            Ok(Endpoint::Path(dir.join("kerntex-mcp.sock")))
+            Ok(Endpoint::Path(dir.join("vexeltex-mcp.sock")))
         }
     }
 
@@ -71,9 +71,9 @@ fn sanitize(s: &str) -> String {
     }
 }
 
-/// `<temp>/kerntex-<user>`, created with permissions for the owner only.
+/// `<temp>/vexeltex-<user>`, created with permissions for the owner only.
 fn private_temp_dir() -> io::Result<PathBuf> {
-    let dir = std::env::temp_dir().join(format!("kerntex-{}", sanitize(&user_name())));
+    let dir = std::env::temp_dir().join(format!("vexeltex-{}", sanitize(&user_name())));
     #[cfg(unix)]
     {
         use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
@@ -100,7 +100,7 @@ fn private_temp_dir() -> io::Result<PathBuf> {
 #[cfg(unix)]
 fn current_uid() -> Option<u32> {
     use std::os::unix::fs::MetadataExt;
-    let probe = std::env::temp_dir().join(format!("kerntex-uid-probe-{}", std::process::id()));
+    let probe = std::env::temp_dir().join(format!("vexeltex-uid-probe-{}", std::process::id()));
     std::fs::write(&probe, b"").ok()?;
     let uid = std::fs::metadata(&probe).ok().map(|m| m.uid());
     let _ = std::fs::remove_file(&probe);
@@ -125,9 +125,9 @@ mod tests {
         assert_eq!(a, b);
         a.name().unwrap();
         if cfg!(windows) {
-            assert!(a.display().starts_with(r"\\.\pipe\kerntex-mcp-"));
+            assert!(a.display().starts_with(r"\\.\pipe\vexeltex-mcp-"));
         } else {
-            assert!(a.display().ends_with("kerntex-mcp.sock"));
+            assert!(a.display().ends_with("vexeltex-mcp.sock"));
         }
     }
 }

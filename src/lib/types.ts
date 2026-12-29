@@ -33,7 +33,7 @@ export interface SourceSpot {
   line: number;
 }
 
-/** A path that changed on disk outside KernTeX (`fs://changed`). */
+/** A path that changed on disk outside VexelTeX (`fs://changed`). */
 export interface FsChange {
   path: string;
   exists: boolean;
@@ -346,7 +346,7 @@ export interface McpClient {
 }
 
 export interface McpSetup {
-  /** Absolute path of the `kerntex-mcp` command, if found. */
+  /** Absolute path of the `vexeltex-mcp` command, if found. */
   command: string | null;
   /** Why `command` is missing, in plain language. */
   problem: string | null;
@@ -379,7 +379,7 @@ export interface PlatformInfo {
   mobile: boolean;
   /** Default folder for new projects. */
   projectsDir: string;
-  /** Git sign-ins are kept by KernTeX (no system credential manager). */
+  /** Git sign-ins are kept by VexelTeX (no system credential manager). */
   managesGitLogins: boolean;
   /** “Sign in with GitHub” (a code to confirm in the browser) is offered. */
   githubSignIn: boolean;

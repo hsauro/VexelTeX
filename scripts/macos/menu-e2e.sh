@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # macOS menu bar end-to-end test (the "macOS menu" workflow, CONTRIBUTING.md).
 #
-#   scripts/macos/menu-e2e.sh <KernTeX.app> [output dir]
+#   scripts/macos/menu-e2e.sh <VexelTeX.app> [output dir]
 #
 # Starts the app on a fresh account (it opens the example project), then
 #   1. reads the menu bar through the Accessibility API and checks its
@@ -14,12 +14,12 @@
 # Needs Accessibility access for the shell running it (see the workflow).
 set -uo pipefail
 
-APP=${1:?usage: menu-e2e.sh <KernTeX.app> [output dir]}
+APP=${1:?usage: menu-e2e.sh <VexelTeX.app> [output dir]}
 OUT=${2:-menu-e2e}
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
-PROJECT="$HOME/Documents/Welcome to KernTeX"
+PROJECT="$HOME/Documents/Welcome to VexelTeX"
 MAIN="$PROJECT/main.tex"
 
 failed=0
@@ -169,7 +169,7 @@ fi
 ax click "$pid" @app "Settings…" > /dev/null
 sleep 1
 shot 04-settings-from-menu
-if focus_in Settings; then pass "KernTeX → Settings… opens Settings"; else fail "KernTeX → Settings… opens Settings" "focus: $(focus_chain)"; fi
+if focus_in Settings; then pass "VexelTeX → Settings… opens Settings"; else fail "VexelTeX → Settings… opens Settings" "focus: $(focus_chain)"; fi
 keys 'key code 53' # Escape
 sleep 0.5
 if focus_in Settings; then fail "Escape closes Settings"; fi
@@ -182,11 +182,11 @@ if focus_in Settings; then pass "⌘, opens Settings"; else fail "⌘, opens Set
 keys 'key code 53'
 sleep 0.5
 
-# App menu → About KernTeX.
-ax click "$pid" @app "About KernTeX" > /dev/null
+# App menu → About VexelTeX.
+ax click "$pid" @app "About VexelTeX" > /dev/null
 sleep 1
 shot 06-about
-if focus_in "About KernTeX"; then pass "KernTeX → About KernTeX opens About"; else fail "KernTeX → About KernTeX opens About" "focus: $(focus_chain)"; fi
+if focus_in "About VexelTeX"; then pass "VexelTeX → About VexelTeX opens About"; else fail "VexelTeX → About VexelTeX opens About" "focus: $(focus_chain)"; fi
 keys 'key code 53'
 sleep 0.5
 

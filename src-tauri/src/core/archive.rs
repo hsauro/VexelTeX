@@ -128,7 +128,7 @@ pub fn export_zip(root: &Path, dest: &Path, clean: bool) -> Result<usize> {
                 stack.push(path);
                 continue;
             }
-            if clean && (project::is_generated(&name) || name.ends_with(".kerntex-tmp")) {
+            if clean && (project::is_generated(&name) || name.ends_with(".vexeltex-tmp")) {
                 continue;
             }
             let Some(rel) = project::to_rel(root, &path) else { continue };
@@ -148,19 +148,19 @@ mod tests {
 
     #[test]
     fn roundtrip_with_clean_and_unwrap() {
-        let base = std::env::temp_dir().join(format!("kerntex-zip-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("vexeltex-zip-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         let src = base.join("src");
         project::write_text(&src, "main.tex", "x").unwrap();
         project::write_text(&src, "main.aux", "x").unwrap();
         project::write_text(&src, "main.bbl", "x").unwrap();
         project::write_text(&src, "img/a.txt", "x").unwrap();
-        project::write_text(&src, ".kerntex/out/main.pdf", "x").unwrap();
+        project::write_text(&src, ".vexeltex/out/main.pdf", "x").unwrap();
         let z = base.join("proj.zip");
-        project::write_text(&src, ".kerntex/project.json", "{}").unwrap();
+        project::write_text(&src, ".vexeltex/project.json", "{}").unwrap();
         assert_eq!(export_zip(&src, &z, true).unwrap(), 3);
         let full = base.join("full.zip");
-        assert_eq!(export_zip(&src, &full, false).unwrap(), 5, "main.tex, main.aux, main.bbl, img/a.txt, .kerntex/project.json");
+        assert_eq!(export_zip(&src, &full, false).unwrap(), 5, "main.tex, main.aux, main.bbl, img/a.txt, .vexeltex/project.json");
 
         let dest = import_zip(&z, &base).unwrap();
         assert_eq!(dest.file_name().unwrap(), "proj");
@@ -174,7 +174,7 @@ mod tests {
     /// A zip made with the macOS Finder: `proj/…` plus `__MACOSX/proj/._…`.
     #[test]
     fn finder_zip_is_unwrapped_and_failed_imports_leave_nothing() {
-        let base = std::env::temp_dir().join(format!("kerntex-zip-mac-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("vexeltex-zip-mac-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(&base).unwrap();
         let z = base.join("thesis.zip");
@@ -204,7 +204,7 @@ mod tests {
     /// A repository inside a ZIP could run programs through its config and hooks.
     #[test]
     fn git_folders_in_a_zip_are_not_imported() {
-        let base = std::env::temp_dir().join(format!("kerntex-zip-git-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("vexeltex-zip-git-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(&base).unwrap();
         let z = base.join("paper.zip");

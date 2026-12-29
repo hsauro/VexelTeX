@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// KernTeX's design tokens, the same values as `src/app.css` (DESIGN.md,
+/// VexelTeX's design tokens, the same values as `src/app.css` (DESIGN.md,
 /// rule 5: every colour comes from the tokens, in both themes).
 @immutable
 class KernColors extends ThemeExtension<KernColors> {

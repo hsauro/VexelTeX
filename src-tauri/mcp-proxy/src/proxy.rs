@@ -1,9 +1,9 @@
-//! Forwards MCP messages between the agent (stdio) and the KernTeX app.
+//! Forwards MCP messages between the agent (stdio) and the VexelTeX app.
 //!
 //! Messages are newline-delimited JSON-RPC, as MCP's stdio transport
-//! requires. While KernTeX isn't connected, requests about the server itself
+//! requires. While VexelTeX isn't connected, requests about the server itself
 //! (`initialize`, `ping`, `tools/list`, `server/discover`) are answered by
-//! [`OfflineServer`]. Any other request connects to KernTeX, which may start
+//! [`OfflineServer`]. Any other request connects to VexelTeX, which may start
 //! it. A session that began with `initialize` (protocol 2025-11-25 and older)
 //! is then opened again in the app by replaying the agent's `initialize`;
 //! the app's answer to that is dropped, since the agent already has one.
@@ -15,13 +15,13 @@ use std::io;
 use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader};
 
 /// Request id of the replayed `initialize`, so its answer can be recognized.
-const REPLAY_ID: &str = "kerntex-mcp-replayed-initialize";
+const REPLAY_ID: &str = "vexeltex-mcp-replayed-initialize";
 
-/// Requests answered without KernTeX.
+/// Requests answered without VexelTeX.
 const ANSWERED_OFFLINE: [&str; 4] = ["initialize", "ping", "tools/list", "server/discover"];
 
 /// Serves the agent on `input`/`output` until either side closes. `connect`
-/// reaches KernTeX (starting it if it should); it's called on the first
+/// reaches VexelTeX (starting it if it should); it's called on the first
 /// request that needs the app, and again on the next one if it failed.
 pub async fn run<I, O, S>(input: I, mut output: O, mut connect: impl AsyncFnMut() -> Result<S, String>) -> io::Result<()>
 where
@@ -67,7 +67,7 @@ where
                 true
             }
             Some(m) if ANSWERED_OFFLINE.contains(&m) => true,
-            // Nothing else the agent tells a server matters before KernTeX
+            // Nothing else the agent tells a server matters before VexelTeX
             // is connected (e.g. cancelling a request answered already).
             Some(m) if m.starts_with("notifications/") => continue,
             _ => false,

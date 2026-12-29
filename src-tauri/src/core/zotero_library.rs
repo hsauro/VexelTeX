@@ -144,7 +144,7 @@ fn request(id: u32, method: &str, params: Value) -> Value {
 }
 
 fn call(url: &str, body: &Value, timeout: Duration) -> Result<Value> {
-    let agent = ureq::AgentBuilder::new().timeout(timeout).user_agent("KernTeX").build();
+    let agent = ureq::AgentBuilder::new().timeout(timeout).user_agent("VexelTeX").build();
     let reply = text(agent.post(url).set("Content-Type", "application/json").send_string(&body.to_string()))?;
     serde_json::from_str(&reply).map_err(|e| unexpected(&e.to_string()))
 }

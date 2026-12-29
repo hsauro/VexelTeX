@@ -11,7 +11,7 @@ export interface RecentProject {
   openedAt: number;
 }
 
-const KEY = "kerntex.settings.v1";
+const KEY = "vexeltex.settings.v1";
 
 const defaults = {
   theme: "system" as ThemePref,
@@ -63,7 +63,7 @@ const defaults = {
   formulaRecent: [] as string[],
   formulaFavorites: [] as string[],
   formulaMode: "display" as "inline" | "display" | "numbered" | "lines",
-  layout: { tree: 240, pdf: 0.45, problems: 200, treeOpen: true, pdfOpen: true, problemsOpen: false, side: "files" as SidePanel },
+  layout: { tree: 240, pdf: 0.45, problems: 200, treeOpen: true, pdfOpen: true, problemsOpen: false, side: "files" as SidePanel, symbolsOpen: false, symbolsTab: "Greek" },
 };
 
 export type Settings = typeof defaults;

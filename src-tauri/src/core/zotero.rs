@@ -3,7 +3,7 @@
 //! Zotero's citation picker and answers once the user has picked (or closed
 //! it). Nothing leaves the computer; no account or API key is involved.
 //!
-//! KernTeX asks for the picks as JSON and writes the `\cite{…}` / `@key`
+//! VexelTeX asks for the picks as JSON and writes the `\cite{…}` / `@key`
 //! itself (`src/lib/latex/zoteroCite.ts`), so it can match the file it goes
 //! into and the place of the cursor.
 
@@ -47,9 +47,9 @@ pub fn pick() -> Result<Vec<Pick>> {
 
 pub fn pick_at(url: &str) -> Result<Vec<Pick>> {
     probe(url)?;
-    let agent = ureq::AgentBuilder::new().timeout(PICK_TIMEOUT).user_agent("KernTeX").build();
+    let agent = ureq::AgentBuilder::new().timeout(PICK_TIMEOUT).user_agent("VexelTeX").build();
     // `minimize`: Zotero's main window gets out of the way, so the user is
-    // back in KernTeX after picking.
+    // back in VexelTeX after picking.
     let body = text(agent.get(url).query("format", "json").query("minimize", "true").call())?;
     parse(&body)
 }
@@ -57,7 +57,7 @@ pub fn pick_at(url: &str) -> Result<Vec<Pick>> {
 /// Is Zotero running with Better BibTeX? Answers within a few seconds, before
 /// the picker is opened.
 fn probe(url: &str) -> Result<()> {
-    let agent = ureq::AgentBuilder::new().timeout(PROBE_TIMEOUT).user_agent("KernTeX").build();
+    let agent = ureq::AgentBuilder::new().timeout(PROBE_TIMEOUT).user_agent("VexelTeX").build();
     match text(agent.get(url).query("probe", "true").call())?.trim() {
         "ready" => Ok(()),
         "starting" => {

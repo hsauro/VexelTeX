@@ -5,7 +5,7 @@
 //   npm run test:ui
 //
 // Needs Playwright with Chromium (see CONTRIBUTING.md, *Screenshots*). Set
-// KERNTEX_URL to use a dev server that is already running (`npm run dev`).
+// VEXELTEX_URL to use a dev server that is already running (`npm run dev`).
 // Not part of `npm run test:scripts`, which runs without a browser.
 
 import { spawn } from "node:child_process";
@@ -18,7 +18,7 @@ import assert from "node:assert/strict";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 const PORT = 1429;
-const BASE = process.env.KERNTEX_URL ?? `http://localhost:${PORT}`;
+const BASE = process.env.VEXELTEX_URL ?? `http://localhost:${PORT}`;
 
 /** Half a pixel: sub-pixel rounding, nothing a person would see. */
 const TOLERANCE = 0.5;
@@ -28,7 +28,7 @@ let browser;
 
 before(async () => {
   const { chromium } = require("playwright");
-  if (!process.env.KERNTEX_URL) {
+  if (!process.env.VEXELTEX_URL) {
     vite = spawn(process.execPath, [path.join(root, "node_modules/vite/bin/vite.js"), "--port", String(PORT), "--strictPort"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
     await new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error("Vite didn't start within 30 s")), 30000);
@@ -52,7 +52,7 @@ after(async () => {
 async function open({ query = "?demo", width = 1280, height = 800, theme = "light", settings = {} } = {}) {
   // Real motion: transitions must not move things either, so reduced motion stays off.
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, locale: "en-US" });
-  await context.addInitScript((s) => localStorage.setItem("kerntex.settings.v1", JSON.stringify(s)), { theme, welcomed: true, ...settings });
+  await context.addInitScript((s) => localStorage.setItem("vexeltex.settings.v1", JSON.stringify(s)), { theme, welcomed: true, ...settings });
   const page = await context.newPage();
   await page.goto(`${BASE}/${query}`);
   if (query !== "?demo=firstrun") await idle(page);
@@ -62,7 +62,7 @@ async function open({ query = "?demo", width = 1280, height = 800, theme = "ligh
 }
 
 async function idle(page) {
-  const done = () => page.waitForFunction(() => window.__kerntex?.status?.state === "done", null, { timeout: 20000 });
+  const done = () => page.waitForFunction(() => window.__vexeltex?.status?.state === "done", null, { timeout: 20000 });
   await done();
   await page.waitForTimeout(400);
   await done();
@@ -95,12 +95,12 @@ test("Compile keeps its place through a whole build, first run included", async 
   for (const width of [1280, 760]) {
     const page = await open({ query: "?demo=firstrun", width });
     const compile = page.locator("header .compile");
-    await page.waitForFunction(() => window.__kerntex?.status?.state === "running", null, { timeout: 10000 });
+    await page.waitForFunction(() => window.__vexeltex?.status?.state === "running", null, { timeout: 10000 });
     const seen = new Set();
     const actions = new Set();
     // Sample the button (Stop while running, Compile after) every 50 ms until the build ends.
     while (true) {
-      const st = await page.evaluate(() => window.__kerntex?.status?.state);
+      const st = await page.evaluate(() => window.__vexeltex?.status?.state);
       const b = await compile.boundingBox();
       if (b) seen.add([b.x, b.y, b.width, b.height].map((v) => Math.round(v)).join(","));
       const a = await page.locator("header .actions").boundingBox();
@@ -233,10 +233,10 @@ test("Screen readers can find their way: landmarks, a heading, an editor named a
     else {
       // The start screen never builds, so don't wait for one.
       const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "en-US" });
-      await context.addInitScript(() => localStorage.setItem("kerntex.settings.v1", JSON.stringify({ welcomed: true })));
+      await context.addInitScript(() => localStorage.setItem("vexeltex.settings.v1", JSON.stringify({ welcomed: true })));
       page = await context.newPage();
       await page.goto(`${BASE}/`);
-      await page.getByRole("heading", { name: "KernTeX" }).waitFor();
+      await page.getByRole("heading", { name: "VexelTeX" }).waitFor();
     }
     assert.equal(await page.getByRole("main").count(), 1, `${query || "start"}: one <main>`);
     assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1, `${query || "start"}: one level-one heading`);
@@ -286,7 +286,7 @@ test("Android system font size 130 % and 200 %: nothing clipped, cut off or cove
       for (const view of device === "phone" ? ["start", "editor", "files", "pdf", "problems", "git"] : ["start", "editor"]) {
         const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, locale: "en-US", reducedMotion: "reduce" });
         await context.addInitScript((s) => {
-          localStorage.setItem("kerntex.settings.v1", JSON.stringify({ welcomed: true }));
+          localStorage.setItem("vexeltex.settings.v1", JSON.stringify({ welcomed: true }));
           document.addEventListener("DOMContentLoaded", () => document.head.append(Object.assign(document.createElement("style"), { textContent: `html { -webkit-text-size-adjust: ${s}%; text-size-adjust: ${s}%; }` })));
         }, scale);
         const page = await context.newPage();
@@ -309,7 +309,7 @@ test("Android system font size 130 % and 200 %: nothing clipped, cut off or cove
 test("Touch: two fingers zoom the PDF, not the app (A11Y-13)", async () => {
   // The app itself doesn't pinch-zoom (meta viewport); the PDF does, around the fingers.
   const context = await browser.newContext({ viewport: { width: 900, height: 1100 }, hasTouch: true, isMobile: true, locale: "en-US" });
-  await context.addInitScript(() => localStorage.setItem("kerntex.settings.v1", JSON.stringify({ welcomed: true })));
+  await context.addInitScript(() => localStorage.setItem("vexeltex.settings.v1", JSON.stringify({ welcomed: true })));
   const page = await context.newPage();
   await page.goto(`${BASE}/?mobile&demo`);
   await page.locator(".pdfview .scroller canvas").first().waitFor({ timeout: 20000 });
@@ -337,7 +337,7 @@ test("Screen readers hear how a build ended (a live region that is there before 
   await page.evaluate(() => document.querySelectorAll("[aria-live], [role=status], [role=alert]").forEach((e) => e.setAttribute("data-was-there", "")));
   await page.locator(".cm-content").click();
   await page.keyboard.press("Control+Enter");
-  await page.waitForFunction(() => window.__kerntex?.status?.state === "running", null, { timeout: 10000 });
+  await page.waitForFunction(() => window.__vexeltex?.status?.state === "running", null, { timeout: 10000 });
   await idle(page);
   const said = await page.evaluate(() =>
     [...document.querySelectorAll("[data-was-there]")]
@@ -405,7 +405,7 @@ test("axe-core finds nothing new on any screen", async () => {
     for (const theme of ["light", "dark"])
       for (const width of [640, 1280]) {
         const context = await browser.newContext({ viewport: { width, height: 760 }, colorScheme: theme, locale: "en-US", reducedMotion: "reduce" });
-        await context.addInitScript((s) => localStorage.setItem("kerntex.settings.v1", JSON.stringify(s)), { theme, welcomed: true, ...mode.settings });
+        await context.addInitScript((s) => localStorage.setItem("vexeltex.settings.v1", JSON.stringify(s)), { theme, welcomed: true, ...mode.settings });
         const page = await context.newPage();
         await page.goto(`${BASE}/${mode.query}`);
         if (mode.noBuild) await page.waitForTimeout(800);
@@ -562,7 +562,7 @@ test("Every screen: names, target sizes, contrast, truncation, nothing cut off, 
       // 640 × 380: a 1280 × 760 window at 200 % zoom (WCAG 1.4.4, 1.4.10).
       for (const [width, height] of [[640, 380], [700, 760], [1280, 760]]) {
         const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, locale: "en-US", reducedMotion: "reduce" });
-        await context.addInitScript((s) => localStorage.setItem("kerntex.settings.v1", JSON.stringify(s)), { theme, welcomed: true, ...mode.settings });
+        await context.addInitScript((s) => localStorage.setItem("vexeltex.settings.v1", JSON.stringify(s)), { theme, welcomed: true, ...mode.settings });
         const page = await context.newPage();
         const errors = [];
         page.on("pageerror", (e) => errors.push(`script error: ${e.message}`));
@@ -627,4 +627,52 @@ test("Editor tabs: one Tab stop, arrows switch files, Delete closes, nothing nes
   await page.waitForTimeout(100);
   assert.match(await focused(), /^tab true main\.tex/, "Delete closes the file; focus stays in the tab list");
   await page.context().close();
+});
+
+test("Symbol palette: one click to open, one click per symbol, remembered after a restart", async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "en-US" });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  // Set only once: what the app saves must still be there after the reload.
+  await page.addInitScript(() => localStorage.getItem("vexeltex.settings.v1") ?? localStorage.setItem("vexeltex.settings.v1", JSON.stringify({ welcomed: true })));
+  await page.goto(`${BASE}/?demo`);
+  await idle(page);
+  const palette = page.getByRole("region", { name: "Symbols" });
+  const toggle = page.getByRole("button", { name: "Symbols", exact: true });
+  const tabs = palette.getByRole("radiogroup");
+  assert.equal(await palette.count(), 0, "closed until it is switched on");
+  await toggle.click();
+  await palette.locator(".katex").first().waitFor();
+
+  // Two symbols in a row at the end of the document's text, then typing goes on.
+  const text = () => page.evaluate(() => window.__vexeltex.editor.view.state.doc.toString());
+  await page.evaluate(() => {
+    const { view } = window.__vexeltex.editor;
+    view.dispatch({ selection: { anchor: view.state.doc.toString().indexOf("\\end{document}") } });
+    view.focus();
+  });
+  await palette.getByRole("button", { name: "alpha α" }).click();
+  const height = (await palette.boundingBox()).height;
+  await tabs.getByRole("radio", { name: "Relations" }).click();
+  assert.equal((await palette.boundingBox()).height, height, "the text below stays put on another tab");
+  await palette.getByRole("button", { name: "Less or equal (≤)" }).click();
+  await page.keyboard.type(" typed");
+  assert.ok((await text()).includes("$\\alpha\\leq$ typed\\end{document}"), "one formula, and typing goes on in the text");
+  assert.equal((await text()).includes("$$"), false);
+
+  await tabs.getByRole("radio", { name: "Arrows" }).click();
+  await page.waitForTimeout(400); // settings are saved after a short pause
+  await page.reload();
+  await idle(page);
+  assert.equal(await tabs.getByRole("radio", { name: "Arrows" }).getAttribute("aria-checked"), "true", "open on the same tab after a restart");
+  await page.locator(".cm-content").click();
+  await page.keyboard.press("Control+Shift+M");
+  assert.equal(await palette.count(), 0, "the shortcut hides it");
+  await page.waitForTimeout(400);
+  await page.reload();
+  await idle(page);
+  assert.equal(await palette.count(), 0, "and it stays hidden");
+  assert.deepEqual(errors, []);
+  await context.close();
 });

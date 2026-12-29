@@ -35,20 +35,20 @@ Verified against the changelog in the official spec repository.
 ### 2. Architecture: thin stdio proxy, server inside the app
 
 ```
-Agent ──stdio──▶ kerntex-mcp (small console binary, forwards bytes only)
+Agent ──stdio──▶ vexeltex-mcp (small console binary, forwards bytes only)
                     │  interprocess: named pipe (Windows) / Unix socket (Linux)
                     ▼
-                 KernTeX app: rmcp server ──▶ frontend (editor, undo) / core
+                 VexelTeX app: rmcp server ──▶ frontend (editor, undo) / core
 ```
 
 - **stdio** is the recommended transport for local servers. JetBrains IDEs follow the same model: the IDE itself serves MCP for the open project.
 - **No localhost port**, so no DNS-rebinding risk and no token handling. The pipe / socket is only accessible to the current user. Crate: `interprocess` 2.4 (tokio feature).
-- **A separate small binary `kerntex-mcp`** instead of a `kerntex mcp` subcommand:
+- **A separate small binary `vexeltex-mcp`** instead of a `vexeltex mcp` subcommand:
   - it is a console-subsystem binary, so stdio works on Windows (the app is built with `windows_subsystem = "windows"`);
   - it starts fast without loading the WebView;
   - it can be shipped as a Tauri sidecar (`externalBin`), as an MSIX `AppExecutionAlias` and inside an `.mcpb` bundle.
 - The app only opens the socket while *Settings → Enable MCP server* is on.
-- If the app is not running, no project is open or MCP is disabled, `kerntex-mcp` returns a clear message saying so (design rule 3).
+- If the app is not running, no project is open or MCP is disabled, `vexeltex-mcp` returns a clear message saying so (design rule 3).
 
 ### 3. Frontend bridge
 
@@ -70,7 +70,7 @@ Agent ──stdio──▶ kerntex-mcp (small console binary, forwards bytes onl
 | `get_pdf_text` | later |
 
 - All tools declare `outputSchema` and return `structuredContent`.
-- Errors are `isError: true` with source, location and hint, like the rest of KernTeX.
+- Errors are `isError: true` with source, location and hint, like the rest of VexelTeX.
 - Use the tasks extension for `compile` only once clients support it. The first Tectonic run can take minutes, so client timeouts need testing.
 
 ### 5. Safety
@@ -79,12 +79,12 @@ Agent ──stdio──▶ kerntex-mcp (small console binary, forwards bytes onl
 - A simple rate limit on tool calls.
 - A *read-only* switch: the agent may read and compile, but not edit.
 - A visible **agent activity log** in the app ("Agent edited `main.tex`"), plus the toolbar indicator with a one-click disconnect.
-- Tool annotations are hints for clients, not a security boundary; file contents are untrusted input to the agent (prompt injection through a `.tex` file is possible) and must never be treated as instructions by KernTeX.
+- Tool annotations are hints for clients, not a security boundary; file contents are untrusted input to the agent (prompt injection through a `.tex` file is possible) and must never be treated as instructions by VexelTeX.
 - Reference: OWASP MCP Security Cheat Sheet, CSA Agentic MCP Security Best Practices.
 
 ### 6. Setup
 
-- In Settings, a button "Connect to Claude Code / Claude Desktop / Cursor" copies the matching configuration, e.g. `claude mcp add kerntex -- kerntex-mcp`.
+- In Settings, a button "Connect to Claude Code / Claude Desktop / Cursor" copies the matching configuration, e.g. `claude mcp add vexeltex -- vexeltex-mcp`.
 - Optional: an `.mcpb` bundle for one-click install in Claude Desktop. The official directory no longer accepts MCPB submissions, so it would be distributed by us (website / releases).
 
 ### Later, deliberately not in the first version
@@ -94,7 +94,7 @@ Agent ──stdio──▶ kerntex-mcp (small console binary, forwards bytes onl
 
 ## Prerequisite: file watcher
 
-Agents such as Claude Code often edit files directly on disk with their own tools, not through KernTeX. Today the editor then keeps showing the old text, and saving would overwrite the agent's change. With MCP this becomes a real data-loss risk, so the file watcher (roadmap v0.2) should land **before or together with** the MCP server.
+Agents such as Claude Code often edit files directly on disk with their own tools, not through VexelTeX. Today the editor then keeps showing the old text, and saving would overwrite the agent's change. With MCP this becomes a real data-loss risk, so the file watcher (roadmap v0.2) should land **before or together with** the MCP server.
 
 - Crates: `notify` 9.0 and `notify-debouncer-full` 0.8, both released 2026-11-21. Check the changelog before adopting the new major version, or fall back to the previous one.
 - The debouncer merges "write temp file + rename" into a single event — the same pattern our own atomic saves produce.
@@ -106,7 +106,7 @@ Roughly **5–7 working days**, about 1,200–1,800 lines.
 | Part | Effort |
 | --- | --- |
 | `rmcp` server in the app, tools, schemas | ~1–1.5 days |
-| `kerntex-mcp` proxy and local socket / named pipe | ~1–1.5 days |
+| `vexeltex-mcp` proxy and local socket / named pipe | ~1–1.5 days |
 | Frontend bridge (requests, edits through the editor, compile result) | 1–2 days |
 | UI: setting, indicator, activity log, read-only switch, connect button | ~1 day |
 | Tests, packaging (sidecar, MSIX alias, AppImage path), docs, PRIVACY.md | 1–2 days |
@@ -129,7 +129,7 @@ Most of the time goes into testing with real agents on Windows and Linux and int
 
 - **Still open from v0.2:** SyncTeX (the engine already writes `.synctex.gz`), file watcher, spell checking.
 - **v0.3:** Git panel, alongside MCP; then `get_pdf_text`.
-- **v0.4:** device sync and real-time collaboration via a self-hostable `kerntex-sync`.
+- **v0.4:** device sync and real-time collaboration via a self-hostable `vexeltex-sync`.
 - **Typst stage 2:** completion from Typst's IDE support, live preview, click in the PDF to jump to the source (#16).
 - **Later:** Android / tablet, macOS, code signing, auto-update.
 - **Smaller open points:** calmer auto-compile, line numbers for missing packages, overall download progress on the first compile, native menu bar, UI translations.

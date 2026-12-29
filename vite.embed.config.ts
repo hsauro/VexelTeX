@@ -12,7 +12,7 @@ export default defineConfig({
     lib: {
       entry: "src/embed/editor.ts",
       formats: ["iife"],
-      name: "KernTeXEditor",
+      name: "VexelTeXEditor",
       fileName: () => "editor.js",
       cssFileName: "editor",
     },

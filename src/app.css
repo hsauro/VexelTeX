@@ -1,4 +1,4 @@
-/* KernTeX design tokens. Light is the default; dark applies via
+/* VexelTeX design tokens. Light is the default; dark applies via
    [data-theme="dark"] on <html>, set from the user's preference. */
 
 :root {

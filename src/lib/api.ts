@@ -39,7 +39,7 @@ function load() {
       const mock = await import("./mock/backend");
       return { invoke: mock.invoke as Invoke, listen: mock.listen as Listen };
     }
-    throw new Error("KernTeX must run inside the desktop app.");
+    throw new Error("VexelTeX must run inside the desktop app.");
   })();
   return backend;
 }
@@ -63,7 +63,7 @@ function asArrayBuffer(r: unknown): ArrayBuffer {
 
 export function toAppError(e: unknown): AppError {
   if (e && typeof e === "object" && "title" in e && "source" in e) return e as AppError;
-  return { source: "app", title: "Something went wrong inside KernTeX", detail: String(e), hint: "Please try again. If it keeps happening, report it on GitHub with the details above." };
+  return { source: "app", title: "Something went wrong inside VexelTeX", detail: String(e), hint: "Please try again. If it keeps happening, report it on GitHub with the details above." };
 }
 
 /** A local crash report from an earlier run (src-tauri/src/core/crash.rs). */
@@ -246,7 +246,7 @@ export async function pickSavePath(title: string, defaultPath: string, ext: stri
   return (await save({ title, defaultPath, filters: [{ name: label, extensions: [ext] }] })) ?? null;
 }
 
-export async function confirmDialog(message: string, title = "KernTeX", labels?: { ok: string; cancel: string }): Promise<boolean> {
+export async function confirmDialog(message: string, title = "VexelTeX", labels?: { ok: string; cancel: string }): Promise<boolean> {
   if (!isTauri) return window.confirm(message);
   const { ask } = await import("@tauri-apps/plugin-dialog");
   return ask(message, { title, kind: "warning", okLabel: labels?.ok, cancelLabel: labels?.cancel });
@@ -269,7 +269,7 @@ export async function openUrl(url: string) {
   } catch (e) {
     // Never fail silently: say what didn't open and offer the address.
     const { toast } = await import("./toasts.svelte");
-    toast({ kind: "error", source: "KernTeX", title: "Couldn't open the link in your browser", body: `${url}\n\n${String(e)}` });
+    toast({ kind: "error", source: "VexelTeX", title: "Couldn't open the link in your browser", body: `${url}\n\n${String(e)}` });
   }
 }
 

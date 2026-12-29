@@ -141,7 +141,7 @@ async function clipboardText(): Promise<string | null> {
   try {
     return await navigator.clipboard.readText();
   } catch (e) {
-    toast({ kind: "error", source: "KernTeX", title: "Couldn't read the clipboard", body: `Paste with Ctrl+V instead.\n\n${String(e)}` });
+    toast({ kind: "error", source: "VexelTeX", title: "Couldn't read the clipboard", body: `Paste with Ctrl+V instead.\n\n${String(e)}` });
     return null;
   }
 }

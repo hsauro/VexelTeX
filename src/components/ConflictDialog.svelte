@@ -33,7 +33,7 @@
 
 <Modal title="Compare “{path}”" {onClose} width={900}>
   <div class="bar">
-    <span class="muted"><span class="minus">−</span> on disk (changed outside KernTeX) · <span class="plus">+</span> your unsaved version</span>
+    <span class="muted"><span class="minus">−</span> on disk (changed outside VexelTeX) · <span class="plus">+</span> your unsaved version</span>
     <span class="plus">+{stats.add}</span><span class="minus">−{stats.del}</span>
   </div>
   <div class="diff">

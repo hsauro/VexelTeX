@@ -1,5 +1,5 @@
 // node --test scripts/
-// When KernTeX asks for a Store rating (src/lib/ratingRules.ts).
+// When VexelTeX asks for a Store rating (src/lib/ratingRules.ts).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { markAsked, recordBuild, shouldAsk } from "../src/lib/ratingRules.ts";

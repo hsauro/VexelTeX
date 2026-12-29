@@ -153,7 +153,7 @@ class _StartScreenState extends State<StartScreen> {
     final noTex = _engines != null && _engines!.tectonic == null;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('KernTeX'),
+        title: const Text('VexelTeX'),
         actions: [
           IconButton(
             tooltip: 'Settings',

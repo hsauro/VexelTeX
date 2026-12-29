@@ -181,7 +181,7 @@
       {#if zForm && !zotero.account}
         <div class="zform">
           <p class="muted">
-            KernTeX needs a read-only API key. <button class="link" onclick={() => openUrl(NEW_KEY_URL)}>Create one on zotero.org</button>
+            VexelTeX needs a read-only API key. <button class="link" onclick={() => openUrl(NEW_KEY_URL)}>Create one on zotero.org</button>
             (“Save Key”), then paste it here. Search terms and the key go to zotero.org only while Zotero isn't running on this device; the key stays on this device.
           </p>
           <div class="zrow">
@@ -215,7 +215,7 @@
 
     {#if p}
       <section>
-        <h3>This project <small class="muted">saved in .kerntex/project.json</small></h3>
+        <h3>This project <small class="muted">saved in .vexeltex/project.json</small></h3>
         <div class="row">
           <label for="pmain">Main file</label>
           <span class="mono">{ws.mainFile ?? "—"}</span>
@@ -262,7 +262,7 @@
       </section>
     {/if}
     <footer>
-      <button class="about" onclick={() => { ui.settings = false; ui.about = true; }}>About KernTeX {APP_VERSION}</button>
+      <button class="about" onclick={() => { ui.settings = false; ui.about = true; }}>About VexelTeX {APP_VERSION}</button>
     </footer>
   </div>
 </Modal>

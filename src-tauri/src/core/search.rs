@@ -500,7 +500,7 @@ mod tests {
     }
 
     fn tmp(name: &str) -> std::path::PathBuf {
-        let d = std::env::temp_dir().join(format!("kerntex-search-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("vexeltex-search-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         d
@@ -611,7 +611,7 @@ mod tests {
         write(&root, "ignored/x.tex", "needle");
         write(&root, "old.bak", "needle");
         write(&root, "keep.bak", "needle");
-        write(&root, ".kerntex/out/main.log", "needle");
+        write(&root, ".vexeltex/out/main.log", "needle");
         write(&root, ".git/config", "needle");
         write(&root, "main.aux", "needle");
         write(&root, "figure.png", b"\x89PNG needle");

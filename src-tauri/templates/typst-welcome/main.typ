@@ -1,11 +1,11 @@
-// Welcome to Typst in KernTeX!
+// Welcome to Typst in VexelTeX!
 //
 // Typst is a modern alternative to LaTeX: simpler markup, fast compiling and
 // clear error messages. This project is a short tour — change anything, press
 // Ctrl+S and watch the PDF on the right. Reopen it any time via the command
 // palette (Ctrl+K) → "Open Typst example project".
 
-#set document(title: "Welcome to Typst", author: "KernTeX")
+#set document(title: "Welcome to Typst", author: "VexelTeX")
 #set page(paper: "a4", margin: 2.5cm, numbering: "1")
 #set text(size: 11pt, lang: "en")
 #set par(justify: true)
@@ -16,7 +16,7 @@
 #align(center)[
   #text(size: 20pt, weight: "bold")[Welcome to Typst]
 
-  A short tour, written in KernTeX
+  A short tour, written in VexelTeX
 ]
 
 #block(inset: (x: 2em))[
@@ -72,12 +72,12 @@ $ A = mat(1, 2; 3, 4), quad sum_(k=1)^n k = (n(n+1)) / 2, quad
     table.hline(),
     table.header([*Engine*], [*Format*], [*Comes with*]),
     table.hline(stroke: 0.5pt),
-    [Typst], [`.typ`], [KernTeX (built in)],
-    [Tectonic], [`.tex`], [KernTeX (built in)],
+    [Typst], [`.typ`], [VexelTeX (built in)],
+    [Tectonic], [`.tex`], [VexelTeX (built in)],
     [pdfLaTeX], [`.tex`], [TeX Live, MiKTeX],
     table.hline(),
   ),
-  caption: [Engines KernTeX can use.],
+  caption: [Engines VexelTeX can use.],
 ) <tab:engines>
 
 = Figures
@@ -92,7 +92,7 @@ Images are included with `image(...)` (PNG, JPG, SVG and PDF work).
 = Cross-references
 Put a `<label>` after a heading, figure or equation and refer to it with `@`:
 @sec:math contains @eq:gauss, and @tab:engines lists the engines. In the editor,
-type `@` and KernTeX suggests the labels of the project.
+type `@` and VexelTeX suggests the labels of the project.
 
 = Bibliography
 Typst reads ordinary BibTeX files. Cite with `@key`: LaTeX was created by
@@ -119,14 +119,14 @@ def greet(name):
 = Footnotes and links
 Footnotes are numbered automatically.#footnote[Like this one.] Links work too:
 #link("https://typst.app/docs")[the Typst documentation] or
-#link("https://github.com/nicolasasauer/kerntex")[KernTeX on GitHub].
+#link("https://github.com/nicolasasauer/kerntex")[KernTeX, which VexelTeX is derived from].
 
 = Scripting
 Typst is also a small programming language:
 #let fruits = ("apple", "banana", "cherry")
 #for (i, f) in fruits.enumerate() [#(i + 1). #f #h(1em)]
 
-= KernTeX tips
+= VexelTeX tips
 / Ctrl+S: Save and compile.
 / Ctrl+K: Command palette — every action, searchable.
 / AI assistants: Let Claude, Cursor or VS Code read, edit and compile this document: Ctrl+K → "AI assistants". Off until you connect one.

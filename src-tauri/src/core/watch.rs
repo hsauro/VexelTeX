@@ -1,9 +1,9 @@
-//! Notices changes made to the open project outside KernTeX (Git, another
+//! Notices changes made to the open project outside VexelTeX (Git, another
 //! editor, a sync tool) and reports them, debounced, as project-relative
 //! paths. The UI decides what to do: refresh the tree, reload an unchanged
 //! tab, or ask when the user has unsaved edits.
 //!
-//! KernTeX's own saves show up here too. They are filtered in the UI by
+//! VexelTeX's own saves show up here too. They are filtered in the UI by
 //! comparing the file on disk with the text the editor last saved, which also
 //! covers atomic saves (temp file + rename) on every platform.
 
@@ -98,9 +98,9 @@ fn collect(ev: notify::Result<notify::Event>, roots: &[PathBuf], out: &mut BTree
     }
 }
 
-/// Skips build output, Git internals and KernTeX's own temp files.
+/// Skips build output, Git internals and VexelTeX's own temp files.
 pub fn is_relevant(rel: &str) -> bool {
-    if rel.is_empty() || rel.ends_with(".kerntex-tmp") {
+    if rel.is_empty() || rel.ends_with(".vexeltex-tmp") {
         return false;
     }
     !rel.split('/').any(|part| SKIP_DIRS.contains(&part))
@@ -108,9 +108,9 @@ pub fn is_relevant(rel: &str) -> bool {
 
 fn watch_error(e: notify::Error) -> AppError {
     let hint = if matches!(e.kind, notify::ErrorKind::MaxFilesWatch) {
-        "The system's limit for watched folders is reached (on Linux: fs.inotify.max_user_watches). KernTeX still checks before every save that it won't overwrite changes."
+        "The system's limit for watched folders is reached (on Linux: fs.inotify.max_user_watches). VexelTeX still checks before every save that it won't overwrite changes."
     } else {
-        "Changes made by other programs (Git, other editors) won't appear automatically. Reopen the project to see them. KernTeX still checks before every save that it won't overwrite changes."
+        "Changes made by other programs (Git, other editors) won't appear automatically. Reopen the project to see them. VexelTeX still checks before every save that it won't overwrite changes."
     };
     AppError::new(ErrorSource::FileSystem, "Can't watch the project folder for changes").detail(e.to_string()).hint(hint)
 }
@@ -125,10 +125,10 @@ mod tests {
     fn filters_noise() {
         assert!(is_relevant("main.tex"));
         assert!(is_relevant("chapters/intro.tex"));
-        assert!(!is_relevant(".kerntex/out/main.pdf"));
+        assert!(!is_relevant(".vexeltex/out/main.pdf"));
         assert!(!is_relevant(".git/index"));
         assert!(!is_relevant("sub/node_modules/x.js"));
-        assert!(!is_relevant("main.tex.kerntex-tmp"));
+        assert!(!is_relevant("main.tex.vexeltex-tmp"));
         assert!(!is_relevant(""));
     }
 
@@ -145,8 +145,8 @@ mod tests {
 
     #[test]
     fn reports_external_changes() {
-        let root = std::env::temp_dir().join(format!("kerntex-watch-{}", std::process::id()));
-        fs::create_dir_all(root.join(".kerntex/out")).unwrap();
+        let root = std::env::temp_dir().join(format!("vexeltex-watch-{}", std::process::id()));
+        fs::create_dir_all(root.join(".vexeltex/out")).unwrap();
         fs::write(root.join("main.tex"), "a").unwrap();
         let seen = Arc::new(Mutex::new(Vec::new()));
         let sink = seen.clone();
@@ -154,7 +154,7 @@ mod tests {
         assert_eq!(w.root(), root);
 
         fs::write(root.join("main.tex"), "b").unwrap();
-        fs::write(root.join(".kerntex/out/main.log"), "ignored").unwrap();
+        fs::write(root.join(".vexeltex/out/main.log"), "ignored").unwrap();
         fs::create_dir(root.join("chapters")).unwrap();
         fs::write(root.join("chapters/new.tex"), "c").unwrap();
         // A brand-new folder is reported itself (its first files may come
@@ -163,7 +163,7 @@ mod tests {
             s.iter().any(|c| c.path == "main.tex" && c.exists) && s.iter().any(|c| c.path.starts_with("chapters") && c.exists)
         });
         assert!(ok, "{:?}", seen.lock().unwrap());
-        assert!(seen.lock().unwrap().iter().all(|c| !c.path.starts_with(".kerntex")), "build output is ignored");
+        assert!(seen.lock().unwrap().iter().all(|c| !c.path.starts_with(".vexeltex")), "build output is ignored");
 
         seen.lock().unwrap().clear();
         fs::remove_file(root.join("main.tex")).unwrap();

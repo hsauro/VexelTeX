@@ -1,10 +1,10 @@
 //! “Sign in with GitHub” without creating an access token by hand: GitHub's
-//! OAuth device flow. KernTeX asks GitHub for a short code, the user confirms
-//! it on github.com in their browser, and KernTeX fetches the token GitHub
+//! OAuth device flow. VexelTeX asks GitHub for a short code, the user confirms
+//! it on github.com in their browser, and VexelTeX fetches the token GitHub
 //! then hands out. No client secret, no server and no redirect back into the
 //! app are involved.
 //!
-//! Used where KernTeX keeps the Git sign-ins itself (Android, see
+//! Used where VexelTeX keeps the Git sign-ins itself (Android, see
 //! `git::credentials_file`); the token ends up in the same store as a token
 //! typed in by hand.
 
@@ -14,11 +14,11 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-/// Client ID of KernTeX's OAuth app on GitHub (Settings → Developer settings
+/// Client ID of VexelTeX's OAuth app on GitHub (Settings → Developer settings
 /// → OAuth Apps, with “Enable Device Flow” ticked). It is public by design:
 /// it only names the app on GitHub's confirmation page. Empty = the feature
 /// is switched off.
-pub const CLIENT_ID: &str = "Ov23liHdDXsnS55aOBiK";
+pub const CLIENT_ID: &str = "";
 
 /// Read and write access to the user's repositories, private ones included:
 /// the smallest OAuth scope that allows pushing.
@@ -310,7 +310,7 @@ fn unreachable(detail: String) -> AppError {
 
 fn agent() -> Result<ureq::Agent> {
     let tls = native_tls::TlsConnector::new().map_err(|e| unreachable(e.to_string()))?;
-    Ok(ureq::AgentBuilder::new().tls_connector(Arc::new(tls)).timeout(Duration::from_secs(20)).user_agent("KernTeX").build())
+    Ok(ureq::AgentBuilder::new().tls_connector(Arc::new(tls)).timeout(Duration::from_secs(20)).user_agent("VexelTeX").build())
 }
 
 fn json(result: std::result::Result<ureq::Response, ureq::Error>) -> Result<serde_json::Value> {
@@ -370,7 +370,7 @@ mod tests {
     }
 
     fn state_file(name: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("kerntex-github-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("vexeltex-github-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir.join("github-sign-in.json")
     }

@@ -15,7 +15,7 @@ test("all project files state the same version", () => {
 });
 
 test("setting a version updates every place and nothing is left behind", () => {
-  const dir = mkdtempSync(join(tmpdir(), "kerntex-version-"));
+  const dir = mkdtempSync(join(tmpdir(), "vexeltex-version-"));
   try {
     for (const [file] of places) {
       mkdirSync(dirname(join(dir, file)), { recursive: true });

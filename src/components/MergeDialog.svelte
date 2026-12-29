@@ -154,7 +154,7 @@
         {#if raw !== null}<pre class="whole">{raw}</pre>{:else if reading}<p class="msg muted"><span class="spinner"></span> Reading the file…</p>{:else}<p class="msg muted">{loadError ?? "No preview for this file."}</p>{/if}
       {/if}
     {:else if loadError}
-      <p class="msg">{loadError}. KernTeX can't show this file line by line, so keep one version of it whole.</p>
+      <p class="msg">{loadError}. VexelTeX can't show this file line by line, so keep one version of it whole.</p>
     {:else if !parsed}
       <p class="msg muted"><span class="spinner"></span> Reading the file…</p>
     {:else if total === 0}

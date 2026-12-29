@@ -6,12 +6,10 @@ Fixes go into the next release; only the latest release is supported.
 
 ## Reporting a vulnerability
 
-Please don't open a public issue for a security problem. Report it privately:
-on GitHub, open the repository's **Security** tab and choose **Report a
-vulnerability**
-([direct link](https://github.com/nicolasasauer/kerntex/security/advisories/new)).
+Please don't open a public issue for a security problem. Tell whoever gave you
+this copy of VexelTeX privately.
 
-Helpful in a report: the KernTeX version and platform, what an attacker needs
+Helpful in a report: the VexelTeX version and platform, what an attacker needs
 (for example "the user opens a project from an untrusted ZIP"), and the steps
 or a small project that shows it.
 
@@ -20,18 +18,18 @@ published and credits you, unless you prefer otherwise.
 
 ## What counts
 
-KernTeX opens projects from other people (ZIPs, Git repositories) and shows
+VexelTeX opens projects from other people (ZIPs, Git repositories) and shows
 PDFs, so these are in scope in particular:
 
-- a project, file name, ZIP or PDF that makes KernTeX read or write outside
+- a project, file name, ZIP or PDF that makes VexelTeX read or write outside
   the project folder, or run code, **without** the user compiling it;
 - anything that leaks Git sign-ins or sends documents somewhere
-  ([PRIVACY.md](PRIVACY.md) says what KernTeX connects to);
+  ([PRIVACY.md](PRIVACY.md) says what VexelTeX connects to);
 - the MCP server for AI assistants ([docs/mcp.md](docs/mcp.md)) reaching
   beyond the open project.
 
-Not a vulnerability in KernTeX: what a document does when it is compiled with
+Not a vulnerability in VexelTeX: what a document does when it is compiled with
 a system TeX installation that allows shell escape (`latexmk` uses your TeX
 distribution's settings), and problems in Tectonic, Typst, Git or pdf.js
 themselves. Those are best reported to these projects, but tell us too if a
-KernTeX release ships an affected version.
+VexelTeX release ships an affected version.

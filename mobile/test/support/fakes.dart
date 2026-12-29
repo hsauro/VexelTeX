@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:kerntex_mobile/app.dart';
-import 'package:kerntex_mobile/backend/api.dart';
-import 'package:kerntex_mobile/backend/backend.dart';
-import 'package:kerntex_mobile/backend/models.dart';
-import 'package:kerntex_mobile/state/settings.dart';
-import 'package:kerntex_mobile/state/workspace.dart';
+import 'package:vexeltex_mobile/app.dart';
+import 'package:vexeltex_mobile/backend/api.dart';
+import 'package:vexeltex_mobile/backend/backend.dart';
+import 'package:vexeltex_mobile/backend/models.dart';
+import 'package:vexeltex_mobile/state/settings.dart';
+import 'package:vexeltex_mobile/state/workspace.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The core, in memory: projects are maps of path → text. Only what the
@@ -97,7 +97,7 @@ class FakeBackend implements Backend {
         final path = args['path'] as String;
         final expected = args['expected'] as String?;
         if (expected != null && files![path] != null && contentTag(files[path]!) != expected) {
-          throw const AppError(source: 'fileSystem', title: 'The file was changed outside KernTeX', code: 'changedOnDisk');
+          throw const AppError(source: 'fileSystem', title: 'The file was changed outside VexelTeX', code: 'changedOnDisk');
         }
         files![path] = args['content'] as String;
         return null;
@@ -126,7 +126,7 @@ class FakeBackend implements Backend {
         return {
           'ok': !errors,
           'canceled': false,
-          'pdfPath': errors ? null : '$root/.kerntex/out/main.pdf',
+          'pdfPath': errors ? null : '$root/.vexeltex/out/main.pdf',
           'diagnostics': diagnostics,
           'durationMs': 800,
           'log': 'This is the raw log.',

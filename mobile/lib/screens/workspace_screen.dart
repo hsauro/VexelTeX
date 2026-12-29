@@ -74,7 +74,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> with WidgetsBindingOb
       builder: (context) => AlertDialog(
         title: Text(conflict.deleted ? '“${conflict.path}” was deleted' : '“${conflict.path}” changed on disk'),
         content: Text(
-          conflict.deleted ? 'The file was deleted outside KernTeX (for example by a Git pull) while you were editing it.' : 'The file was changed outside KernTeX (for example by a Git pull) while you were editing it. Which version do you want to keep?',
+          conflict.deleted ? 'The file was deleted outside VexelTeX (for example by a Git pull) while you were editing it.' : 'The file was changed outside VexelTeX (for example by a Git pull) while you were editing it. Which version do you want to keep?',
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(conflict.deleted ? 'Close the file' : 'Load from disk')),

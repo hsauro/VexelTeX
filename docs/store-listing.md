@@ -45,9 +45,9 @@ Expected result: **3+ / Everyone**.
 
 ## 4. Store listing — English (en-us)
 
-**Product name:** KernTeX
+**Product name:** VexelTeX
 
-**Short title** [50]: `KernTeX – LaTeX & Typst Editor`
+**Short title** [50]: `VexelTeX – LaTeX & Typst Editor`
 
 **Short description** [1000, shown at the top]:
 
@@ -55,29 +55,29 @@ Expected result: **3+ / Everyone**.
 
 **Description** [10,000]:
 
-> KernTeX is a fast, modern LaTeX and Typst editor for your desktop. It feels like the online editors you know — file tree, editor and PDF preview side by side — but your documents stay on your computer and it works offline.
+> VexelTeX is a fast, modern LaTeX and Typst editor for your desktop. It feels like the online editors you know — file tree, editor and PDF preview side by side — but your documents stay on your computer and it works offline.
 >
-> **Nothing else to install.** KernTeX comes with Tectonic, a modern TeX engine that fetches the LaTeX packages your document needs automatically. Install KernTeX, open it, start writing. The first start opens a short, compiled tour of what LaTeX can do.
+> **Nothing else to install.** VexelTeX comes with Tectonic, a modern TeX engine that fetches the LaTeX packages your document needs automatically. Install VexelTeX, open it, start writing. The first start opens a short, compiled tour of what LaTeX can do.
 >
 > **LaTeX and Typst.** Write classic LaTeX — or try Typst, a modern alternative with simpler markup that compiles in milliseconds. Both engines are built in, and Typst has its own tour.
 >
-> **Git and GitHub built in.** Paste owner/repo or any GitHub link and KernTeX clones the project and opens it, ready to write. GitLab, Codeberg and Overleaf's Git access work the same way. The Git tab shows what changed, with a diff for every file, suggests a commit message from what you changed ("Add figure 'Setup', revise 'Methods'"), and commits and pushes in one click. Pull is one click too, and conflicts are shown clearly, never resolved silently. KernTeX uses the Git on your PC, so your GitHub sign-in and SSH keys just work; for private repositories it asks for a token and can remember it.
+> **Git and GitHub built in.** Paste owner/repo or any GitHub link and VexelTeX clones the project and opens it, ready to write. GitLab, Codeberg and Overleaf's Git access work the same way. The Git tab shows what changed, with a diff for every file, suggests a commit message from what you changed ("Add figure 'Setup', revise 'Methods'"), and commits and pushes in one click. Pull is one click too, and conflicts are shown clearly, never resolved silently. VexelTeX uses the Git on your PC, so your GitHub sign-in and SSH keys just work; for private repositories it asks for a token and can remember it.
 >
 > **Errors you can actually fix.** Every problem tells you where it comes from (LaTeX, a package, the bibliography, the engine), which file and line it's on — one click takes you there — and how to fix it, in plain language. Missing packages are noticed while you type and added with one click.
 >
 > **Made for writing.** Save and the PDF updates. Double-click in the PDF to jump to the matching line in your source, and back. Autocompletion knows your labels and citation keys; spell checking in English and German leaves commands and math alone. Drag images onto the file tree, preview them, insert a ready-made figure. Everything is one shortcut away in the command palette (Ctrl+K). Light and dark mode.
 >
-> **Citations from Zotero.** Type `\cite{` or `@` and find references in your Zotero library by author, title or year, or pick them in Zotero's own citation picker. KernTeX adds the entries to your .bib file for you, and one command adds every cited reference that's still missing. Works with Zotero on your PC (with Better BibTeX) or with your online library on zotero.org.
+> **Citations from Zotero.** Type `\cite{` or `@` and find references in your Zotero library by author, title or year, or pick them in Zotero's own citation picker. VexelTeX adds the entries to your .bib file for you, and one command adds every cited reference that's still missing. Works with Zotero on your PC (with Better BibTeX) or with your online library on zotero.org.
 >
 > **Help from AI assistants, if you want it.** Let Claude, Cursor or VS Code read your project, edit and compile it — you see every change live and can undo it. Off by default.
 >
-> **Works with what you have.** KernTeX edits ordinary folders: import an Overleaf project as ZIP, export it back. Prefer TeX Live or MiKTeX? Switch to latexmk with pdfLaTeX, XeLaTeX or LuaLaTeX.
+> **Works with what you have.** VexelTeX edits ordinary folders: import an Overleaf project as ZIP, export it back. Prefer TeX Live or MiKTeX? Switch to latexmk with pdfLaTeX, XeLaTeX or LuaLaTeX.
 >
-> **Open source.** KernTeX is free and open source (MIT license), written in Rust. No ads, no tracking, no telemetry.
+> **Open source.** VexelTeX is free and open source (MIT license), written in Rust. No ads, no tracking, no telemetry.
 
 **What's new in this version** [1500] *(trim to what changed since the last Store submission)*:
 
-> New: Import from GitHub — paste owner/repo or a link on the start screen or in File, and KernTeX clones the project and opens it, ready to commit and push. Typst support with its own tour and templates. Double-click in the PDF to jump to the source, and back. Select and copy text in the PDF. Spell checking in English and German. Git built in: see changes, commit and push in one click, with a sign-in prompt for access tokens. Works with AI assistants (Claude, Cursor, VS Code). A menu bar with every command.
+> New: Import from GitHub — paste owner/repo or a link on the start screen or in File, and VexelTeX clones the project and opens it, ready to commit and push. Typst support with its own tour and templates. Double-click in the PDF to jump to the source, and back. Select and copy text in the PDF. Spell checking in English and German. Git built in: see changes, commit and push in one click, with a sign-in prompt for access tokens. Works with AI assistants (Claude, Cursor, VS Code). A menu bar with every command.
 
 **Product features** [20 × 200]:
 
@@ -134,7 +134,7 @@ Regenerate them with `npm run screenshots` (see [CONTRIBUTING.md](../CONTRIBUTIN
 
 Add the language under *Store listings → Manage additional languages → German*.
 
-**Short title:** `KernTeX – LaTeX- & Typst-Editor`
+**Short title:** `VexelTeX – LaTeX- & Typst-Editor`
 
 **Short description:**
 
@@ -142,29 +142,29 @@ Add the language under *Store listings → Manage additional languages → Germa
 
 **Description:**
 
-> KernTeX ist ein schneller, moderner LaTeX- und Typst-Editor für den Desktop. Er fühlt sich an wie die bekannten Online-Editoren – Dateibaum, Editor und PDF-Vorschau nebeneinander –, aber deine Dokumente bleiben auf deinem Computer, und er funktioniert offline.
+> VexelTeX ist ein schneller, moderner LaTeX- und Typst-Editor für den Desktop. Er fühlt sich an wie die bekannten Online-Editoren – Dateibaum, Editor und PDF-Vorschau nebeneinander –, aber deine Dokumente bleiben auf deinem Computer, und er funktioniert offline.
 >
-> **Nichts weiter zu installieren.** KernTeX bringt Tectonic mit, eine moderne TeX-Engine, die die benötigten LaTeX-Pakete automatisch lädt. Installieren, öffnen, schreiben. Beim ersten Start öffnet sich eine kurze, fertig kompilierte Tour durch LaTeX.
+> **Nichts weiter zu installieren.** VexelTeX bringt Tectonic mit, eine moderne TeX-Engine, die die benötigten LaTeX-Pakete automatisch lädt. Installieren, öffnen, schreiben. Beim ersten Start öffnet sich eine kurze, fertig kompilierte Tour durch LaTeX.
 >
 > **LaTeX und Typst.** Klassisches LaTeX schreiben – oder Typst ausprobieren, die moderne Alternative mit einfacherem Markup, die in Millisekunden kompiliert. Beide Engines sind eingebaut, und auch für Typst gibt es eine Tour.
 >
-> **Git und GitHub eingebaut.** owner/repo oder einen beliebigen GitHub-Link einfügen, und KernTeX klont das Projekt und öffnet es, fertig zum Schreiben. GitLab, Codeberg und der Git-Zugang von Overleaf funktionieren genauso. Der Git-Tab zeigt, was sich geändert hat, mit Diff für jede Datei, schlägt eine Commit-Nachricht aus deinen Änderungen vor („Abbildung ‚Aufbau‘ hinzugefügt, ‚Methoden‘ überarbeitet“) und committet und pusht mit einem Klick. Pull geht ebenfalls mit einem Klick, und Konflikte werden klar angezeigt, nie stillschweigend aufgelöst. KernTeX nutzt das Git auf deinem PC, also funktionieren deine GitHub-Anmeldung und SSH-Schlüssel einfach; für private Repositories fragt es nach einem Token und kann es sich merken.
+> **Git und GitHub eingebaut.** owner/repo oder einen beliebigen GitHub-Link einfügen, und VexelTeX klont das Projekt und öffnet es, fertig zum Schreiben. GitLab, Codeberg und der Git-Zugang von Overleaf funktionieren genauso. Der Git-Tab zeigt, was sich geändert hat, mit Diff für jede Datei, schlägt eine Commit-Nachricht aus deinen Änderungen vor („Abbildung ‚Aufbau‘ hinzugefügt, ‚Methoden‘ überarbeitet“) und committet und pusht mit einem Klick. Pull geht ebenfalls mit einem Klick, und Konflikte werden klar angezeigt, nie stillschweigend aufgelöst. VexelTeX nutzt das Git auf deinem PC, also funktionieren deine GitHub-Anmeldung und SSH-Schlüssel einfach; für private Repositories fragt es nach einem Token und kann es sich merken.
 >
-> **Fehler, die man versteht.** Jede Meldung sagt, woher sie kommt (LaTeX, ein Paket, das Literaturverzeichnis, die Engine), in welcher Datei und Zeile – ein Klick springt hin – und wie man sie behebt, in Alltagssprache. Fehlende Pakete erkennt KernTeX schon beim Tippen und fügt sie mit einem Klick hinzu.
+> **Fehler, die man versteht.** Jede Meldung sagt, woher sie kommt (LaTeX, ein Paket, das Literaturverzeichnis, die Engine), in welcher Datei und Zeile – ein Klick springt hin – und wie man sie behebt, in Alltagssprache. Fehlende Pakete erkennt VexelTeX schon beim Tippen und fügt sie mit einem Klick hinzu.
 >
 > **Zum Schreiben gemacht.** Speichern, und das PDF aktualisiert sich. Ein Doppelklick ins PDF springt zur passenden Zeile im Quelltext, und umgekehrt. Die Autovervollständigung kennt deine Labels und Literaturschlüssel, die Rechtschreibprüfung (Deutsch und Englisch) lässt Befehle und Formeln in Ruhe. Bilder in den Dateibaum ziehen, ansehen, fertige Abbildung einfügen. Jede Aktion ist per Befehlspalette (Strg+K) erreichbar. Heller und dunkler Modus.
 >
-> **Zitieren aus Zotero.** `\cite{` oder `@` tippen und Quellen aus deiner Zotero-Bibliothek nach Autor, Titel oder Jahr finden, oder sie in Zoteros eigenem Zitier-Dialog auswählen. KernTeX trägt die Einträge in deine .bib-Datei ein, und ein Befehl ergänzt alle zitierten Quellen, die dort noch fehlen. Funktioniert mit Zotero auf deinem PC (mit Better BibTeX) oder mit deiner Online-Bibliothek auf zotero.org.
+> **Zitieren aus Zotero.** `\cite{` oder `@` tippen und Quellen aus deiner Zotero-Bibliothek nach Autor, Titel oder Jahr finden, oder sie in Zoteros eigenem Zitier-Dialog auswählen. VexelTeX trägt die Einträge in deine .bib-Datei ein, und ein Befehl ergänzt alle zitierten Quellen, die dort noch fehlen. Funktioniert mit Zotero auf deinem PC (mit Better BibTeX) oder mit deiner Online-Bibliothek auf zotero.org.
 >
 > **Hilfe von KI-Assistenten, wenn du willst.** Claude, Cursor oder VS Code können dein Projekt lesen, bearbeiten und kompilieren – jede Änderung siehst du live und kannst sie rückgängig machen. Standardmäßig aus.
 >
-> **Passt zu deinem Workflow.** KernTeX bearbeitet normale Ordner: Overleaf-Projekte als ZIP importieren und wieder exportieren. Lieber TeX Live oder MiKTeX? Einfach auf latexmk mit pdfLaTeX, XeLaTeX oder LuaLaTeX umstellen.
+> **Passt zu deinem Workflow.** VexelTeX bearbeitet normale Ordner: Overleaf-Projekte als ZIP importieren und wieder exportieren. Lieber TeX Live oder MiKTeX? Einfach auf latexmk mit pdfLaTeX, XeLaTeX oder LuaLaTeX umstellen.
 >
-> **Open Source.** KernTeX ist kostenlos und quelloffen (MIT-Lizenz), geschrieben in Rust. Keine Werbung, kein Tracking, keine Telemetrie.
+> **Open Source.** VexelTeX ist kostenlos und quelloffen (MIT-Lizenz), geschrieben in Rust. Keine Werbung, kein Tracking, keine Telemetrie.
 
 **Neuigkeiten in dieser Version** *(auf das kürzen, was seit der letzten Store-Einreichung neu ist)*:
 
-> Neu: Von GitHub importieren – owner/repo oder einen Link auf dem Startbildschirm oder im Datei-Menü einfügen, und KernTeX klont das Projekt und öffnet es, fertig zum Committen und Pushen. Typst-Unterstützung mit eigener Tour und Vorlagen. Doppelklick ins PDF springt zum Quelltext, und umgekehrt. Text im PDF auswählen und kopieren. Rechtschreibprüfung auf Deutsch und Englisch. Git eingebaut: Änderungen sehen, mit einem Klick committen und pushen, mit Anmeldedialog für Zugangstokens. Arbeitet mit KI-Assistenten (Claude, Cursor, VS Code). Menüleiste mit allen Befehlen.
+> Neu: Von GitHub importieren – owner/repo oder einen Link auf dem Startbildschirm oder im Datei-Menü einfügen, und VexelTeX klont das Projekt und öffnet es, fertig zum Committen und Pushen. Typst-Unterstützung mit eigener Tour und Vorlagen. Doppelklick ins PDF springt zum Quelltext, und umgekehrt. Text im PDF auswählen und kopieren. Rechtschreibprüfung auf Deutsch und Englisch. Git eingebaut: Änderungen sehen, mit einem Klick committen und pushen, mit Anmeldedialog für Zugangstokens. Arbeitet mit KI-Assistenten (Claude, Cursor, VS Code). Menüleiste mit allen Befehlen.
 
 **Produktfeatures:**
 
@@ -197,8 +197,8 @@ Add the language under *Store listings → Manage additional languages → Germa
 
 The Store workflow puts the quoted text below into every submission (`notesForCertification`), and the listing texts above (short title, short description, description, product features, screenshot captions and search terms, English and German) into the listings (`scripts/release-notes.mjs`). Change the listing here, not in Partner Center: every release overwrites it with this file.
 
-> KernTeX is a LaTeX editor (desktop app, open source: github.com/nicolasasauer/kerntex).
+> VexelTeX is a LaTeX editor (desktop app, open source: github.com/nicolasasauer/kerntex).
 >
-> runFullTrust: KernTeX is a classic Win32 desktop app (Tauri/Rust) packaged as MSIX. It opens and saves project folders the user chooses anywhere on disk and runs its bundled TeX engine (Tectonic, tectonic.exe in the package) as a separate process to produce PDFs; optionally it runs Git or latexmk if the user installed them. No drivers, services or administrator rights.
+> runFullTrust: VexelTeX is a classic Win32 desktop app (Tauri/Rust) packaged as MSIX. It opens and saves project folders the user chooses anywhere on disk and runs its bundled TeX engine (Tectonic, tectonic.exe in the package) as a separate process to produce PDFs; optionally it runs Git or latexmk if the user installed them. No drivers, services or administrator rights.
 >
-> How to test: on first start, KernTeX creates and opens the example project "Welcome to KernTeX" in the Documents folder and compiles it. The FIRST compile needs an internet connection: Tectonic downloads the required LaTeX packages from its package server (this can take a minute and is shown in the toolbar); later compiles work offline. No account or sign-in is needed.
+> How to test: on first start, VexelTeX creates and opens the example project "Welcome to VexelTeX" in the Documents folder and compiles it. The FIRST compile needs an internet connection: Tectonic downloads the required LaTeX packages from its package server (this can take a minute and is shown in the toolbar); later compiles work offline. No account or sign-in is needed.

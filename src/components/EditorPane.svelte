@@ -8,6 +8,9 @@
   import { settings } from "../lib/settings.svelte";
   import { fmt, ui } from "../lib/commands.svelte";
   import Sigma from "@lucide/svelte/icons/sigma";
+  import Omega from "@lucide/svelte/icons/omega";
+  import SymbolPalette from "./SymbolPalette.svelte";
+  import { isCompact } from "../lib/platform.svelte";
   import FilePreview from "./FilePreview.svelte";
   import Image from "@lucide/svelte/icons/image";
   import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
@@ -22,9 +25,11 @@
 
   let host: HTMLDivElement | undefined = $state();
   const activeTab = $derived(ws.tabs.find((t) => t.path === ws.active));
+  /** A LaTeX or Typst file is in front: formulas can go into it. */
+  const takesMath = $derived(/\.(tex|ltx|typ)$/i.test(ws.active ?? "") && activeTab?.kind === "text");
 
   // --- Spell checking ---
-  /** Words the user chose to ignore until KernTeX restarts. */
+  /** Words the user chose to ignore until VexelTeX restarts. */
   const ignored = new Set<string>();
   let spellFailed = false;
   let menu: { x: number; y: number; items: MenuEntry[]; version: number } | null = $state(null);
@@ -56,8 +61,8 @@
     const head: MenuEntry[] = [{ heading: `Spelling · ${lang}` }];
     const tail: MenuEntry[] = [
       "separator",
-      { label: `Add “${word.text}” to project dictionary`, icon: BookPlus, title: "Saved in .kerntex/dictionary.txt, so it travels with the project", run: () => addWord(word.text) },
-      { label: "Ignore until KernTeX restarts", icon: EyeOff, run: () => { ignored.add(word.text); ws.editor?.refreshSpelling(); } },
+      { label: `Add “${word.text}” to project dictionary`, icon: BookPlus, title: "Saved in .vexeltex/dictionary.txt, so it travels with the project", run: () => addWord(word.text) },
+      { label: "Ignore until VexelTeX restarts", icon: EyeOff, run: () => { ignored.add(word.text); ws.editor?.refreshSpelling(); } },
     ];
     const replace = (s: string) => {
       // Only if the word is still there (the text may have changed meanwhile).
@@ -91,7 +96,7 @@
     try {
       await api.spellAddWord(p.root, word);
       ws.editor?.refreshSpelling();
-      toast({ kind: "success", source: "KernTeX", title: `Added “${word}” to the project dictionary`, body: "Stored in .kerntex/dictionary.txt" });
+      toast({ kind: "success", source: "VexelTeX", title: `Added “${word}” to the project dictionary`, body: "Stored in .vexeltex/dictionary.txt" });
     } catch (e) {
       toastError(toAppError(e));
     }
@@ -193,7 +198,7 @@
           onauxclick={(e) => e.button === 1 && ws.closeTab(tab.path)}
         >
           {#if tab.kind === "preview"}<Image size={13} />{/if}
-          {#if tab.conflict}<span class="conflict-icon" title="Changed outside KernTeX"><TriangleAlert size={13} /></span>{/if}
+          {#if tab.conflict}<span class="conflict-icon" title="Changed outside VexelTeX"><TriangleAlert size={13} /></span>{/if}
           {name(tab.path)}
           {#if ws.mainFile === tab.path}<span class="main-tag">main</span>{/if}
         </button>
@@ -204,20 +209,26 @@
       </div>
     {/each}
   </div>
-  {#if /\.(tex|ltx|typ)$/i.test(ws.active ?? "") && activeTab?.kind === "text"}
+  {#if takesMath}
+    {#if !isCompact()}
+      <button type="button" class="formula-btn symbols-btn" aria-pressed={settings.layout.symbolsOpen} title="Show or hide the symbol palette ({fmt('Mod+Shift+M')})" onmousedown={(e) => e.preventDefault()} onclick={() => (settings.layout.symbolsOpen = !settings.layout.symbolsOpen)}>
+        <Omega size={14} aria-hidden="true" /><span>Symbols</span>
+      </button>
+    {/if}
     <button type="button" class="formula-btn" title="Insert or edit a formula without knowing the commands ({fmt('Alt+=')})" onclick={() => (ui.formula = true)}>
       <Sigma size={14} aria-hidden="true" /><span>Formula</span>
     </button>
   {/if}
   </div>
+  {#if takesMath && settings.layout.symbolsOpen && !isCompact()}<SymbolPalette />{/if}
   {#if activeTab?.conflict}
     {@const deleted = activeTab.conflict.disk === null}
     {@const path = activeTab.path}
     <div class="conflict" role="alert">
       <TriangleAlert size={16} />
       <p>
-        <strong>“{name(path)}” was {deleted ? "deleted" : "changed"} outside KernTeX</strong>
-        <span class="muted">(e.g. by Git or another program) while you had unsaved edits. KernTeX won't save until you choose.</span>
+        <strong>“{name(path)}” was {deleted ? "deleted" : "changed"} outside VexelTeX</strong>
+        <span class="muted">(e.g. by Git or another program) while you had unsaved edits. VexelTeX won't save until you choose.</span>
       </p>
       <div class="conflict-actions">
         {#if deleted}
@@ -290,8 +301,19 @@
     font-size: var(--text-sm);
     cursor: pointer;
   }
+  /* Android: room for large system text. */
+  :global(html.mobile) .formula-btn {
+    margin-block: 1px;
+  }
   .formula-btn:hover {
     background: var(--hover);
+    border-color: var(--accent);
+  }
+  .symbols-btn {
+    margin-right: 0;
+  }
+  .symbols-btn[aria-pressed="true"] {
+    background: var(--accent-soft);
     border-color: var(--accent);
   }
   .tab {

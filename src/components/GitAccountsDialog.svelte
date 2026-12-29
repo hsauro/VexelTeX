@@ -138,7 +138,7 @@
       <section class="github">
         {#if github.code}
           {@const code = github.code}
-          <p class="small">Confirm this code on GitHub to let KernTeX read and write your repositories:</p>
+          <p class="small">Confirm this code on GitHub to let VexelTeX read and write your repositories:</p>
           <output class="code" aria-label="Code for GitHub">{code.userCode}</output>
           <div class="foot">
             <button type="button" class="btn" onclick={() => github.cancel()}>Cancel</button>
@@ -194,7 +194,7 @@
         <p class="muted small">
           {help.token}.
           {#if help.url}{@const u = help.url}<button type="button" class="link" onclick={() => openUrl(u)}>Create one <ExternalLink size={12} /></button>{/if}
-          Stored only on this device, in KernTeX's private storage.
+          Stored only on this device, in VexelTeX's private storage.
         </p>
         <div class="foot">
           <button type="submit" class="btn primary" disabled={saving || !host.trim() || !username.trim() || !token.trim()}>

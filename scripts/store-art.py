@@ -81,7 +81,7 @@ def poster():
     logo = LOGO.resize((620, 620), Image.LANCZOS)
     c.alpha_composite(logo, ((W - 620) // 2, 230))
     d = ImageDraw.Draw(c)
-    centered_text(d, W / 2, 920, "KernTeX", font(170), CREAM)
+    centered_text(d, W / 2, 920, "VexelTeX", font(170), CREAM)
     centered_text(d, W / 2, 1130, "LaTeX & Typst Editor", font(78, bold=False), GOLD)
     # The editor, cropped at the bottom edge like a window rising into view.
     s = shot("2-editor-dark.png", 1240)

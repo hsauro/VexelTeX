@@ -19,7 +19,7 @@ const emptyDetails: BuildDetails = { program: null, format: null, documentClass:
 
 // `?demo=typst` opens the Typst tour instead of the LaTeX one.
 const demoTypst = typeof location !== "undefined" && new URLSearchParams(location.search).get("demo") === "typst";
-const PROJECT_NAME = demoTypst ? "Welcome to Typst" : "Welcome to KernTeX";
+const PROJECT_NAME = demoTypst ? "Welcome to Typst" : "Welcome to VexelTeX";
 const ROOT = `/home/demo/Documents/${PROJECT_NAME}`;
 const MAIN = demoTypst ? "main.typ" : "main.tex";
 const samplePdfUrl = demoTypst ? typstPdfUrl : latexPdfUrl;
@@ -204,7 +204,7 @@ async function compileNow(req: CompileRequest): Promise<CompileResult> {
         diagnostics.push({
           severity: "error", source: "minted", file: path, line: i + 1, column, endLine: i + 1, endColumn: column + 6,
           message: "minted needs shell escape, which is off for this project",
-          hint: "minted colours code with Pygments, a Python program it runs while compiling (“shell escape”). KernTeX compiles without shell escape, because with it a document can run any program on your computer and read or change your files. The package listings colours code within TeX and needs nothing of that.",
+          hint: "minted colours code with Pygments, a Python program it runs while compiling (“shell escape”). VexelTeX compiles without shell escape, because with it a document can run any program on your computer and read or change your files. The package listings colours code within TeX and needs nothing of that.",
           fixes: [{ kind: "allowShellEscape", label: tectonic ? "Allow shell escape (compile with latexmk)" : "Allow shell escape for this project" }],
         });
       }
@@ -233,10 +233,10 @@ async function compileNow(req: CompileRequest): Promise<CompileResult> {
   // The simulated time, not the measured one, so screenshots don't vary between runs.
   const durationMs = stages.reduce((sum, [, , ms]) => sum + ms, 0);
   if (demoTypst) {
-    const details: BuildDetails = { ...emptyDetails, program: "Typst 0.15.1", passes: 1, outDir: `${ROOT}/.kerntex/out` };
-    return { ok, canceled: false, pdfPath: `${ROOT}/.kerntex/out/main.pdf`, diagnostics, durationMs, log: "", engineLabel: "Typst 0.15.1", details };
+    const details: BuildDetails = { ...emptyDetails, program: "Typst 0.15.1", passes: 1, outDir: `${ROOT}/.vexeltex/out` };
+    return { ok, canceled: false, pdfPath: `${ROOT}/.vexeltex/out/main.pdf`, diagnostics, durationMs, log: "", engineLabel: "Typst 0.15.1", details };
   }
-  return { ok, canceled: false, pdfPath: `${ROOT}/.kerntex/out/main.pdf`, diagnostics, durationMs, log: "This is a mock log.\n(./main.tex\nLaTeX Warning: ...\n)", engineLabel: req.engine === "tectonic" ? "Tectonic" : "latexmk (pdfLaTeX)", details: sampleDetails as BuildDetails };
+  return { ok, canceled: false, pdfPath: `${ROOT}/.vexeltex/out/main.pdf`, diagnostics, durationMs, log: "This is a mock log.\n(./main.tex\nLaTeX Warning: ...\n)", engineLabel: req.engine === "tectonic" ? "Tectonic" : "latexmk (pdfLaTeX)", details: sampleDetails as BuildDetails };
 }
 
 let mockZoteroAccount: { username: string; userId: number } | null = null;
@@ -258,7 +258,7 @@ export async function invoke<T>(cmd: string, args: Record<string, any> = {}): Pr
 async function handle(cmd: string, a: Record<string, any>): Promise<unknown> {
   switch (cmd) {
     case "detect_engines":
-      return { tectonic: "/opt/kerntex/tectonic", latexmk: "/usr/bin/latexmk", tectonicCacheReady: !demoFirstRun, tectonicVersion: "Tectonic 0.17.0", latexmkVersion: "Latexmk, John Collins, 31 Jan. 2024. Version 4.83", tectonicCacheDir: "/home/demo/.cache/Tectonic", typstVersion: "0.15.1" };
+      return { tectonic: "/opt/vexeltex/tectonic", latexmk: "/usr/bin/latexmk", tectonicCacheReady: !demoFirstRun, tectonicVersion: "Tectonic 0.17.0", latexmkVersion: "Latexmk, John Collins, 31 Jan. 2024. Version 4.83", tectonicCacheDir: "/home/demo/.cache/Tectonic", typstVersion: "0.15.1" };
     case "project_exists":
       return true;
     case "welcome_project":
@@ -275,12 +275,12 @@ async function handle(cmd: string, a: Record<string, any>): Promise<unknown> {
       return tree();
     case "read_file":
       if (!files.has(a.path)) throw err(`Couldn't open “${a.path}”`);
-      if (a.path.endsWith(".png")) throw err(`“${a.path}” isn't a text file`, "KernTeX can only edit UTF-8 text.");
+      if (a.path.endsWith(".png")) throw err(`“${a.path}” isn't a text file`, "VexelTeX can only edit UTF-8 text.");
       return files.get(a.path);
     case "write_file":
       if (a.expected != null) {
-        if (!files.has(a.path)) throw { ...err(`“${a.path}” was deleted outside KernTeX`), code: "deletedOnDisk" };
-        if (contentTag(files.get(a.path)!) !== a.expected) throw { ...err(`“${a.path}” was changed outside KernTeX`), code: "changedOnDisk" };
+        if (!files.has(a.path)) throw { ...err(`“${a.path}” was deleted outside VexelTeX`), code: "deletedOnDisk" };
+        if (contentTag(files.get(a.path)!) !== a.expected) throw { ...err(`“${a.path}” was changed outside VexelTeX`), code: "changedOnDisk" };
       }
       if (readOnly.has(a.path)) throw err(`“${a.path}” is read-only`, "Remove the write protection, or save under another name.");
       files.set(a.path, a.content);
@@ -484,12 +484,12 @@ async function handle(cmd: string, a: Record<string, any>): Promise<unknown> {
       emit("mcp://clients", []);
       return null;
     case "mcp_setup":
-      return { command: "/opt/kerntex/kerntex-mcp", problem: null, endpoint: "/run/user/1000/kerntex-mcp.sock", claudeCode: "/home/demo/.local/bin/claude" };
+      return { command: "/opt/vexeltex/vexeltex-mcp", problem: null, endpoint: "/run/user/1000/vexeltex-mcp.sock", claudeCode: "/home/demo/.local/bin/claude" };
     case "mcp_add_to_claude_code":
-      return "Added stdio MCP server kerntex";
+      return "Added stdio MCP server vexeltex";
     // Mobile (Android) commands; `?mobile` in the URL shows the Android UI.
     case "platform_info":
-      return { mobile: false, projectsDir: new URLSearchParams(location.search).has("mobile") ? "/data/user/0/io.github.nicolasasauer.kerntex/projects" : "/home/demo/Documents", managesGitLogins: false, githubSignIn: false };
+      return { mobile: false, projectsDir: new URLSearchParams(location.search).has("mobile") ? "/data/user/0/org.vexeltex.editor/projects" : "/home/demo/Documents", managesGitLogins: false, githubSignIn: false };
     case "list_projects": {
       const now = Math.floor(Date.now() / 1000);
       return mockProjects.map((p, i) => ({ ...p, modified: now - i * 86400 - 3600 }));
@@ -574,7 +574,7 @@ async function handle(cmd: string, a: Record<string, any>): Promise<unknown> {
 }
 
 let mockProjects: { root: string; name: string; kind: string; git: boolean }[] = [
-  { root: ROOT, name: "Welcome to KernTeX", kind: "latex", git: true },
+  { root: ROOT, name: "Welcome to VexelTeX", kind: "latex", git: true },
   { root: "/data/projects/Bachelor thesis", name: "Bachelor thesis", kind: "latex", git: true },
   { root: "/data/projects/Typst notes", name: "Typst notes", kind: "typst", git: false },
   { root: "/data/projects/Seminar slides", name: "Seminar slides", kind: "latex", git: false },
@@ -610,7 +610,7 @@ export async function listen(event: string, cb: (p: unknown) => void) {
 const gitParams = new URLSearchParams(location.search);
 const gitRepo = {
   repo: !gitParams.has("nogit"),
-  remoteUrl: (gitParams.has("noremote") ? null : "https://github.com/demo/welcome-to-kerntex.git") as string | null,
+  remoteUrl: (gitParams.has("noremote") ? null : "https://github.com/demo/welcome-to-vexeltex.git") as string | null,
   /** The branch is on the remote (has an upstream). */
   pushed: !gitParams.has("noremote"),
   ahead: 0,
@@ -642,7 +642,7 @@ let beforeMerge: string | null = null;
 /** main.tex as a pull with conflicts leaves it: two spots changed on both sides. */
 function withConflicts(text: string) {
   const swap = (t: string, line: string, theirs: string) => t.replace(line, `<<<<<<< HEAD\n${line}\n=======\n${theirs}\n>>>>>>> origin/main`);
-  const t = swap(text, "\\title{Welcome to \\textsf{KernTeX}}", "\\title{Welcome to \\textsf{KernTeX} -- the tour}\n\\date{December 2026}");
+  const t = swap(text, "\\title{Welcome to \\textsf{VexelTeX}}", "\\title{Welcome to \\textsf{VexelTeX} -- the tour}\n\\date{December 2026}");
   return swap(t, "\\author{A short tour of \\LaTeX}", "\\author{A short tour of \\LaTeX{} and Typst}");
 }
 
@@ -723,7 +723,7 @@ function mockFile(path: string, kind: string, diff: string, oldPath: string | nu
 }
 const hoursAgo = (h: number) => Math.floor(Date.now() / 1000) - h * 3600;
 const mockHistory: MockCommit[] = [
-  { hash: "3f2c1ab9d0e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8", short: "3f2c1ab", subject: "Add bibliography", body: "Cite the KernTeX manual and Lamport's LaTeX book.", author: "Demo User", email: "demo@example.com", time: hoursAgo(2), merge: false, refs: ["main", "origin/main"],
+  { hash: "3f2c1ab9d0e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8", short: "3f2c1ab", subject: "Add bibliography", body: "Cite the VexelTeX manual and Lamport's LaTeX book.", author: "Demo User", email: "demo@example.com", time: hoursAgo(2), merge: false, refs: ["main", "origin/main"],
     files: [mockFile("references.bib", "added", "@@ -0,0 +1,6 @@\n+@book{lamport1994,\n+  author = {Leslie Lamport},\n+  title = {LaTeX: A Document Preparation System},\n+  year = {1994},\n+  publisher = {Addison-Wesley},\n+}"),
       mockFile("main.tex", "modified", "@@ -40,6 +40,8 @@ \\section{Document structure}\n The table of contents is generated.\n \n-See the manual for more.\n+See the manual for more \\cite{lamport1994}.\n+\n+\\bibliography{references}\n \\end{document}")] },
   { hash: "9be04d27c1f3a5b6c7d8e9f0a1b2c3d4e5f6a7b8", short: "9be04d2", subject: "Add example figure", body: "", author: "Demo User", email: "demo@example.com", time: hoursAgo(26), merge: false, refs: ["tag: draft-1"],
@@ -731,9 +731,9 @@ const mockHistory: MockCommit[] = [
   { hash: "c41a7e05b2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7", short: "c41a7e0", subject: "Rename intro.tex to main.tex", body: "", author: "Alex Example", email: "alex@example.com", time: hoursAgo(75), merge: false, refs: [],
     files: [mockFile("main.tex", "renamed", "@@ -1,3 +1,3 @@\n-% intro.tex\n+% main.tex\n \\documentclass{article}\n \\usepackage{graphicx}", "intro.tex")] },
   { hash: "58d2f6b1a3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8", short: "58d2f6b", subject: "Fix typos in the introduction", body: "", author: "Alex Example", email: "alex@example.com", time: hoursAgo(170), merge: false, refs: [],
-    files: [mockFile("intro.tex", "modified", "@@ -12,3 +12,3 @@ \\section{Introduction}\n-KernTeX compiles your documnet as you type.\n+KernTeX compiles your document as you type.\n The PDF updates on the right.")] },
+    files: [mockFile("intro.tex", "modified", "@@ -12,3 +12,3 @@ \\section{Introduction}\n-VexelTeX compiles your documnet as you type.\n+VexelTeX compiles your document as you type.\n The PDF updates on the right.")] },
   { hash: "0a9e3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b", short: "0a9e3c4", subject: "Initial commit", body: "", author: "Demo User", email: "demo@example.com", time: hoursAgo(340), merge: false, refs: [],
-    files: [mockFile("intro.tex", "added", "@@ -0,0 +1,4 @@\n+% intro.tex\n+\\documentclass{article}\n+\\begin{document}\n+\\end{document}"), mockFile(".gitignore", "added", "@@ -0,0 +1 @@\n+.kerntex/out/")] },
+    files: [mockFile("intro.tex", "added", "@@ -0,0 +1,4 @@\n+% intro.tex\n+\\documentclass{article}\n+\\begin{document}\n+\\end{document}"), mockFile(".gitignore", "added", "@@ -0,0 +1 @@\n+.vexeltex/out/")] },
 ];
 
 async function gitMock(cmd: string, a: Record<string, any>): Promise<unknown> {

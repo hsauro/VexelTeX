@@ -124,7 +124,7 @@ def main():
     rows = sample()
     with open(out_path, "w", encoding="utf-8") as out:
         for key in models:
-            ident = "kerntex-eval"
+            ident = "vexeltex-eval"
             subprocess.run([LMS, "unload", ident], capture_output=True)
             r = subprocess.run([LMS, "load", key, "--gpu", "off", "-c", "6144", "--identifier", ident, "-y"], capture_output=True, text=True)
             if r.returncode != 0:

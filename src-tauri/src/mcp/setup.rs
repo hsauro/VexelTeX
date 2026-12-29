@@ -1,4 +1,4 @@
-//! Where `kerntex-mcp` lives, so the UI can hand agents a command that keeps
+//! Where `vexeltex-mcp` lives, so the UI can hand agents a command that keeps
 //! working across updates.
 
 use serde::Serialize;
@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpSetup {
-    /// Absolute path of the `kerntex-mcp` command, if it was found.
+    /// Absolute path of the `vexeltex-mcp` command, if it was found.
     pub command: Option<String>,
     /// Why `command` is missing, in plain language.
     pub problem: Option<String>,
@@ -17,10 +17,10 @@ pub struct McpSetup {
     pub claude_code: Option<String>,
 }
 
-const PROXY: &str = "kerntex-mcp";
+const PROXY: &str = "vexeltex-mcp";
 
 pub fn setup(local_data_dir: Option<&Path>) -> McpSetup {
-    let endpoint = kerntex_mcp::Endpoint::for_current_user().map(|e| e.display()).unwrap_or_default();
+    let endpoint = vexeltex_mcp::Endpoint::for_current_user().map(|e| e.display()).unwrap_or_default();
     let claude_code = find_claude_code().map(|p| p.display().to_string());
     match command_path(local_data_dir) {
         Ok(p) => McpSetup { command: Some(p.display().to_string()), problem: None, endpoint, claude_code },
@@ -29,7 +29,7 @@ pub fn setup(local_data_dir: Option<&Path>) -> McpSetup {
 }
 
 /// Name agents show for this server.
-pub const SERVER_NAME: &str = "kerntex";
+pub const SERVER_NAME: &str = "vexeltex";
 
 /// One-click install link for an editor that supports them, built here (not in
 /// the UI) so the window can't be made to open arbitrary links.
@@ -50,7 +50,7 @@ pub fn install_link(target: &str, command: &str) -> Option<String> {
 }
 
 /// Registers `command` with Claude Code for all projects of this user
-/// (`claude mcp add --scope user`). Replaces an older KernTeX entry.
+/// (`claude mcp add --scope user`). Replaces an older VexelTeX entry.
 pub fn add_to_claude_code(command: &str) -> Result<String, String> {
     let claude = find_claude_code().ok_or(
         "Claude Code wasn't found on this computer. Install it from claude.com/claude-code, or copy the command and run it yourself.",
@@ -123,12 +123,12 @@ fn exe_name() -> String {
 }
 
 fn command_path(local_data_dir: Option<&Path>) -> Result<PathBuf, String> {
-    let exe = std::env::current_exe().map_err(|e| format!("KernTeX couldn't find its own location ({e})."))?;
-    let dir = exe.parent().ok_or("KernTeX couldn't find its own folder.")?;
+    let exe = std::env::current_exe().map_err(|e| format!("VexelTeX couldn't find its own location ({e})."))?;
+    let dir = exe.parent().ok_or("VexelTeX couldn't find its own folder.")?;
     let bundled = dir.join(exe_name());
     if !bundled.is_file() {
         return Err(format!(
-            "kerntex-mcp wasn't found next to KernTeX ({}). Reinstall KernTeX; when building from source, run `cargo build -p kerntex-mcp`.",
+            "vexeltex-mcp wasn't found next to VexelTeX ({}). Reinstall VexelTeX; when building from source, run `cargo build -p vexeltex-mcp`.",
             dir.display()
         ));
     }
@@ -146,7 +146,7 @@ fn command_path(local_data_dir: Option<&Path>) -> Result<PathBuf, String> {
     // together with the path of the AppImage so it can be started.
     if let Some(appimage) = std::env::var_os("APPIMAGE") {
         let Some(data) = local_data_dir else {
-            return Err("No folder for app data was found, so kerntex-mcp can't be installed for this AppImage.".into());
+            return Err("No folder for app data was found, so vexeltex-mcp can't be installed for this AppImage.".into());
         };
         let bin = data.join("bin");
         let target = bin.join(exe_name());
@@ -163,9 +163,9 @@ fn command_path(local_data_dir: Option<&Path>) -> Result<PathBuf, String> {
                 }
                 std::fs::rename(&tmp, &target)?;
             }
-            std::fs::write(bin.join(kerntex_mcp::APP_PATH_FILE), appimage.to_string_lossy().as_bytes())
+            std::fs::write(bin.join(vexeltex_mcp::APP_PATH_FILE), appimage.to_string_lossy().as_bytes())
         };
-        copy().map_err(|e| format!("Couldn't install kerntex-mcp to {} ({e}).", bin.display()))?;
+        copy().map_err(|e| format!("Couldn't install vexeltex-mcp to {} ({e}).", bin.display()))?;
         return Ok(target);
     }
 
@@ -187,10 +187,10 @@ mod tests {
 
     #[test]
     fn builds_install_links() {
-        let cursor = install_link("cursor", "/opt/kerntex/kerntex-mcp").unwrap();
-        assert!(cursor.starts_with("cursor://anysphere.cursor-deeplink/mcp/install?name=kerntex&config="));
-        assert!(cursor.ends_with(&base64(br#"{"args":[],"command":"/opt/kerntex/kerntex-mcp"}"#)));
-        let vscode = install_link("vscode", r"C:\Program Files\KernTeX\kerntex-mcp.exe").unwrap();
+        let cursor = install_link("cursor", "/opt/vexeltex/vexeltex-mcp").unwrap();
+        assert!(cursor.starts_with("cursor://anysphere.cursor-deeplink/mcp/install?name=vexeltex&config="));
+        assert!(cursor.ends_with(&base64(br#"{"args":[],"command":"/opt/vexeltex/vexeltex-mcp"}"#)));
+        let vscode = install_link("vscode", r"C:\Program Files\VexelTeX\vexeltex-mcp.exe").unwrap();
         assert!(vscode.starts_with("vscode:mcp/install?%7B"));
         assert!(!vscode.contains(' ') && !vscode.contains('"'));
         assert!(install_link("https://evil.example", "x").is_none());

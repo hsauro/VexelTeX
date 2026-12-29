@@ -65,7 +65,7 @@ class KernApp extends StatelessWidget {
     child: ListenableBuilder(
       listenable: settings,
       builder: (context, _) => MaterialApp(
-        title: 'KernTeX',
+        title: 'VexelTeX',
         debugShowCheckedModeBanner: false,
         theme: kernTheme(Brightness.light),
         darkTheme: kernTheme(Brightness.dark),

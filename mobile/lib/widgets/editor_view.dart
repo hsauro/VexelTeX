@@ -41,7 +41,7 @@ class _EditorViewState extends State<EditorView> implements EditorBridge {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(Colors.transparent)
       ..enableZoom(false)
-      ..addJavaScriptChannel('KernTeXHost', onMessageReceived: (m) => _receive(m.message))
+      ..addJavaScriptChannel('VexelTeXHost', onMessageReceived: (m) => _receive(m.message))
       // The page is the app's own asset; nothing else is ever loaded in it.
       ..setNavigationDelegate(
         NavigationDelegate(
@@ -73,7 +73,7 @@ class _EditorViewState extends State<EditorView> implements EditorBridge {
   }
 
   void _js(String method, List<Object?> args) {
-    final code = 'kerntex.$method(${args.map(jsonEncode).join(',')})';
+    final code = 'vexeltex.$method(${args.map(jsonEncode).join(',')})';
     if (_ready) {
       _web.runJavaScript(code);
     } else {

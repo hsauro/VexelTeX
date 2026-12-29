@@ -40,7 +40,7 @@ pub struct AppState {
     pub prompts: Prompts,
     /// “Sign in with GitHub”, while it waits for the user's confirmation.
     pub github: Arc<github::SignIn>,
-    /// Watches the open project for changes made outside KernTeX.
+    /// Watches the open project for changes made outside VexelTeX.
     pub watcher: Mutex<Option<ProjectWatcher>>,
     /// Parsed SyncTeX file of the last PDF ↔ source jump (LaTeX; Typst keeps
     /// the document of its last build in `core::typst_sync`).
@@ -226,7 +226,7 @@ fn zotero_web_file(app: &AppHandle) -> Result<PathBuf> {
     let dir = app
         .path()
         .app_local_data_dir()
-        .map_err(|e| AppError::new(ErrorSource::App, "No folder for KernTeX's data").detail(e.to_string()))?;
+        .map_err(|e| AppError::new(ErrorSource::App, "No folder for VexelTeX's data").detail(e.to_string()))?;
     Ok(dir.join("zotero-web.json"))
 }
 
@@ -640,7 +640,7 @@ pub fn mcp_configure(hub: State<'_, Arc<Hub>>, config: McpConfig) {
 pub fn mcp_respond(hub: State<'_, Arc<Hub>>, id: u64, ok: bool, value: Option<serde_json::Value>, error: Option<String>) {
     hub.respond(
         id,
-        if ok { Ok(value.unwrap_or(serde_json::Value::Null)) } else { Err(error.unwrap_or_else(|| "KernTeX couldn't do that.".into())) },
+        if ok { Ok(value.unwrap_or(serde_json::Value::Null)) } else { Err(error.unwrap_or_else(|| "VexelTeX couldn't do that.".into())) },
     );
 }
 
@@ -654,7 +654,7 @@ pub fn mcp_disconnect(hub: State<'_, Arc<Hub>>) {
     hub.disconnect_all();
 }
 
-/// The `kerntex-mcp` command to give to AI assistants.
+/// The `vexeltex-mcp` command to give to AI assistants.
 #[tauri::command]
 pub async fn mcp_setup(app: AppHandle) -> mcp::setup::McpSetup {
     let data = app.path().app_local_data_dir().ok();
@@ -666,7 +666,7 @@ pub async fn mcp_setup(app: AppHandle) -> mcp::setup::McpSetup {
     })
 }
 
-/// Opens Cursor's or VS Code's "add MCP server" dialog for `kerntex-mcp`.
+/// Opens Cursor's or VS Code's "add MCP server" dialog for `vexeltex-mcp`.
 #[tauri::command]
 pub async fn mcp_install_link(app: AppHandle, target: String) -> Result<()> {
     use tauri_plugin_opener::OpenerExt;
@@ -674,8 +674,9 @@ pub async fn mcp_install_link(app: AppHandle, target: String) -> Result<()> {
     let setup = tauri::async_runtime::spawn_blocking(move || mcp::setup::setup(data.as_deref()))
         .await
         .map_err(|e| AppError::new(ErrorSource::App, "Internal task failed").detail(e.to_string()))?;
-    let command =
-        setup.command.ok_or_else(|| AppError::new(ErrorSource::App, "kerntex-mcp wasn't found").hint(setup.problem.unwrap_or_default()))?;
+    let command = setup
+        .command
+        .ok_or_else(|| AppError::new(ErrorSource::App, "vexeltex-mcp wasn't found").hint(setup.problem.unwrap_or_default()))?;
     let link = mcp::setup::install_link(&target, &command)
         .ok_or_else(|| AppError::new(ErrorSource::App, "Unknown AI assistant").detail(target.clone()))?;
     app.opener().open_url(link, None::<&str>).map_err(|e| {
@@ -685,7 +686,7 @@ pub async fn mcp_install_link(app: AppHandle, target: String) -> Result<()> {
     })
 }
 
-/// Runs `claude mcp add --scope user kerntex -- <kerntex-mcp>`.
+/// Runs `claude mcp add --scope user vexeltex -- <vexeltex-mcp>`.
 #[tauri::command]
 pub async fn mcp_add_to_claude_code(app: AppHandle) -> Result<String> {
     let data = app.path().app_local_data_dir().ok();
@@ -693,7 +694,7 @@ pub async fn mcp_add_to_claude_code(app: AppHandle) -> Result<String> {
         let setup = mcp::setup::setup(data.as_deref());
         let command = setup
             .command
-            .ok_or_else(|| AppError::new(ErrorSource::App, "kerntex-mcp wasn't found").hint(setup.problem.unwrap_or_default()))?;
+            .ok_or_else(|| AppError::new(ErrorSource::App, "vexeltex-mcp wasn't found").hint(setup.problem.unwrap_or_default()))?;
         mcp::setup::add_to_claude_code(&command).map_err(|e| AppError::new(ErrorSource::App, "Couldn't connect Claude Code").detail(e))
     })
     .await
@@ -708,7 +709,7 @@ pub struct PlatformInfo {
     pub mobile: bool,
     /// Default folder for new projects.
     pub projects_dir: String,
-    /// Git sign-ins are managed by KernTeX (no system credential manager).
+    /// Git sign-ins are managed by VexelTeX (no system credential manager).
     pub manages_git_logins: bool,
     /// “Sign in with GitHub” (device flow) is offered for those sign-ins.
     pub github_sign_in: bool,
@@ -850,7 +851,7 @@ struct TempUpload(PathBuf, PathBuf);
 impl TempUpload {
     fn new(name: &str, bytes: &[u8]) -> Result<Self> {
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-        let dir = std::env::temp_dir().join(format!("kerntex-upload-{stamp}"));
+        let dir = std::env::temp_dir().join(format!("vexeltex-upload-{stamp}"));
         std::fs::create_dir_all(&dir).map_err(|e| AppError::io("create", &dir, e))?;
         let file = dir.join(name);
         std::fs::write(&file, bytes).map_err(|e| AppError::io("save", &file, e))?;
@@ -1105,7 +1106,7 @@ pub fn is_store_install() -> bool {
     cfg!(windows) && std::env::current_exe().is_ok_and(|p| p.to_string_lossy().to_ascii_lowercase().contains(r"\windowsapps\"))
 }
 
-/// Opens the Store's "Rate and review" page for KernTeX.
+/// Opens the Store's "Rate and review" page for VexelTeX.
 #[tauri::command]
 pub fn open_store_review(app: AppHandle) -> Result<()> {
     use tauri_plugin_opener::OpenerExt;

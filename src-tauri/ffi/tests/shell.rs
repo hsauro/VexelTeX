@@ -1,13 +1,13 @@
 //! The commands end to end against the real core, through `Shell::call` and
 //! through the C interface. Typst is built in, so compiling needs no TeX.
 
-use kerntex_ffi::shell::{Dirs, Shell};
-use kerntex_ffi::{kerntex_call, kerntex_free, kerntex_start};
 use serde_json::{json, Value};
 use std::ffi::{c_char, CStr, CString};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
+use vexeltex_ffi::shell::{Dirs, Shell};
+use vexeltex_ffi::{vexeltex_call, vexeltex_free, vexeltex_start};
 
 /// Fresh folders under the system's temp folder, removed on drop.
 struct Sandbox(PathBuf);
@@ -15,7 +15,7 @@ struct Sandbox(PathBuf);
 impl Sandbox {
     fn new(name: &str) -> Self {
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-        let dir = std::env::temp_dir().join(format!("kerntex-ffi-{name}-{}-{stamp}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("vexeltex-ffi-{name}-{}-{stamp}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         Self(dir)
     }
@@ -129,7 +129,7 @@ static RECEIVED: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 extern "C" fn sink(message: *mut c_char) {
     let text = unsafe { CStr::from_ptr(message) }.to_str().unwrap().to_owned();
-    unsafe { kerntex_free(message) };
+    unsafe { vexeltex_free(message) };
     RECEIVED.lock().unwrap().push(text);
 }
 
@@ -152,23 +152,23 @@ fn the_c_interface_answers_through_the_callback() {
     let config = CString::new(json!({ "projects": d.projects, "data": d.data, "cache": d.cache }).to_string()).unwrap();
     let call = |id: u64, command: &str, args: Value| {
         let (command, args) = (CString::new(command).unwrap(), CString::new(args.to_string()).unwrap());
-        unsafe { kerntex_call(id, command.as_ptr(), args.as_ptr()) };
+        unsafe { vexeltex_call(id, command.as_ptr(), args.as_ptr()) };
         answer(id)
     };
 
     let broken = CString::new("{}").unwrap();
-    let error = unsafe { kerntex_start(broken.as_ptr(), sink) };
+    let error = unsafe { vexeltex_start(broken.as_ptr(), sink) };
     assert!(!error.is_null(), "a configuration without folders is refused");
-    unsafe { kerntex_free(error) };
+    unsafe { vexeltex_free(error) };
     assert_eq!(call(1, "platform_info", json!({}))["ok"], json!(false), "nothing works before a successful start");
 
-    assert!(unsafe { kerntex_start(config.as_ptr(), sink) }.is_null());
+    assert!(unsafe { vexeltex_start(config.as_ptr(), sink) }.is_null());
     // A second start (Flutter hot restart) is fine.
-    assert!(unsafe { kerntex_start(config.as_ptr(), sink) }.is_null());
+    assert!(unsafe { vexeltex_start(config.as_ptr(), sink) }.is_null());
 
     let root = call(2, "new_project", json!({ "name": "C", "template": "typstBlank" }));
     assert_eq!(root["ok"], json!(true), "{root}");
     let failed = call(3, "read_file", json!({ "root": root["value"], "path": "missing.typ" }));
     assert_eq!((&failed["ok"], &failed["error"]["source"]), (&json!(false), &json!("fileSystem")), "{failed}");
-    unsafe { kerntex_free(std::ptr::null_mut()) };
+    unsafe { vexeltex_free(std::ptr::null_mut()) };
 }

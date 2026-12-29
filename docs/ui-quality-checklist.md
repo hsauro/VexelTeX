@@ -1,6 +1,6 @@
 # UI quality checklist
 
-KernTeX should feel like a finished editor — calm, predictable and quiet, on the level of VS Code, Zed or Overleaf — and never like a quick prototype. This list turns that into checks. It complements [DESIGN.md](../DESIGN.md), which stays the binding short version; this file is the long one that reviewers and contributors tick off.
+VexelTeX should feel like a finished editor — calm, predictable and quiet, on the level of VS Code, Zed or Overleaf — and never like a quick prototype. This list turns that into checks. It complements [DESIGN.md](../DESIGN.md), which stays the binding short version; this file is the long one that reviewers and contributors tick off.
 
 **How to use it.** For a UI change, go through the sections the change touches. Items marked **[auto]** are checked by `npm run test:ui` (`scripts/ui-stability.mjs`) or can be checked with the audit approach in [design-review-2026-12.md](design-review-2026-12.md); the rest need a look in the browser mock (`npm run dev`, `?demo`, `?demo=problems`, `?demo=firstrun`, `?demo=typst`, `?demo=agent`, `?demo=signin`, `?mobile`), in light and dark, at 700, 900, 1280 and 1920 px.
 
@@ -17,7 +17,7 @@ KernTeX should feel like a finished editor — calm, predictable and quiet, on t
 | VSC | [VS Code UX guidelines](https://code.visualstudio.com/api/ux-guidelines/overview) and its behaviour as reference editor; Zed and Linear as references for calm chrome |
 | GTK | [GNOME Human Interface Guidelines](https://developer.gnome.org/hig/) (Linux) |
 | CWV | Web performance practice: [Core Web Vitals](https://web.dev/articles/vitals) (CLS, INP), RAIL |
-| KT | Our own rule, from KernTeX reviews (not on any of the lists above) |
+| KT | Our own rule, from VexelTeX reviews (not on any of the lists above) |
 
 ---
 

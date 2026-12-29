@@ -59,7 +59,7 @@ jobs:
           npm run setup:tectonic
           bin=$(ls "$PWD"/src-tauri/binaries/tectonic-* | head -n1)
           if command -v cygpath > /dev/null; then bin=$(cygpath -w "$bin"); fi
-          echo "KERNTEX_TECTONIC=$bin" >> "$GITHUB_ENV"
+          echo "VEXELTEX_TECTONIC=$bin" >> "$GITHUB_ENV"
 
       - name: cargo fmt
         working-directory: src-tauri
@@ -78,9 +78,9 @@ jobs:
         working-directory: src-tauri
         shell: bash
         run: |
-          cargo check -p kerntex-ffi
-          if cargo tree -p kerntex-ffi -e normal --prefix none | grep -E '^(tauri|wry|tao) v'; then
-            echo "::error::kerntex-ffi must not depend on Tauri"; exit 1
+          cargo check -p vexeltex-ffi
+          if cargo tree -p vexeltex-ffi -e normal --prefix none | grep -E '^(tauri|wry|tao) v'; then
+            echo "::error::vexeltex-ffi must not depend on Tauri"; exit 1
           fi
 
       - name: MSIX package builds (Windows)
@@ -149,7 +149,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libssl-dev pkg-config
-          cargo build -p kerntex-ffi
+          cargo build -p vexeltex-ffi
 
       - name: Format, analyze, test
         working-directory: mobile

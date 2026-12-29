@@ -1,5 +1,5 @@
 //! A real MCP client talks to [`run`] over in-memory streams; a small rmcp
-//! server plays the KernTeX app.
+//! server plays the VexelTeX app.
 
 use super::*;
 use rmcp::model::{CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, ErrorData, ServerCapabilities, ServerConfig};
@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use tokio::io::DuplexStream;
 
-/// Plays KernTeX: answers every tool call with the name of the agent it knows.
+/// Plays VexelTeX: answers every tool call with the name of the agent it knows.
 #[derive(Clone, Default)]
 struct FakeApp {
     calls: Arc<AtomicUsize>,
@@ -41,7 +41,7 @@ impl App {
         self.connects.fetch_add(1, Ordering::SeqCst);
         if self.failures.load(Ordering::SeqCst) > 0 {
             self.failures.fetch_sub(1, Ordering::SeqCst);
-            return Err("KernTeX was started but didn't answer within 30 s.".into());
+            return Err("VexelTeX was started but didn't answer within 30 s.".into());
         }
         let (ours, theirs) = tokio::io::duplex(1 << 16);
         let fake = self.fake.clone();
@@ -74,12 +74,12 @@ fn text(result: &CallToolResult) -> String {
 }
 
 #[tokio::test]
-async fn lists_the_tools_without_starting_kerntex() {
+async fn lists_the_tools_without_starting_vexeltex() {
     let app = App::default();
     let client = ().serve(start_proxy(&app)).await.expect("initialize is answered");
     let info = client.peer_info().unwrap();
     let server = info.server_info.as_ref().unwrap();
-    assert_eq!(server.name, "kerntex");
+    assert_eq!(server.name, "vexeltex");
     assert_eq!(server.version, env!("CARGO_PKG_VERSION"));
     assert!(info.instructions.as_ref().unwrap().contains("edit_file"));
     let tools = client.list_all_tools().await.unwrap();
@@ -88,11 +88,11 @@ async fn lists_the_tools_without_starting_kerntex() {
         names,
         ["cancel_compile", "compile", "create_file", "edit_file", "get_diagnostics", "list_files", "new_project", "read_file", "search"]
     );
-    assert_eq!(app.connects.load(Ordering::SeqCst), 0, "KernTeX was reached before any tool was used");
+    assert_eq!(app.connects.load(Ordering::SeqCst), 0, "VexelTeX was reached before any tool was used");
 }
 
 #[tokio::test]
-async fn the_first_tool_call_opens_the_session_in_kerntex() {
+async fn the_first_tool_call_opens_the_session_in_vexeltex() {
     let app = App::default();
     let client = ().serve(start_proxy(&app)).await.unwrap();
     client.list_all_tools().await.unwrap();
@@ -108,7 +108,7 @@ async fn the_first_tool_call_opens_the_session_in_kerntex() {
 }
 
 #[tokio::test]
-async fn a_tool_call_explains_why_kerntex_could_not_be_reached_and_retries_next_time() {
+async fn a_tool_call_explains_why_vexeltex_could_not_be_reached_and_retries_next_time() {
     let app = App::default();
     app.failures.store(1, Ordering::SeqCst);
     let client = ().serve(start_proxy(&app)).await.unwrap();

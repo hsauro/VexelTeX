@@ -1,5 +1,5 @@
 name: Idea or feature request
-description: Something KernTeX should do, or do better
+description: Something VexelTeX should do, or do better
 labels: [enhancement]
 body:
   - type: textarea

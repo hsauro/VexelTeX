@@ -165,7 +165,7 @@ const RECENT_MENU: &str = "recent";
 const NATIVE_PREFIX: &str = "native:";
 
 /// Title of the macOS app menu (macOS shows the app's name there anyway).
-pub const APP_MENU_TITLE: &str = "KernTeX";
+pub const APP_MENU_TITLE: &str = "VexelTeX";
 
 /// macOS: the Window menu, which the system fills with the open windows.
 pub const WINDOW_MENU_TITLE: &str = "Window";
@@ -174,7 +174,7 @@ pub const WINDOW_MENU_TITLE: &str = "Window";
 pub const HELP_MENU_TITLE: &str = "&Help";
 
 /// macOS: commands that move into the app menu, with their label there.
-const APP_MENU_COMMANDS: [(&str, &str); 2] = [("about", "About KernTeX"), ("settings", "Settings…")];
+const APP_MENU_COMMANDS: [(&str, &str); 2] = [("about", "About VexelTeX"), ("settings", "Settings…")];
 
 /// macOS: commands left out, because the menu bar can't be hidden there.
 const NOT_ON_MAC: [&str; 1] = ["toggleMenuBar"];
@@ -540,7 +540,7 @@ mod tests {
         let mut b = a.clone();
         b[0].enabled = false;
         assert!(same_structure(&layout(&a, &[], MenuStyle::Standard), &layout(&b, &[], MenuStyle::Standard)));
-        b[1].title = "About KernTeX".into();
+        b[1].title = "About VexelTeX".into();
         assert!(!same_structure(&layout(&a, &[], MenuStyle::Standard), &layout(&b, &[], MenuStyle::Standard)));
         b.pop();
         assert!(!same_structure(&layout(&a, &[], MenuStyle::Standard), &layout(&b, &[], MenuStyle::Standard)));
@@ -595,7 +595,7 @@ mod tests {
             cmd("toggleMenuBar", "Toggle menu bar", "View", None, true),
             cmd("settings", "Settings", "Preferences", Some("Mod+,"), true),
             cmd("themeDark", "Theme: Dark", "Preferences", None, true),
-            cmd("about", "About KernTeX", "Help", None, true),
+            cmd("about", "About VexelTeX", "Help", None, true),
             cmd("report", "Report a problem…", "Help", None, true),
         ]
     }
@@ -612,7 +612,7 @@ mod tests {
         let app = &menus[0];
         assert_eq!(app.sections.len(), 5);
         assert_eq!(ids(&app.sections[0]), ["about"]);
-        assert_eq!(app.sections[0][0].label, "About KernTeX");
+        assert_eq!(app.sections[0][0].label, "About VexelTeX");
         assert_eq!(ids(&app.sections[1]), ["settings"]);
         assert_eq!(app.sections[1][0].label, "Settings…");
         assert_eq!(app.sections[1][0].accelerator.as_deref(), Some("CmdOrCtrl+,"));

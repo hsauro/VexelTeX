@@ -482,7 +482,7 @@
     const main = ws.mainFile;
     if (!p || !main) return;
     const stem = main.split("/").pop()!.replace(/\.tex$/i, "");
-    revealInFolder(joinPath(p.root, `.kerntex/out/${stem}.pdf`));
+    revealInFolder(joinPath(p.root, `.vexeltex/out/${stem}.pdf`));
   }
 
   const zoomLabel = $derived(typeof settings.pdfZoom === "number" ? `${Math.round(settings.pdfZoom * 100)}%` : null);

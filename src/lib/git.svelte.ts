@@ -493,7 +493,7 @@ class GitState {
     if (!root) return;
     try {
       await this.#run("Setting up Git…", false, () => api.gitInit(root));
-      toast({ kind: "success", source: "Git", title: "Git is set up for this project", body: "Build output (.kerntex/out/) is ignored. Make your first commit below." });
+      toast({ kind: "success", source: "Git", title: "Git is set up for this project", body: "Build output (.vexeltex/out/) is ignored. Make your first commit below." });
       await ws.refreshTree();
     } catch (e) {
       toastError(toAppError(e));

@@ -1,12 +1,12 @@
-//! KernTeX's core as a C library, for user interfaces that aren't Tauri
+//! VexelTeX's core as a C library, for user interfaces that aren't Tauri
 //! (the Flutter shell in `mobile/`, see docs/flutter.md).
 //!
 //! The interface is three functions and one callback:
 //!
-//! - [`kerntex_start`] once, with the app's folders and the callback;
-//! - [`kerntex_call`] for every command: it returns at once, the work runs on
+//! - [`vexeltex_start`] once, with the app's folders and the callback;
+//! - [`vexeltex_call`] for every command: it returns at once, the work runs on
 //!   its own thread and the answer arrives through the callback;
-//! - [`kerntex_free`] for every string the library handed out.
+//! - [`vexeltex_free`] for every string the library handed out.
 //!
 //! Everything is JSON in UTF-8. The commands, their arguments and results are
 //! the ones of the Tauri app (`src/lib/api.ts`), so both user interfaces talk
@@ -23,7 +23,7 @@ use std::ffi::{c_char, CStr, CString};
 use std::sync::{Arc, OnceLock, RwLock};
 
 /// Receives one message; the receiver owns the string and gives it back with
-/// [`kerntex_free`]. Called from any thread.
+/// [`vexeltex_free`]. Called from any thread.
 pub type Sink = extern "C" fn(*mut c_char);
 
 static SHELL: OnceLock<Arc<Shell>> = OnceLock::new();
@@ -58,13 +58,13 @@ fn invalid(what: &str) -> Value {
 /// Prepares the core. `config` is `{"projects": …, "data": …, "cache": …}`:
 /// the folders for the user's projects, the app's private data and what can
 /// be recreated. Returns null, or an error as JSON (free it with
-/// [`kerntex_free`]). Calling it again only replaces `sink`.
+/// [`vexeltex_free`]). Calling it again only replaces `sink`.
 ///
 /// # Safety
 /// `config` is a NUL-terminated UTF-8 string; `sink` stays callable until the
 /// next call of this function.
 #[no_mangle]
-pub unsafe extern "C" fn kerntex_start(config: *const c_char, sink: Sink) -> *mut c_char {
+pub unsafe extern "C" fn vexeltex_start(config: *const c_char, sink: Sink) -> *mut c_char {
     *SINK.write().unwrap_or_else(|e| e.into_inner()) = Some(sink);
     if SHELL.get().is_some() {
         return std::ptr::null_mut();
@@ -83,12 +83,12 @@ pub unsafe extern "C" fn kerntex_start(config: *const c_char, sink: Sink) -> *mu
 /// `command` and `args` are NUL-terminated UTF-8 strings that stay valid
 /// during the call (they are copied).
 #[no_mangle]
-pub unsafe extern "C" fn kerntex_call(id: u64, command: *const c_char, args: *const c_char) {
+pub unsafe extern "C" fn vexeltex_call(id: u64, command: *const c_char, args: *const c_char) {
     let command = text(command);
     let args = text(args).map(|t| serde_json::from_str::<Value>(&t));
     std::thread::spawn(move || {
         let result = match (SHELL.get(), command, args) {
-            (None, _, _) => Err(invalid("call: kerntex_start comes first")),
+            (None, _, _) => Err(invalid("call: vexeltex_start comes first")),
             (Some(shell), Some(command), Some(Ok(args))) => {
                 shell.call(&command, args).map_err(|e| serde_json::to_value(e).unwrap_or_else(|_| invalid("error")))
             }
@@ -106,7 +106,7 @@ pub unsafe extern "C" fn kerntex_call(id: u64, command: *const c_char, args: *co
 /// # Safety
 /// `text` came from this library and is freed only once.
 #[no_mangle]
-pub unsafe extern "C" fn kerntex_free(text: *mut c_char) {
+pub unsafe extern "C" fn vexeltex_free(text: *mut c_char) {
     if !text.is_null() {
         drop(CString::from_raw(text));
     }

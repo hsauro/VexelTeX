@@ -74,7 +74,7 @@
   <div class="left">
     <button
       class="brand"
-      title={ws.project ? "Start screen (closes the project)" : "KernTeX"}
+      title={ws.project ? "Start screen (closes the project)" : "VexelTeX"}
       aria-label="Start screen"
       disabled={!ws.project}
       onclick={() => ws.closeProject()}
@@ -84,7 +84,7 @@
       {:else}
       <svg viewBox="0 0 512 512" width="22" height="22" aria-hidden="true">
         <rect width="512" height="512" rx="112" fill="#1f2a5c"/>
-  <g transform="translate(0 6)"><g fill="#fbf7ef"><path transform="translate(64.85 312) scale(0.30000 -0.30000)" d="M852 0V47H823C770 47 767 51 755 67L485 421L725 621C747 639 789 639 819 639H836V686C796 683 739 683 734 683C696 683 624 683 588 686V639C601 639 621 639 646 634C662 630 650 631 659 628L289 319V639H397V686C359 683 261 683 218 683C175 683 77 683 39 686V639H147V47H39V0C77 3 175 3 218 3C261 3 359 3 397 0V47H289V257L389 340L595 69C600 63 600 61 603 55C585 47 565 47 530 47V0C571 3 661 3 706 3C746 3 815 3 852 0Z"/></g><g fill="#ffc94d"><path transform="translate(215.00 394) scale(0.30000 -0.30000)" d="M757 434 736 675H63L42 434H89C98 547 108 628 252 628H329V47H176V0C230 3 341 3 400 3C459 3 570 3 624 0V47H471V628H547C690 628 700 548 710 434Z"/></g></g>
+  <g transform="translate(256 256) scale(1.12) translate(-256 -252)"><g fill="#fbf7ef"><path transform="translate(55.65 304) scale(0.30000 -0.30000)" d="M592 686Q613 683 724 683Q823 683 835 686H843V624H744L611 315Q503 66 488.0 33.0Q473 0 465 -5L460 -7H409L403 -5Q395 0 380.0 33.0Q365 66 257 315L124 624H25V686H36Q55 683 190 683Q346 683 364 686H377V624H289L384 403L480 185L492 212Q504 240 529.0 298.0Q554 356 575 405L670 624H582V686Z"/></g><g fill="#ffc94d"><path transform="translate(199.65 402) scale(0.30000 -0.30000)" d="M327 0Q304 3 174 3Q58 3 43 0H33V62H98L162 63L261 197L360 333Q314 399 258 479L157 624H48V686H59Q77 683 217 683Q377 683 395 686H408V624H335L393 540L452 458L573 623Q573 624 528 624H483V686H494Q509 683 646 683Q762 683 778 686H787V624H658L575 511Q493 398 493 397L508 376Q522 356 553.0 311.5Q584 267 611 229L727 62H835V0H824Q806 3 667 3Q507 3 489 0H476V62H513L549 63Q479 162 401 274L324 169L247 63Q247 62 292 62H338V0Z"/></g></g>
       </svg>
       {/if}
     </button>
@@ -100,7 +100,7 @@
         {#if ws.mainFile}<span class="main muted">· {ws.mainFile}</span>{/if}
       </div>
     {:else}
-      <span class="title">KernTeX</span>
+      <span class="title">VexelTeX</span>
     {/if}
   </div>
 
@@ -163,7 +163,7 @@
 
     <div class="actions">
       {#if mcp.clients.length > 0 && !platform.mobile}
-        <button class="agent" onclick={() => (mcp.dialog = true)} title="An AI assistant is connected to KernTeX — click to see what it did or to disconnect it">
+        <button class="agent" onclick={() => (mcp.dialog = true)} title="An AI assistant is connected to VexelTeX — click to see what it did or to disconnect it">
           <Bot size={14} /> <span>{agentName()}</span>
         </button>
       {/if}

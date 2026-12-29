@@ -1,6 +1,6 @@
-# KernTeX for Android
+# VexelTeX for Android
 
-The Android app is the same KernTeX — the Svelte UI and the Rust core — built
+The Android app is the same VexelTeX — the Svelte UI and the Rust core — built
 with Tauri 2 for phones and tablets. LaTeX compiles **on the device** with a
 bundled Tectonic, Typst with the built-in Typst compiler, and Git is built in
 too. Nothing goes to a server, except the LaTeX packages Tectonic downloads on
@@ -21,7 +21,7 @@ in `mobile/`: see [flutter.md](flutter.md). It isn't released.
 | Exports | Save dialog | **Save to device** (choose a place) or **Share** (any app) |
 | AI assistants (MCP) | Yes | No |
 
-Extras on Android: **Open with / Share → KernTeX** on a ZIP (an Overleaf
+Extras on Android: **Open with / Share → VexelTeX** on a ZIP (an Overleaf
 download from Files, Gmail or Drive) imports it as a project; the system fonts
 (Roboto, Noto …) work in Typst (`#set text(font: "Roboto")`) and LaTeX
 (`\setmainfont{Roboto}`); pinch to zoom the PDF; open files are saved
@@ -44,7 +44,7 @@ Android only lets an app execute files from its native library folder, so the
 executables ship in the APK as `libtectonic.so`, `libgit.so` and
 `libgit-remote-http.so` (`jniLibs`, unpacked at install time:
 `extractNativeLibs`/`useLegacyPackaging`). At start-up
-`src-tauri/src/mobile.rs` points KernTeX at them and prepares their
+`src-tauri/src/mobile.rs` points VexelTeX at them and prepares their
 environment: Tectonic's package cache, a Fontconfig configuration for the
 system fonts (`\setmainfont{Roboto}` works), Android's CA certificates, Git's
 exec path (symlinks under the real helper names), and a credential store for the
@@ -71,7 +71,7 @@ workflow**, and as part of **Ship release** (`ship.yml`). It
 4. for releases: attaches the APK to the GitHub release and uploads the AAB to
    Google Play.
 
-Artifacts of every run: `KernTeX-android` (APK + AAB), `e2e-phone` /
+Artifacts of every run: `VexelTeX-android` (APK + AAB), `e2e-phone` /
 `e2e-tablet` (report, screenshots, PDFs, logcat).
 
 ### Secrets
@@ -94,14 +94,14 @@ over a Play version.
 ### Create the upload keystore (once)
 
 ```bash
-keytool -genkeypair -v -keystore kerntex-upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
+keytool -genkeypair -v -keystore vexeltex-upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
 ```
 
 ```bash
-base64 -w0 kerntex-upload.jks > kerntex-upload.jks.b64
+base64 -w0 vexeltex-upload.jks > vexeltex-upload.jks.b64
 ```
 
-Paste the content of `kerntex-upload.jks.b64` into `ANDROID_KEYSTORE_BASE64`.
+Paste the content of `vexeltex-upload.jks.b64` into `ANDROID_KEYSTORE_BASE64`.
 Keep the `.jks` file and its passwords safe and **never commit them**. With
 Play App Signing (the default) Google keeps the real signing key; this key only
 proves that uploads come from you, and Google can reset it if it is lost.
@@ -109,9 +109,9 @@ proves that uploads come from you, and Google can reset it if it is lost.
 ### Google Play
 
 1. In the [Play Console](https://play.google.com/console) create the app
-   (package name `io.github.nicolasasauer.kerntex`).
+   (package name `org.vexeltex.editor`).
 2. **Upload the first AAB by hand** (Google requires it before the API may
-   upload): run the workflow, download `KernTeX-android`, and upload the `.aab`
+   upload): run the workflow, download `VexelTeX-android`, and upload the `.aab`
    under **Testing → Internal testing → Create release**.
 3. For automatic uploads: Play Console → **Users and permissions** → invite a
    Google Cloud service account (created in Google Cloud → IAM → Service
@@ -190,9 +190,9 @@ npx tauri android dev
 ```
 
 The first native build takes 20–30 minutes (ICU is large); results are cached
-in `~/.cache/kerntex-android`. For a signed release build set
-`KERNTEX_KEYSTORE_PATH`, `KERNTEX_KEYSTORE_PASSWORD`, `KERNTEX_KEY_ALIAS` and
-`KERNTEX_KEY_PASSWORD`, then run `npx tauri android build --apk --aab`.
+in `~/.cache/vexeltex-android`. For a signed release build set
+`VEXELTEX_KEYSTORE_PATH`, `VEXELTEX_KEYSTORE_PASSWORD`, `VEXELTEX_KEY_ALIAS` and
+`VEXELTEX_KEY_PASSWORD`, then run `npx tauri android build --apk --aab`.
 
 In the browser mock, `npm run dev` and open `http://localhost:1420/?mobile` to
 work on the Android UI (resize the window to phone size).

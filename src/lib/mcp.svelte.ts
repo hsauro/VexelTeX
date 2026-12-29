@@ -15,7 +15,7 @@ const MAX_ACTIVITY = 100;
 export const mcp = $state({
   clients: [] as McpClient[],
   activity: [] as McpActivity[],
-  /** Where `kerntex-mcp` is; loaded when the setup dialog opens. */
+  /** Where `vexeltex-mcp` is; loaded when the setup dialog opens. */
   setup: null as McpSetup | null,
   /** The "AI assistants" dialog is open. */
   dialog: false,
@@ -120,7 +120,7 @@ export async function loadSetup() {
 
 export async function disconnectAgents() {
   await api.mcpDisconnect();
-  toast({ kind: "success", source: "KernTeX", title: "AI assistants disconnected", body: "They can connect again while “Allow AI assistants” is on." }, 4000);
+  toast({ kind: "success", source: "VexelTeX", title: "AI assistants disconnected", body: "They can connect again while “Allow AI assistants” is on." }, 4000);
 }
 
 async function handle(r: McpRequest) {
@@ -179,10 +179,10 @@ async function answer(r: McpRequest): Promise<unknown> {
 
     // Like the Compile button: the toolbar shows progress and the PDF refreshes.
     case "compile": {
-      if (!ws.mainFile) return { message: "The project has no main file. Ask the user to right-click the root .tex or .typ file in KernTeX's file tree → “Set as main file”." };
+      if (!ws.mainFile) return { message: "The project has no main file. Ask the user to right-click the root .tex or .typ file in VexelTeX's file tree → “Set as main file”." };
       while (ws.status.state === "running") await new Promise((res) => setTimeout(res, 100));
       const result = await ws.compile();
-      return result ? {} : { message: "KernTeX didn't compile. See the problems panel in KernTeX." };
+      return result ? {} : { message: "VexelTeX didn't compile. See the problems panel in VexelTeX." };
     }
 
     // `new_project`: the user decides; nothing is created before they agree.
@@ -192,7 +192,7 @@ async function answer(r: McpRequest): Promise<unknown> {
 
 “${ws.project.name}” will be closed.` : "";
       const confirmed = await confirmDialog(
-        `${a.client} wants to create a new project “${a.name}” (${a.template}) and open it in KernTeX.
+        `${a.client} wants to create a new project “${a.name}” (${a.template}) and open it in VexelTeX.
 
 Folder: ${a.folder}${replaces}`,
         "Create a new project?",

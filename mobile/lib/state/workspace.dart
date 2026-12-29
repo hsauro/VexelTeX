@@ -87,7 +87,7 @@ class Notice {
   final VoidCallback? action;
 }
 
-/// A save that the core refused because the file changed outside KernTeX.
+/// A save that the core refused because the file changed outside VexelTeX.
 class DiskConflict {
   const DiskConflict(this.path, {required this.deleted});
   final String path;

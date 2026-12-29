@@ -251,7 +251,7 @@ pub fn load(root: &Path, main_file: &str) -> Result<SyncTex> {
 pub(super) fn missing() -> AppError {
     AppError::new(ErrorSource::FileSystem, "No position data for this PDF yet")
         .code("synctexMissing")
-        .hint("Compile the document once; KernTeX then knows which source line made which part of the PDF.")
+        .hint("Compile the document once; VexelTeX then knows which source line made which part of the PDF.")
 }
 
 fn read(path: &Path) -> Result<String> {
@@ -731,7 +731,7 @@ mod tests {
     /// the paths was replaced by `C:\Projects`).
     const WELCOME: &[u8] = include_bytes!("testdata/synctex/welcome-tectonic.synctex.gz");
     /// Tectonic, a main file with `\input{chapters/intro}` (written by
-    /// TeX with a mixed separator: `…\KernTeX Testing\chapters/intro.tex`).
+    /// TeX with a mixed separator: `…\VexelTeX Testing\chapters/intro.tex`).
     const INPUT: &[u8] = include_bytes!("testdata/synctex/input-tectonic.synctex.gz");
 
     fn gunzip(b: &[u8]) -> String {
@@ -741,16 +741,16 @@ mod tests {
     }
 
     fn welcome() -> SyncTex {
-        SyncTex::parse(&gunzip(WELCOME), Path::new(r"C:\Projects\Welcome to KernTeX"))
+        SyncTex::parse(&gunzip(WELCOME), Path::new(r"C:\Projects\Welcome to VexelTeX"))
     }
 
     fn input() -> SyncTex {
-        SyncTex::parse(&gunzip(INPUT), Path::new(r"C:\Projects\KernTeX Testing"))
+        SyncTex::parse(&gunzip(INPUT), Path::new(r"C:\Projects\VexelTeX Testing"))
     }
 
     // Real output of latexmk 4.76 + pdfLaTeX (TeX Live 2021, Ubuntu 22.04 in
-    // CI), run the way KernTeX runs it: in the project folder with
-    // `-outdir=<project>/.kerntex/out`. pdfLaTeX writes `<root>/./file.tex`.
+    // CI), run the way VexelTeX runs it: in the project folder with
+    // `-outdir=<project>/.vexeltex/out`. pdfLaTeX writes `<root>/./file.tex`.
     const WELCOME_LATEXMK: &[u8] = include_bytes!("testdata/synctex/welcome-latexmk.synctex.gz");
     /// Sources in `testdata/synctex/include-project/`: `\input` and `\include` from `chapters/`.
     const INCLUDE_LATEXMK: &[u8] = include_bytes!("testdata/synctex/include-latexmk.synctex.gz");
@@ -965,7 +965,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn maps_the_real_path_of_a_linked_project() {
-        let base = std::env::temp_dir().join(format!("kerntex-synctex-link-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("vexeltex-synctex-link-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let real = base.join("real");
         std::fs::create_dir_all(&real).unwrap();

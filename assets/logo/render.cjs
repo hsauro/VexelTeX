@@ -1,6 +1,6 @@
-// Renders the logo SVGs to every PNG KernTeX needs (needs Playwright's Chromium).
+// Renders the logo SVGs to every PNG VexelTeX needs (needs Playwright's Chromium).
 //   node assets/logo/render.cjs && npx tauri icon assets/logo.png -o src-tauri/icons && python3 assets/logo/make_ico.py
-// Small sizes (≤ 71 px) use logo-small.svg (no "eX"), which stays legible.
+// Small sizes (≤ 71 px) use logo-small.svg, which stays legible.
 const { chromium } = require("playwright");
 const fs = require("fs");
 const path = require("path");

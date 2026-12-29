@@ -1,6 +1,6 @@
 // End-to-end tests of the editor workspace against the browser mock
 // (`src/lib/mock/`): saving, the file watcher, compiling. They drive the real
-// UI code in Chromium through the dev-only handles `window.__kerntex` (the
+// UI code in Chromium through the dev-only handles `window.__vexeltex` (the
 // workspace) and `window.__mock` (the mock backend).
 //
 //   npm i --no-save playwright && npx playwright install chromium   # once
@@ -46,9 +46,9 @@ async function startVite() {
 
 /** Waits until no build is running or queued. */
 async function settled() {
-  await page.waitForFunction(() => window.__kerntex?.status?.state !== "running", null, { timeout: 20000 });
+  await page.waitForFunction(() => window.__vexeltex?.status?.state !== "running", null, { timeout: 20000 });
   await page.waitForTimeout(300);
-  await page.waitForFunction(() => window.__kerntex?.status?.state !== "running", null, { timeout: 20000 });
+  await page.waitForFunction(() => window.__vexeltex?.status?.state !== "running", null, { timeout: 20000 });
 }
 
 describe("workspace (browser mock)", { skip: chromium ? false : "Playwright isn't installed" }, () => {
@@ -64,16 +64,16 @@ describe("workspace (browser mock)", { skip: chromium ? false : "Playwright isn'
 
   beforeEach(async () => {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    await context.addInitScript(() => localStorage.setItem("kerntex.settings.v1", JSON.stringify({ welcomed: true, autosave: false })));
+    await context.addInitScript(() => localStorage.setItem("vexeltex.settings.v1", JSON.stringify({ welcomed: true, autosave: false })));
     page = await context.newPage();
     await page.goto(`http://localhost:${PORT}/?demo`);
-    await page.waitForFunction(() => window.__kerntex?.status?.state === "done", null, { timeout: 20000 });
+    await page.waitForFunction(() => window.__vexeltex?.status?.state === "done", null, { timeout: 20000 });
     await settled();
   });
 
   test("two saves of the same file at once are not mistaken for an outside change", async () => {
     const r = await page.evaluate(async () => {
-      const ws = window.__kerntex;
+      const ws = window.__vexeltex;
       ws.editor.insertAt("main.tex", 0, "% first\n");
       const results = await Promise.all([ws.saveFile("main.tex"), ws.saveFile("main.tex")]);
       const tab = ws.tabs.find((t) => t.path === "main.tex");
@@ -87,7 +87,7 @@ describe("workspace (browser mock)", { skip: chromium ? false : "Playwright isn'
 
   test("Ctrl+S held: builds never overlap and pile up", async () => {
     const r = await page.evaluate(async () => {
-      const ws = window.__kerntex;
+      const ws = window.__vexeltex;
       const stats = window.__mock.stats;
       const before = stats.compiles;
       stats.maxRunning = 0;
@@ -111,7 +111,7 @@ describe("workspace (browser mock)", { skip: chromium ? false : "Playwright isn'
 
   test("an outside change to a file with unsaved edits becomes a conflict, nothing is overwritten", async () => {
     const r = await page.evaluate(async () => {
-      const ws = window.__kerntex;
+      const ws = window.__vexeltex;
       ws.editor.insertAt("main.tex", 0, "% mine\n");
       const theirs = "% theirs\n" + window.__mock.read("main.tex");
       window.__mock.externalEdit("main.tex", theirs);
@@ -127,7 +127,7 @@ describe("workspace (browser mock)", { skip: chromium ? false : "Playwright isn'
 
   test("an outside change to a clean file reloads it; Windows line endings are kept on save", async () => {
     const r = await page.evaluate(async () => {
-      const ws = window.__kerntex;
+      const ws = window.__vexeltex;
       const crlf = window.__mock.read("main.tex").replace(/\n/g, "\r\n");
       window.__mock.externalEdit("main.tex", crlf);
       await new Promise((r) => setTimeout(r, 200));
@@ -144,7 +144,7 @@ describe("workspace (browser mock)", { skip: chromium ? false : "Playwright isn'
 
   test("a clean file deleted outside closes its tab", async () => {
     const r = await page.evaluate(async () => {
-      const ws = window.__kerntex;
+      const ws = window.__vexeltex;
       await ws.newFile("", "extra.tex");
       window.__mock.externalEdit("extra.tex", null);
       await new Promise((r) => setTimeout(r, 300));
@@ -155,7 +155,7 @@ describe("workspace (browser mock)", { skip: chromium ? false : "Playwright isn'
 
   test("renaming the folder that holds the main file keeps it the main file", async () => {
     const main = await page.evaluate(async () => {
-      const ws = window.__kerntex;
+      const ws = window.__vexeltex;
       await ws.newFolder("", "ch");
       await ws.newFile("ch", "doc.tex");
       await ws.updateProjectSettings({ mainFile: "ch/doc.tex" });
@@ -169,22 +169,22 @@ describe("workspace (browser mock)", { skip: chromium ? false : "Playwright isn'
     const answer = (yes) => page.once("dialog", (d) => (yes ? d.accept() : d.dismiss()));
     await page.evaluate(() => {
       window.__mock.readOnly("main.tex");
-      window.__kerntex.editor.insertAt("main.tex", 0, "% mine\n");
+      window.__vexeltex.editor.insertAt("main.tex", 0, "% mine\n");
     });
-    const open = () => page.evaluate(() => window.__kerntex.tabs.some((t) => t.path === "main.tex"));
+    const open = () => page.evaluate(() => window.__vexeltex.tabs.some((t) => t.path === "main.tex"));
     // Asked first; "Cancel" keeps the tab and the edits.
     answer(false);
-    await page.evaluate(() => window.__kerntex.closeTab("main.tex"));
+    await page.evaluate(() => window.__vexeltex.closeTab("main.tex"));
     assert.equal(await open(), true);
-    assert.equal(await page.evaluate(() => window.__kerntex.editor.text("main.tex").startsWith("% mine\n")), true);
+    assert.equal(await page.evaluate(() => window.__vexeltex.editor.text("main.tex").startsWith("% mine\n")), true);
     // The same question when leaving the project.
     answer(false);
-    assert.equal(await page.evaluate(() => window.__kerntex.confirmDiscard()), false);
+    assert.equal(await page.evaluate(() => window.__vexeltex.confirmDiscard()), false);
     answer(true);
-    assert.equal(await page.evaluate(() => window.__kerntex.confirmDiscard()), true);
+    assert.equal(await page.evaluate(() => window.__vexeltex.confirmDiscard()), true);
     // "OK" closes the tab; the file on disk is untouched.
     answer(true);
-    await page.evaluate(() => window.__kerntex.closeTab("main.tex"));
+    await page.evaluate(() => window.__vexeltex.closeTab("main.tex"));
     assert.equal(await open(), false);
     assert.equal(await page.evaluate(() => window.__mock.read("main.tex").startsWith("% mine")), false);
   });
@@ -194,23 +194,23 @@ describe("workspace (browser mock)", { skip: chromium ? false : "Playwright isn'
       page.once("dialog", (d) => (answer ? d.accept() : d.dismiss()));
       return page.evaluate(async () => {
         const before = window.__mock.stats.compiles;
-        const r = await window.__kerntex.compile();
+        const r = await window.__vexeltex.compile();
         return { ran: window.__mock.stats.compiles - before, result: r != null };
       });
     };
     await page.evaluate(async () => {
       window.__mock.externalEdit("latexmkrc", "system('rm -rf ~');");
-      const ws = window.__kerntex;
+      const ws = window.__vexeltex;
       await ws.openProject(ws.project.root, { compile: false });
     });
-    assert.equal(await page.evaluate(() => window.__kerntex.engine), "latexmk");
+    assert.equal(await page.evaluate(() => window.__vexeltex.engine), "latexmk");
     assert.deepEqual(await run(false), { ran: 0, result: false });
     // Declined: not asked again (autosave) until the project is reopened.
-    assert.deepEqual(await page.evaluate(async () => (await window.__kerntex.compile()) != null), false);
-    await page.evaluate(async () => window.__kerntex.openProject(window.__kerntex.project.root, { compile: false }));
+    assert.deepEqual(await page.evaluate(async () => (await window.__vexeltex.compile()) != null), false);
+    await page.evaluate(async () => window.__vexeltex.openProject(window.__vexeltex.project.root, { compile: false }));
     assert.deepEqual(await run(true), { ran: 1, result: true });
     // Allowed: no more questions.
-    const again = await page.evaluate(async () => (await window.__kerntex.compile()) != null);
+    const again = await page.evaluate(async () => (await window.__vexeltex.compile()) != null);
     assert.equal(again, true);
   });
 });

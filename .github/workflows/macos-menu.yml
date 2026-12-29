@@ -67,14 +67,14 @@ jobs:
 
       # Debug is enough and much faster; the bundle gives the app its name
       # and identity, as a user would start it. No Tectonic: nothing here compiles.
-      - name: Build KernTeX.app (debug)
+      - name: Build VexelTeX.app (debug)
         run: npx tauri build --debug --bundles app --ci
 
       - name: Allow UI scripting (Accessibility)
         run: scripts/macos/accessibility.sh
 
       - name: Menu bar end to end
-        run: scripts/macos/menu-e2e.sh src-tauri/target/debug/bundle/macos/KernTeX.app menu-e2e
+        run: scripts/macos/menu-e2e.sh src-tauri/target/debug/bundle/macos/VexelTeX.app menu-e2e
 
       - name: Upload screenshots, menu dump and app log
         if: always()

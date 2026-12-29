@@ -1,4 +1,4 @@
-// Where KernTeX runs: desktop or Android (touch UI, projects inside the app),
+// Where VexelTeX runs: desktop or Android (touch UI, projects inside the app),
 // and how much room the window has.
 
 import { api, isTauri } from "./api";

@@ -81,9 +81,9 @@
   async function copySnippet() {
     try {
       await navigator.clipboard.writeText(snippet);
-      toast({ kind: "success", source: "KernTeX", title: "Copied", body: snippet }, 2000);
+      toast({ kind: "success", source: "VexelTeX", title: "Copied", body: snippet }, 2000);
     } catch {
-      toast({ kind: "error", source: "KernTeX", title: "Couldn't copy to the clipboard", body: snippet });
+      toast({ kind: "error", source: "VexelTeX", title: "Couldn't copy to the clipboard", body: snippet });
     }
   }
 </script>

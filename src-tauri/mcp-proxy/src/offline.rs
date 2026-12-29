@@ -1,11 +1,11 @@
-//! Answers MCP requests while KernTeX isn't running yet.
+//! Answers MCP requests while VexelTeX isn't running yet.
 //!
 //! Agents start their MCP servers as soon as they start (Claude Desktop does
 //! so at launch) and ask for the server's info and tools right away. Starting
-//! KernTeX for that would open its window every time the agent starts, so
+//! VexelTeX for that would open its window every time the agent starts, so
 //! this small rmcp server answers those requests from a copy of what the app
 //! would say (`offline.json`, kept current by a test in the app). The first
-//! tool call starts KernTeX (see `proxy.rs`); if that fails, the call is
+//! tool call starts VexelTeX (see `proxy.rs`); if that fails, the call is
 //! answered here with the reason.
 
 use rmcp::model::{
@@ -21,7 +21,7 @@ const SNAPSHOT: &str = include_str!("offline.json");
 pub struct OfflineServer {
     config: ServerConfig,
     tools: Vec<Tool>,
-    /// Why KernTeX couldn't be reached, for the answer to a tool call.
+    /// Why VexelTeX couldn't be reached, for the answer to a tool call.
     unavailable: Arc<Mutex<String>>,
 }
 
@@ -37,11 +37,11 @@ impl OfflineServer {
         OfflineServer {
             config: snapshot.server,
             tools: snapshot.tools,
-            unavailable: Arc::new(Mutex::new("KernTeX isn't running. Open KernTeX, then try again.".into())),
+            unavailable: Arc::new(Mutex::new("VexelTeX isn't running. Open VexelTeX, then try again.".into())),
         }
     }
 
-    /// Where to put the reason a tool call couldn't reach KernTeX.
+    /// Where to put the reason a tool call couldn't reach VexelTeX.
     pub fn unavailable(&self) -> Arc<Mutex<String>> {
         self.unavailable.clone()
     }

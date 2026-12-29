@@ -3,8 +3,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kerntex_mobile/backend/backend.dart';
-import 'package:kerntex_mobile/state/workspace.dart';
+import 'package:vexeltex_mobile/backend/backend.dart';
+import 'package:vexeltex_mobile/state/workspace.dart';
 
 import 'support/fakes.dart';
 
@@ -126,7 +126,7 @@ void main() {
 
     await tester.tap(find.text('Compile'));
     await tester.pumpAndSettle();
-    expect(find.text('PDF /projects/Thesis/.kerntex/out/main.pdf'), findsOneWidget);
+    expect(find.text('PDF /projects/Thesis/.vexeltex/out/main.pdf'), findsOneWidget);
   });
 
   testWidgets('a file that changed on disk is never overwritten without asking', (tester) async {

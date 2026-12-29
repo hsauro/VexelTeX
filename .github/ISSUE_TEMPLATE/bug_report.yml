@@ -21,8 +21,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: KernTeX version
-      description: Shown in Settings (“About KernTeX …”); on Android also at the bottom of the start screen.
+      label: VexelTeX version
+      description: Shown in Settings (“About VexelTeX …”); on Android also at the bottom of the start screen.
       placeholder: 0.4.4
     validations:
       required: true

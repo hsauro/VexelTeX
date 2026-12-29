@@ -1,5 +1,5 @@
 // Android: picking files on the device, sharing and saving exports, the
-// system bar colours. Native parts live in MainActivity.kt (KernTeXAndroid).
+// system bar colours. Native parts live in MainActivity.kt (VexelTeXAndroid).
 
 interface AndroidBridge {
   share(path: string, mime: string, title: string): boolean;
@@ -10,7 +10,7 @@ interface AndroidBridge {
 }
 
 function bridge(): AndroidBridge | null {
-  return (window as unknown as { KernTeXAndroid?: AndroidBridge }).KernTeXAndroid ?? null;
+  return (window as unknown as { VexelTeXAndroid?: AndroidBridge }).VexelTeXAndroid ?? null;
 }
 
 /** Opens the system file picker; resolves with the chosen files (empty when cancelled). */
@@ -61,7 +61,7 @@ export function saveFileAs(path: string): Promise<{ ok: boolean; error: string }
   const b = bridge();
   if (!b) return Promise.resolve({ ok: false, error: "Saving needs the Android app." });
   return new Promise((resolve) => {
-    (window as unknown as { __kerntexSaved?: (ok: boolean, error: string) => void }).__kerntexSaved = (ok, error) => resolve({ ok, error });
+    (window as unknown as { __vexeltexSaved?: (ok: boolean, error: string) => void }).__vexeltexSaved = (ok, error) => resolve({ ok, error });
     if (!b.saveAs(path, mimeOf(path), path.split("/").pop() ?? "export")) resolve({ ok: false, error: "The file couldn't be handed to Android." });
   });
 }
@@ -72,7 +72,7 @@ export function setSystemBarTheme(theme: "light" | "dark" | "system") {
 
 export const hasBridge = () => bridge() !== null;
 
-/** A ZIP another app handed to KernTeX ("Open with" / "Share"), once. */
+/** A ZIP another app handed to VexelTeX ("Open with" / "Share"), once. */
 export function takeIncoming(): string | null {
   return bridge()?.takeIncoming() || null;
 }
@@ -83,7 +83,7 @@ export function onIncoming(cb: (path: string) => void) {
     const p = takeIncoming();
     if (p) cb(p);
   };
-  (window as unknown as { __kerntexIncoming?: () => void }).__kerntexIncoming = check;
+  (window as unknown as { __vexeltexIncoming?: () => void }).__vexeltexIncoming = check;
   check();
 }
 
@@ -91,6 +91,6 @@ export function onIncoming(cb: (path: string) => void) {
 export function onSystemDark(cb: (dark: boolean) => void) {
   const b = bridge();
   if (!b) return;
-  (window as unknown as { __kerntexSystemDark?: (dark: boolean) => void }).__kerntexSystemDark = cb;
+  (window as unknown as { __vexeltexSystemDark?: (dark: boolean) => void }).__vexeltexSystemDark = cb;
   cb(b.systemDark());
 }

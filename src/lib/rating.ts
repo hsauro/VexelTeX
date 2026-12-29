@@ -1,11 +1,11 @@
-// Once KernTeX has proven useful, ask (once) for a rating in the Microsoft Store.
+// Once VexelTeX has proven useful, ask (once) for a rating in the Microsoft Store.
 // Only for Store installs, only after successful builds on several different days,
 // and never again after the user answered or dismissed it twice.
 import { api, isTauri } from "./api";
 import { toast } from "./toasts.svelte";
 import { markAsked, recordBuild, shouldAsk, type RatingState } from "./ratingRules";
 
-const KEY = "kerntex.rating";
+const KEY = "vexeltex.rating";
 
 type State = RatingState;
 
@@ -34,11 +34,11 @@ export async function noteGoodBuild() {
   toast(
     {
       kind: "info",
-      source: "KernTeX",
-      title: "Enjoying KernTeX?",
+      source: "VexelTeX",
+      title: "Enjoying VexelTeX?",
       body: "A rating in the Microsoft Store helps others find it. It takes a few seconds.",
       action: {
-        label: "Rate KernTeX",
+        label: "Rate VexelTeX",
         run: () => {
           save({ ...load(), done: true });
           void api.openStoreReview().catch(() => {});

@@ -26,7 +26,7 @@
   import { macroBlocks, katexMacros } from "../lib/math/macros";
   import { mathRanges, typstMathRanges } from "../lib/latex/mathRanges";
   import { findMissingPackages } from "../lib/latex/packages";
-  import { padPiece, inPreamble } from "../lib/math/formula";
+  import { padPiece, inPreamble, tileSource } from "../lib/math/formula";
   import { loadMath, mathNow } from "../lib/math/katex";
 
   type Mode = "inline" | "display" | "numbered" | "lines";
@@ -154,7 +154,7 @@
   function tile(b: Block): string {
     let html = tiles.get(b.id);
     if (html == null && math) {
-      html = math.renderFormula(previewSource(b.latex), { display: false, slots: true, macros }).html ?? "";
+      html = math.renderFormula(tileSource(b), { display: false, slots: true, macros }).html ?? "";
       tiles.set(b.id, html);
     }
     return html ?? "";

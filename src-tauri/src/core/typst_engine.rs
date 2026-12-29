@@ -111,7 +111,7 @@ pub(super) fn project_file(rel: &str) -> Result<FileId> {
     Ok(RootedPath::new(VirtualRoot::Project, vpath).intern())
 }
 
-/// Compiles `main_file` (project-relative `.typ`) to `<root>/.kerntex/out/<stem>.pdf`.
+/// Compiles `main_file` (project-relative `.typ`) to `<root>/.vexeltex/out/<stem>.pdf`.
 pub fn compile(root: &Path, main_file: &str, cancel: &CancelHandle, mut on_progress: impl FnMut(Progress) + Send) -> Result<CompileResult> {
     let main_abs = project::resolve(root, main_file)?;
     if !main_abs.is_file() {
@@ -135,7 +135,7 @@ pub fn compile(root: &Path, main_file: &str, cancel: &CancelHandle, mut on_progr
     let root_buf: PathBuf = root.to_path_buf();
     let streamed = Arc::new(AtomicU64::new(0));
     let downloader = ReportingDownloader {
-        inner: SystemDownloader::new(format!("kerntex/{}", env!("CARGO_PKG_VERSION"))),
+        inner: SystemDownloader::new(format!("vexeltex/{}", env!("CARGO_PKG_VERSION"))),
         tx: Mutex::new(tx),
         bytes: streamed.clone(),
     };
@@ -232,7 +232,7 @@ pub fn compile(root: &Path, main_file: &str, cancel: &CancelHandle, mut on_progr
         Err(_) => {
             restore(previous);
             return Err(AppError::new(ErrorSource::Engine, "The Typst compiler crashed")
-                .hint("Please report this with the document that caused it (Help → Report a problem)."));
+                .hint("Undo your last change and compile again. If it still crashes, remove parts of the document to find the cause."));
         }
     };
 
@@ -241,7 +241,7 @@ pub fn compile(root: &Path, main_file: &str, cancel: &CancelHandle, mut on_progr
             downloads.set_streamed(streamed.load(Ordering::Relaxed));
             on_progress(Progress { stage: "Writing PDF".into(), detail: None, elapsed_ms: elapsed(), downloads: downloads.summary() });
             // Atomic write so the preview never sees a half-written file.
-            let tmp = out_dir.join(format!("{stem}.pdf.kerntex-tmp"));
+            let tmp = out_dir.join(format!("{stem}.pdf.vexeltex-tmp"));
             if let Err(e) = std::fs::write(&tmp, bytes).and_then(|_| std::fs::rename(&tmp, &pdf_path)) {
                 restore(previous);
                 return Err(AppError::io("write the PDF", &pdf_path, e));
@@ -263,7 +263,7 @@ pub fn compile(root: &Path, main_file: &str, cancel: &CancelHandle, mut on_progr
         log: if log.is_empty() { format!("{label}: compiled {main_file} without warnings.") } else { log },
         engine_label: label.clone(),
         details: BuildDetails {
-            program: Some(format!("Typst compiler {TYPST_VERSION} (built into KernTeX)")),
+            program: Some(format!("Typst compiler {TYPST_VERSION} (built into VexelTeX)")),
             format: None,
             document_class: None,
             packages,
@@ -369,7 +369,7 @@ mod tests {
     use std::fs;
 
     fn tmp(tag: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("kerntex-typst-{tag}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("vexeltex-typst-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         d

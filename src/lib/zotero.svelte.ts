@@ -6,7 +6,7 @@ import { api, isTauri, openUrl, toAppError } from "./api";
 import { ws } from "./workspace.svelte";
 import { settings } from "./settings.svelte";
 import { toast, toastError, dismiss } from "./toasts.svelte";
-import { LINKS } from "./about";
+import { ORIGINAL } from "./about";
 import { formatCitation, missingKeys } from "./latex/zoteroCite";
 import { appendEntries, bibHint, bibResources, chooseBib, usesBiblatex } from "./latex/bibFile";
 import type { FileNode, ZoteroAccount, ZoteroFound } from "./types";
@@ -21,7 +21,7 @@ export const zotero = $state({
 });
 
 /** Where the key for the online library is made (read-only, no groups). */
-export const NEW_KEY_URL = "https://www.zotero.org/settings/keys/new?name=KernTeX&library_access=1&notes_access=0&write_access=0&all_groups=none";
+export const NEW_KEY_URL = "https://www.zotero.org/settings/keys/new?name=VexelTeX&library_access=1&notes_access=0&write_access=0&all_groups=none";
 
 export async function loadZoteroAccount() {
   zotero.account = await api.zoteroWebAccount().catch(() => null);
@@ -44,7 +44,8 @@ export function zoteroReachable(desktop: boolean): boolean {
 }
 
 const isTypstPath = (path: string | null) => /\.typ$/i.test(path ?? "");
-const howTo = { label: "How to", run: () => openUrl(LINKS.zotero) };
+/** The guide in the README of KernTeX, which this feature comes from. */
+const howTo = { label: "How to", run: () => openUrl(`${ORIGINAL.url}#cite-from-zotero`) };
 
 // ---------- Live search ----------
 

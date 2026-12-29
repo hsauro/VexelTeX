@@ -76,7 +76,7 @@ struct Harness {
 }
 
 fn temp_project(name: &str) -> PathBuf {
-    let root = std::env::temp_dir().join(format!("kerntex-mcp-{name}-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("vexeltex-mcp-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(root.join("chapters")).unwrap();
     std::fs::write(
@@ -130,7 +130,7 @@ fn handle(hub: &Hub, buffers: &Buffers, root: &Path, confirm: bool, op: &str, ar
             hub.record_compile(&Ok(CompileResult {
                 ok: false,
                 canceled: false,
-                pdf_path: Some(root.join(".kerntex/out/main.pdf").display().to_string()),
+                pdf_path: Some(root.join(".vexeltex/out/main.pdf").display().to_string()),
                 diagnostics: vec![
                     Diagnostic {
                         severity: Severity::Warning,
@@ -172,7 +172,7 @@ async fn harness(name: &str, enabled: bool, allow_edits: bool) -> Harness {
     let root = temp_project(name);
     let (tx, mut rx) = mpsc::unbounded_channel();
     let hub = Hub::new(FakeFrontend(tx));
-    let projects = root.with_file_name(format!("kerntex-mcp-{name}-projects-{}", std::process::id()));
+    let projects = root.with_file_name(format!("vexeltex-mcp-{name}-projects-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&projects);
     std::fs::create_dir_all(&projects).unwrap();
     hub.configure(Config {
@@ -264,7 +264,7 @@ async fn lists_all_tools_with_schemas_and_hints() {
     assert_eq!(read_only("read_file"), Some(true));
     assert_eq!(read_only("edit_file"), Some(false));
     let info = h.client.peer_info().unwrap();
-    assert_eq!(info.server_info.as_ref().unwrap().name, "kerntex");
+    assert_eq!(info.server_info.as_ref().unwrap().name, "vexeltex");
     assert!(info.instructions.as_ref().unwrap().contains("edit_file"));
 }
 
@@ -306,17 +306,17 @@ async fn edits_through_the_editor_and_detects_concurrent_changes() {
     let read = h.ok("read_file", json!({ "path": "main.tex" })).await;
     let rev = read["revision"].as_str().unwrap().to_string();
     let out = h
-        .ok("edit_file", json!({ "path": "main.tex", "expected_revision": rev, "edits": [{ "old_text": "Hello world.", "new_text": "Hello KernTeX." }] }))
+        .ok("edit_file", json!({ "path": "main.tex", "expected_revision": rev, "edits": [{ "old_text": "Hello world.", "new_text": "Hello VexelTeX." }] }))
         .await;
     assert_eq!(out["edits_applied"], 1);
     let buffer = h.buffers.lock().unwrap().get("main.tex").cloned().unwrap();
-    assert!(buffer.contains("Hello KernTeX."));
+    assert!(buffer.contains("Hello VexelTeX."));
     // The disk is untouched until the user (or autosave) saves.
     assert!(std::fs::read_to_string(h.root.join("main.tex")).unwrap().contains("Hello world."));
 
     // The old revision is stale now.
     let msg = h
-        .err("edit_file", json!({ "path": "main.tex", "expected_revision": rev, "edits": [{ "old_text": "KernTeX", "new_text": "x" }] }))
+        .err("edit_file", json!({ "path": "main.tex", "expected_revision": rev, "edits": [{ "old_text": "VexelTeX", "new_text": "x" }] }))
         .await;
     assert!(msg.contains("changed since you read it"), "{msg}");
     let msg = h.err("edit_file", json!({ "path": "main.tex", "edits": [{ "old_text": "nope", "new_text": "x" }] })).await;
@@ -394,10 +394,10 @@ async fn other_spellings_of_a_path_reach_the_same_editor_buffer() {
     let out = h.ok("create_file", json!({ "path": "CHAPTERS/Methods.tex", "content": "Methods.\n" })).await;
     assert_eq!(out["path"], "chapters/Methods.tex");
     // Managed folders can't be reached by another spelling either.
-    std::fs::create_dir_all(h.root.join(".kerntex/out")).unwrap();
-    assert!(h.err("create_file", json!({ "path": ".KernTeX/out/x.tex", "content": "" })).await.contains("manages"));
+    std::fs::create_dir_all(h.root.join(".vexeltex/out")).unwrap();
+    assert!(h.err("create_file", json!({ "path": ".VexelTeX/out/x.tex", "content": "" })).await.contains("manages"));
     assert!(h.err("create_file", json!({ "path": ".GIT/hooks/x", "content": "" })).await.contains("manages"));
-    assert!(h.err("create_file", json!({ "path": "chapters/../.kerntex/out/x.tex", "content": "" })).await.contains("manages"));
+    assert!(h.err("create_file", json!({ "path": "chapters/../.vexeltex/out/x.tex", "content": "" })).await.contains("manages"));
     // Windows short names (8.3), where the volume has them.
     if h.root.join("KERNTE~1").exists() {
         assert!(h.err("create_file", json!({ "path": "KERNTE~1/out/x.tex", "content": "" })).await.contains("manages"));
@@ -406,7 +406,7 @@ async fn other_spellings_of_a_path_reach_the_same_editor_buffer() {
         let read = h.ok("read_file", json!({ "path": "LONGFO~1/a.tex" })).await;
         assert_eq!(read["path"], "long folder name/a.tex");
     }
-    assert!(!h.root.join(".kerntex/out/x.tex").exists());
+    assert!(!h.root.join(".vexeltex/out/x.tex").exists());
 }
 
 #[tokio::test]
@@ -456,7 +456,7 @@ async fn agents_cant_write_latexmk_configuration() {
 #[tokio::test]
 async fn search_does_not_follow_links_out_of_the_project() {
     let h = harness("search-link", true, true).await;
-    let outside = std::env::temp_dir().join(format!("kerntex-mcp-secret-{}", std::process::id()));
+    let outside = std::env::temp_dir().join(format!("vexeltex-mcp-secret-{}", std::process::id()));
     std::fs::write(&outside, "TOPSECRET key\n").unwrap();
     std::os::unix::fs::symlink(&outside, h.root.join("notes.tex")).unwrap();
     assert!(h.err("read_file", json!({ "path": "notes.tex" })).await.contains("outside the project"));
@@ -474,7 +474,7 @@ async fn compiles_and_reports_diagnostics_errors_first() {
     assert_eq!(report["warnings"], 1);
     assert_eq!(report["diagnostics"][0]["severity"], "error");
     assert_eq!(report["diagnostics"][0]["hint"], "Check the spelling of the command.");
-    assert_eq!(report["pdf"], ".kerntex/out/main.pdf");
+    assert_eq!(report["pdf"], ".vexeltex/out/main.pdf");
     assert_eq!(report["project"], "thesis");
     assert_eq!(report["timed_out"], false);
     let again = h.ok("get_diagnostics", json!({})).await;
@@ -622,14 +622,14 @@ async fn create_file_explains_folders_and_invalid_names_without_leftovers() {
 #[tokio::test]
 async fn generated_files_stale_pdf_and_stale_diagnostics() {
     let h = harness("stale", true, true).await;
-    let out = h.root.join(".kerntex/out");
+    let out = h.root.join(".vexeltex/out");
     std::fs::create_dir_all(&out).unwrap();
     let pdf = std::fs::File::create(out.join("main.pdf")).unwrap();
     std::fs::write(out.join("main.log"), "log").unwrap();
 
     let list = h.ok("list_files", json!({ "include_generated": true })).await;
     let paths: Vec<_> = list["files"].as_array().unwrap().iter().map(|f| f["path"].as_str().unwrap().to_string()).collect();
-    assert!(paths.contains(&".kerntex/out/main.pdf".to_string()), "{paths:?}");
+    assert!(paths.contains(&".vexeltex/out/main.pdf".to_string()), "{paths:?}");
     assert!(paths.contains(&"main.aux".to_string()), "{paths:?}");
 
     // A PDF written during the build is fresh; one from an hour ago is stale.
@@ -700,7 +700,7 @@ async fn new_project_refuses_paths_bad_names_and_read_only_mode() {
     }
     let long = "x".repeat(server::MAX_PROJECT_NAME + 1);
     assert!(h.err("new_project", json!({ "name": long, "template": "blank" })).await.contains("longer than"));
-    // Only the templates KernTeX offers.
+    // Only the templates VexelTeX offers.
     let params = CallToolRequestParams::new("new_project")
         .with_arguments(json!({ "name": "Ok", "template": "../../etc" }).as_object().cloned().unwrap());
     let refused = match h.client.call_tool(params).await {
@@ -723,21 +723,21 @@ async fn new_project_refuses_paths_bad_names_and_read_only_mode() {
     assert_eq!(std::fs::read_dir(&ro.projects).unwrap().count() + std::fs::read_dir(&off.projects).unwrap().count(), 0);
 }
 
-/// `kerntex-mcp` lists the tools itself until KernTeX is started, from a copy
-/// in `mcp-proxy/src/offline.json`. Run with `KERNTEX_UPDATE_OFFLINE=1` to
+/// `vexeltex-mcp` lists the tools itself until VexelTeX is started, from a copy
+/// in `mcp-proxy/src/offline.json`. Run with `VEXELTEX_UPDATE_OFFLINE=1` to
 /// rewrite that copy after changing a tool.
 #[test]
 fn proxy_offline_copy_of_the_tools_is_current() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("mcp-proxy/src/offline.json");
     let current = server::offline_snapshot();
-    if std::env::var_os("KERNTEX_UPDATE_OFFLINE").is_some() {
+    if std::env::var_os("VEXELTEX_UPDATE_OFFLINE").is_some() {
         std::fs::write(&path, serde_json::to_string_pretty(&current).unwrap() + "\n").unwrap();
         return;
     }
     let stored: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     assert!(
         stored == current,
-        "{} is out of date. Run `KERNTEX_UPDATE_OFFLINE=1 cargo test proxy_offline` in src-tauri to update it.",
+        "{} is out of date. Run `VEXELTEX_UPDATE_OFFLINE=1 cargo test proxy_offline` in src-tauri to update it.",
         path.display()
     );
 }

@@ -2802,63 +2802,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "kerntex"
-version = "0.8.2"
-dependencies = [
- "base64 0.23.1",
- "flate2",
- "getrandom 0.4.3",
- "gtk",
- "ignore",
- "interprocess",
- "kerntex-mcp",
- "native-tls",
- "notify",
- "openssl",
- "regex",
- "rmcp",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "spellbook",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-opener",
- "tokio",
- "tokio-util",
- "trash",
- "typst",
- "typst-ide",
- "typst-kit",
- "typst-layout",
- "typst-pdf",
- "ureq",
- "windows-sys 0.101.0",
- "zip",
-]
-
-[[package]]
-name = "kerntex-ffi"
-version = "0.8.2"
-dependencies = [
- "kerntex",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "kerntex-mcp"
-version = "0.8.2"
-dependencies = [
- "interprocess",
- "rmcp",
- "serde",
- "serde_json",
- "tokio",
-]
-
-[[package]]
 name = "keyboard-types"
 version = "0.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5399,6 +5342,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "tauri-plugin-window-state"
+version = "2.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9c7ac6e8c4ace7deb355d922d1fb82cce3d5b9801b1b64ce0243f2f2d0040219"
+dependencies = [
+ "bitflags",
+ "log",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-plugin",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "tauri-runtime"
 version = "2.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6611,6 +6569,64 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "vexeltex"
+version = "0.8.2"
+dependencies = [
+ "base64 0.23.1",
+ "flate2",
+ "getrandom 0.4.3",
+ "gtk",
+ "ignore",
+ "interprocess",
+ "native-tls",
+ "notify",
+ "openssl",
+ "regex",
+ "rmcp",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "spellbook",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-opener",
+ "tauri-plugin-window-state",
+ "tokio",
+ "tokio-util",
+ "trash",
+ "typst",
+ "typst-ide",
+ "typst-kit",
+ "typst-layout",
+ "typst-pdf",
+ "ureq",
+ "vexeltex-mcp",
+ "windows-sys 0.101.0",
+ "zip",
+]
+
+[[package]]
+name = "vexeltex-ffi"
+version = "0.8.2"
+dependencies = [
+ "serde",
+ "serde_json",
+ "vexeltex",
+]
+
+[[package]]
+name = "vexeltex-mcp"
+version = "0.8.2"
+dependencies = [
+ "interprocess",
+ "rmcp",
+ "serde",
+ "serde_json",
+ "tokio",
+]
 
 [[package]]
 name = "vswhom"

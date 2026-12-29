@@ -3,13 +3,13 @@
 //! Calling the installed Git (instead of embedding a Git library) means the
 //! user's own configuration and sign-in keep working: the Git Credential
 //! Manager on Windows, SSH keys, `includeIf`, hooks. Only when no credential
-//! helper can answer does Git ask KernTeX for a username and password or
-//! token (see [`super::askpass`]); KernTeX passes the answer to Git and never
+//! helper can answer does Git ask VexelTeX for a username and password or
+//! token (see [`super::askpass`]); VexelTeX passes the answer to Git and never
 //! stores it itself.
 //!
 //! The project folder may be the repository root or a subfolder of a larger
 //! repository; all paths exchanged with the UI are relative to the *project*
-//! (like everywhere else in KernTeX), and commits only include the project
+//! (like everywhere else in VexelTeX), and commits only include the project
 //! folder.
 
 use super::askpass::{self, Outcome, Prompt, PromptKind, RememberOption, Target};
@@ -27,7 +27,7 @@ use std::time::{Duration, Instant};
 
 /// Build output never goes into a commit, even if the repository's
 /// `.gitignore` doesn't exclude it.
-const EXCLUDE_BUILD: &str = ":(exclude).kerntex/out";
+const EXCLUDE_BUILD: &str = ":(exclude).vexeltex/out";
 
 /// Upper bound for a diff sent to the UI.
 const MAX_DIFF_BYTES: usize = 512 * 1024;
@@ -160,7 +160,7 @@ impl GitCancel {
 // ---------- Running git ----------
 
 fn git_bin() -> Option<PathBuf> {
-    if let Some(p) = std::env::var_os("KERNTEX_GIT") {
+    if let Some(p) = std::env::var_os("VEXELTEX_GIT") {
         return Some(PathBuf::from(p));
     }
     if let Some(p) = find_in_path("git") {
@@ -185,7 +185,7 @@ fn git_bin() -> Option<PathBuf> {
 
 fn not_installed() -> AppError {
     AppError::new(ErrorSource::Git, "Git isn't installed")
-        .hint("Install Git from git-scm.com (on Windows: “Git for Windows”, which also brings the Git Credential Manager for signing in to GitHub). Restart KernTeX afterwards.")
+        .hint("Install Git from git-scm.com (on Windows: “Git for Windows”, which also brings the Git Credential Manager for signing in to GitHub). Restart VexelTeX afterwards.")
 }
 
 /// Before the subcommand in every call that names a file from the UI: Git
@@ -1006,7 +1006,7 @@ pub fn commit(root: &Path, message: &str) -> Result<CommitInfo> {
     let prefix = prefix(root)?.ok_or_else(|| explain("commit", "not a git repository", ""))?;
     // Excluding a path that is already ignored makes `git add` fail, so only
     // exclude the build output when the repository doesn't ignore it itself.
-    let ignored = try_run(root, &["check-ignore", "-q", ".kerntex/out/"]).is_some();
+    let ignored = try_run(root, &["check-ignore", "-q", ".vexeltex/out/"]).is_some();
     let mut add = vec!["add", "-A", "--", "."];
     if !ignored {
         add.push(EXCLUDE_BUILD);
@@ -1222,7 +1222,7 @@ const QUIET_FETCH_TIMEOUT: Duration = Duration::from_secs(60);
 /// returns the status: `behind` counts the commits a pull would bring.
 ///
 /// `ask` = `None` is the background check. It never asks for a sign-in — no
-/// KernTeX prompt, no Credential Manager window, no SSH passphrase — and gives
+/// VexelTeX prompt, no Credential Manager window, no SSH passphrase — and gives
 /// up after a minute; without a saved sign-in it fails with [`SIGN_IN`]. With
 /// `ask` it works like pull: progress, cancel, sign-in prompts.
 pub fn fetch(root: &Path, cancel: &GitCancel, progress: impl FnMut(GitProgress), ask: Option<&Ask>) -> Result<GitStatus> {
@@ -1286,7 +1286,7 @@ fn quiet_fetch(root: &Path) -> Result<()> {
         Some(s) if s.success() => Ok(()),
         Some(_) => Err(explain("fetch", &err, "")),
         None => Err(AppError::new(ErrorSource::Git, "Couldn't reach the remote")
-            .hint("Checking for new changes took longer than a minute. Check your internet connection; KernTeX tries again later.")),
+            .hint("Checking for new changes took longer than a minute. Check your internet connection; VexelTeX tries again later.")),
     }
 }
 
@@ -1333,7 +1333,7 @@ pub fn clone(parent: &Path, url: &str, cancel: &GitCancel, progress: impl FnMut(
 /// Git's credential-store file, when the app manages sign-ins itself
 /// (Android, where there is no credential manager).
 pub fn credentials_file() -> Option<PathBuf> {
-    std::env::var_os("KERNTEX_GIT_CREDENTIALS").map(PathBuf::from)
+    std::env::var_os("VEXELTEX_GIT_CREDENTIALS").map(PathBuf::from)
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -1533,7 +1533,7 @@ fn run_network(root: &Path, op: &str, args: &[&str], cancel: &GitCancel, mut pro
 
 // ---------- Sign-in (GIT_ASKPASS) ----------
 
-/// Program Git runs as `GIT_ASKPASS`: KernTeX's own executable (see
+/// Program Git runs as `GIT_ASKPASS`: VexelTeX's own executable (see
 /// `main.rs`). Tests point it at the built app with [`set_askpass_helper`].
 static ASKPASS_HELPER: OnceLock<PathBuf> = OnceLock::new();
 
@@ -1547,7 +1547,7 @@ fn askpass_helper() -> Option<PathBuf> {
     if let Some(p) = ASKPASS_HELPER.get() {
         return Some(p.clone());
     }
-    // A unit-test binary isn't KernTeX: Git must not run it. On Android the
+    // A unit-test binary isn't VexelTeX: Git must not run it. On Android the
     // app runs inside app_process, which Git can't start as a helper; sign-ins
     // come from the app's credential store there (see `credentials_file`).
     if cfg!(test) || cfg!(target_os = "android") {
@@ -1715,7 +1715,7 @@ fn installed_helper(root: &Path) -> Option<&'static str> {
 }
 
 /// After a successful pull/push with a typed-in password: keep or forget it
-/// as the user chose. Git itself saves it in configured helpers; KernTeX
+/// as the user chose. Git itself saves it in configured helpers; VexelTeX
 /// only undoes that ("don't remember") or sets up an installed helper.
 fn settle_credentials(root: &Path, s: &SignIn) {
     let (Some(target), Some(password), Some(Some(store))) = (&s.target, &s.password, &s.store) else { return };
@@ -1762,7 +1762,7 @@ mod tests {
     use std::fs;
 
     fn tmp() -> PathBuf {
-        let d = std::env::temp_dir().join(format!("kerntex-git-{}-{}", std::process::id(), rand_suffix()));
+        let d = std::env::temp_dir().join(format!("vexeltex-git-{}-{}", std::process::id(), rand_suffix()));
         fs::create_dir_all(&d).unwrap();
         d
     }
@@ -2030,10 +2030,10 @@ u UD N... 100644 100644 000000 100644 a b c thesis/notes.tex\0";
         }
         let base = tmp();
         let root = base.join("thesis");
-        fs::create_dir_all(root.join(".kerntex/out")).unwrap();
+        fs::create_dir_all(root.join(".vexeltex/out")).unwrap();
         fs::write(root.join("main.tex"), "\\documentclass{article}\n\\begin{document}\n\\section{Intro}\nHello\n\\end{document}\n")
             .unwrap();
-        fs::write(root.join(".kerntex/out/main.pdf"), "pdf").unwrap();
+        fs::write(root.join(".vexeltex/out/main.pdf"), "pdf").unwrap();
 
         assert!(!status(&root).unwrap().repo);
         // `init` keeps a configured default branch (some Windows setups use
@@ -2042,11 +2042,11 @@ u UD N... 100644 100644 000000 100644 a b c thesis/notes.tex\0";
             try_run(&root, &["config", "--get", "init.defaultBranch"]).map(|b| b.trim().to_string()).unwrap_or_else(|| "main".into());
         init(&root).unwrap();
         local_identity(&root);
-        assert_eq!(fs::read_to_string(root.join(".gitignore")).unwrap(), ".kerntex/out/\n");
+        assert_eq!(fs::read_to_string(root.join(".gitignore")).unwrap(), ".vexeltex/out/\n");
         let st = status(&root).unwrap();
         assert!(st.repo && !st.has_commits);
         assert_eq!(st.branch.as_deref(), Some(branch.as_str()));
-        assert!(st.changes.iter().all(|c| !c.path.starts_with(".kerntex/out")), "{:?}", st.changes);
+        assert!(st.changes.iter().all(|c| !c.path.starts_with(".vexeltex/out")), "{:?}", st.changes);
         assert_eq!(suggest_message(&root).unwrap(), "Initial commit");
         assert!(diff(&root, "main.tex", None).unwrap().contains("+Hello"));
 
@@ -2095,8 +2095,11 @@ u UD N... 100644 100644 000000 100644 a b c thesis/notes.tex\0";
         assert_eq!(st.behind, 1);
         assert!(fs::read_to_string(root.join("main.tex")).unwrap().contains("Hello world"));
 
-        fs::write(root.join("main.tex"), "\\documentclass{article}\n\\begin{document}\n\\section{Intro}\nHello KernTeX\n\\end{document}\n")
-            .unwrap();
+        fs::write(
+            root.join("main.tex"),
+            "\\documentclass{article}\n\\begin{document}\n\\section{Intro}\nHello VexelTeX\n\\end{document}\n",
+        )
+        .unwrap();
         commit(&root, "My edit").unwrap();
         let r = pull(&root, &GitCancel::default(), |_| {}, &no_prompts()).unwrap();
         assert_eq!(r.conflicts, vec!["main.tex".to_string()]);
@@ -2208,7 +2211,7 @@ u UD N... 100644 100644 000000 100644 a b c thesis/notes.tex\0";
         fs::remove_dir_all(root).ok();
     }
 
-    /// Staged as new and edited again (KernTeX's own `add -A` before a commit that failed).
+    /// Staged as new and edited again (VexelTeX's own `add -A` before a commit that failed).
     #[test]
     fn discarding_a_staged_new_file_leaves_no_entry_behind() {
         if version().is_none() {

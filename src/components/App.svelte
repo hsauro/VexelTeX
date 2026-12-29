@@ -129,7 +129,7 @@
     if (!p) return;
     if (/\.zip$/i.test(p)) await ws.importZip(p);
     else if (/\.(tex|bib|pdf|png|jpe?g)$/i.test(p)) {
-      toast({ kind: "info", source: "KernTeX", title: "Drop a folder or a .zip", body: "To open a project, drop its folder (or an Overleaf ZIP) here." });
+      toast({ kind: "info", source: "VexelTeX", title: "Drop a folder or a .zip", body: "To open a project, drop its folder (or an Overleaf ZIP) here." });
     } else await ws.openProject(p);
   }
 
@@ -143,7 +143,7 @@
     return row?.dataset.dir ?? "";
   }
 
-  // Git status follows the open project and every write KernTeX makes.
+  // Git status follows the open project and every write VexelTeX makes.
   $effect(() => {
     void ws.project?.root;
     void ws.fsVersion;
@@ -169,19 +169,19 @@
     initMcp();
     git.init();
     const disposeMenu = initMenu();
-    // Changes made outside KernTeX (terminal, other editors): re-check on focus.
+    // Changes made outside VexelTeX (terminal, other editors): re-check on focus.
     // Back in front: also ask the remote what's new (at most every couple of minutes).
     const onFocus = () => {
       git.schedule(100);
       void git.checkRemote();
     };
     window.addEventListener("focus", onFocus);
-    // While KernTeX is open, look for new commits on the remote now and then.
+    // While VexelTeX is open, look for new commits on the remote now and then.
     const remoteTimer = setInterval(() => {
       if (document.visibilityState === "visible") void git.checkRemote();
     }, 5 * 60_000);
     // Dev-only handle for automated UI checks (stripped from production builds).
-    if (import.meta.env.DEV) (window as unknown as { __kerntex: unknown }).__kerntex = ws;
+    if (import.meta.env.DEV) (window as unknown as { __vexeltex: unknown }).__vexeltex = ws;
     let unlisten: (() => void) | undefined;
     if (isTauri) {
       import("@tauri-apps/api/webview").then(async ({ getCurrentWebview }) => {
@@ -263,7 +263,7 @@
   {#if ws.project && compact}
     <!-- Phone: one panel at a time, all kept alive (editor state, PDF position). -->
     <main class="phone">
-      <h1 class="sr-only">{ws.project.name} — KernTeX</h1>
+      <h1 class="sr-only">{ws.project.name} — VexelTeX</h1>
       <div class="pane" class:shown={ui.mobileView === "files"}><FileTree /></div>
       <div class="pane" class:shown={ui.mobileView === "git"}><GitPanel /></div>
       <div class="pane editor" class:shown={ui.mobileView === "editor"}>
@@ -309,7 +309,7 @@
 
       <!-- Under the floating sidebar: out of reach until it closes, like under a dialog. -->
       <main class="center" inert={L.treeOpen && overlayTree}>
-        <h1 class="sr-only">{ws.project.name} — KernTeX</h1>
+        <h1 class="sr-only">{ws.project.name} — VexelTeX</h1>
         <div class="editor-pdf">
           <div class="editor" style:flex-basis={L.pdfOpen ? `${(1 - L.pdf) * 100}%` : "100%"}>
             <EditorPane />

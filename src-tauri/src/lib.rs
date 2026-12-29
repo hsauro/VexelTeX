@@ -1,4 +1,4 @@
-//! KernTeX desktop app. Domain logic lives in [`core`] (Tauri-free);
+//! VexelTeX desktop app. Domain logic lives in [`core`] (Tauri-free);
 //! [`commands`] exposes it to the web UI and [`mcp`] to AI agents.
 //!
 //! Without the `app` feature only [`core`] and [`mcp`] are built; the Flutter
@@ -30,6 +30,14 @@ pub fn run() {
     // Menu items carry command ids; the frontend runs them (src/lib/menu.svelte.ts).
     // Phones and tablets have no menu bar.
     #[cfg(desktop)]
+    let builder = builder.plugin(
+        tauri_plugin_window_state::Builder::default()
+            .with_state_flags(WINDOW_STATE)
+            // Restored in `setup`, before the window is shown, so it doesn't jump.
+            .skip_initial_state("main")
+            .build(),
+    );
+    #[cfg(desktop)]
     let builder = builder.on_menu_event(|app, event| {
         let _ = app.emit(commands::MENU_EVENT, event.id().as_ref());
     });
@@ -42,6 +50,14 @@ pub fn run() {
                 let dirs = mobile::Dirs { projects: data.join("projects"), cache: p.app_cache_dir()?, data };
                 mobile::init(&dirs);
                 app.manage(dirs);
+            }
+            // The window starts hidden (tauri.conf.json): first to its last place, then on screen.
+            #[cfg(desktop)]
+            if let Some(window) = app.get_webview_window("main") {
+                use tauri_plugin_window_state::WindowExt;
+                // Nothing saved yet, or unreadable: the default size, centred.
+                let _ = window.as_ref().window().restore_state(WINDOW_STATE);
+                window.show()?;
             }
             let hub = mcp::Hub::new(commands::TauriFrontend(app.handle().clone()));
             hub.set_compile_control(app.state::<commands::AppState>().compile.clone());
@@ -142,12 +158,18 @@ pub fn run() {
         .run(tauri::generate_context!())
         .unwrap_or_else(|e| {
             // E.g. no usable WebView2: note it and exit, instead of a panic.
-            core::crash::record_error("KernTeX couldn't start", &e.to_string());
-            eprintln!("error while running KernTeX: {e}");
+            core::crash::record_error("VexelTeX couldn't start", &e.to_string());
+            eprintln!("error while running VexelTeX: {e}");
             std::process::exit(1);
         });
 }
 
+/// What is remembered about the window between two starts.
+#[cfg(all(feature = "app", desktop))]
+const WINDOW_STATE: tauri_plugin_window_state::StateFlags = tauri_plugin_window_state::StateFlags::SIZE
+    .union(tauri_plugin_window_state::StateFlags::POSITION)
+    .union(tauri_plugin_window_state::StateFlags::MAXIMIZED);
+
 /// The app identifier from tauri.conf.json (also the local data folder's name).
 #[cfg(feature = "app")]
-const APP_ID: &str = "io.github.nicolasasauer.kerntex";
+const APP_ID: &str = "org.vexeltex.editor";

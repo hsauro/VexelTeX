@@ -23,7 +23,7 @@ pub struct Dirs {
 }
 
 /// Our own library in the APK: the Tauri app's, or the Flutter shell's (`ffi/`).
-const OWN_LIBS: [&str; 2] = ["/libkerntex_lib.so", "/libkerntex_ffi.so"];
+const OWN_LIBS: [&str; 2] = ["/libvexeltex_lib.so", "/libvexeltex_ffi.so"];
 
 /// The directory holding this process's native libraries, found through the
 /// path our own library was loaded from. `None` when the libraries were not
@@ -86,7 +86,7 @@ pub fn init(dirs: &Dirs) {
     set("FONTCONFIG_FILE", &fonts_conf);
 
     let trash = dirs.data.join("trash");
-    set("KERNTEX_TRASH_DIR", &trash);
+    set("VEXELTEX_TRASH_DIR", &trash);
     crate::core::project::purge_app_trash(&trash, std::time::Duration::from_secs(30 * 24 * 3600));
 
     let Some(libs) = native_lib_dir() else {
@@ -94,7 +94,7 @@ pub fn init(dirs: &Dirs) {
     };
     let tectonic = libs.join("libtectonic.so");
     if tectonic.is_file() {
-        set("KERNTEX_TECTONIC", &tectonic);
+        set("VEXELTEX_TECTONIC", &tectonic);
     }
 
     // Git finds its helpers (git-remote-https, and git itself for sub-commands)
@@ -117,12 +117,12 @@ pub fn init(dirs: &Dirs) {
         mkdir(&templates);
         set("GIT_EXEC_PATH", &exec);
         set("GIT_TEMPLATE_DIR", &templates);
-        set("KERNTEX_GIT", &exec.join("git"));
+        set("VEXELTEX_GIT", &exec.join("git"));
         std::env::set_var("GIT_CONFIG_NOSYSTEM", "1");
         // Sign-ins saved in the app (Git panel → “Sign in”), in Git's own
         // credential-store format.
         let creds = home.join(".git-credentials");
-        set("KERNTEX_GIT_CREDENTIALS", &creds);
+        set("VEXELTEX_GIT_CREDENTIALS", &creds);
         let path = std::env::var("PATH").unwrap_or_else(|_| "/system/bin".into());
         std::env::set_var("PATH", format!("{}:{path}", exec.display()));
     }
@@ -139,7 +139,7 @@ pub fn ca_bundle(data: &Path) -> Option<PathBuf> {
     let mut files: Vec<PathBuf> = fs::read_dir(dir).ok()?.flatten().map(|e| e.path()).filter(|p| p.is_file()).collect();
     files.sort();
     let out = data.join("cacert.pem");
-    let marker = format!("# KernTeX CA bundle: {} certificates from {}\n", files.len(), dir.display());
+    let marker = format!("# VexelTeX CA bundle: {} certificates from {}\n", files.len(), dir.display());
     if fs::read_to_string(&out).map(|t| t.starts_with(&marker)).unwrap_or(false) {
         return Some(out);
     }

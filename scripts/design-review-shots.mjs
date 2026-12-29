@@ -16,8 +16,8 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 const PORT = 1428;
-// KERNTEX_URL: use a dev server that is already running (Vite allows only one per project).
-const BASE = process.env.KERNTEX_URL ?? `http://localhost:${PORT}`;
+// VEXELTEX_URL: use a dev server that is already running (Vite allows only one per project).
+const BASE = process.env.VEXELTEX_URL ?? `http://localhost:${PORT}`;
 const OUT = path.join(root, "docs/design-review");
 
 async function startVite() {
@@ -37,7 +37,7 @@ async function startVite() {
 
 async function open(browser, { theme = "light", width = 1280, height = 800, query = "?demo", settings = {}, noBuild = false } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: theme, reducedMotion: "reduce", locale: "en-US", timezoneId: "Europe/Berlin" });
-  await context.addInitScript((s) => localStorage.setItem("kerntex.settings.v1", JSON.stringify(s)), { theme, welcomed: true, ...settings });
+  await context.addInitScript((s) => localStorage.setItem("vexeltex.settings.v1", JSON.stringify(s)), { theme, welcomed: true, ...settings });
   const page = await context.newPage();
   await page.goto(`${BASE}/${query}`);
   if (query !== "?demo=firstrun" && !noBuild) await waitForBuild(page);
@@ -46,7 +46,7 @@ async function open(browser, { theme = "light", width = 1280, height = 800, quer
 }
 
 async function waitForBuild(page) {
-  const done = () => page.waitForFunction(() => window.__kerntex?.status?.state === "done", null, { timeout: 15000 });
+  const done = () => page.waitForFunction(() => window.__vexeltex?.status?.state === "done", null, { timeout: 15000 });
   await done();
   await page.waitForTimeout(600);
   await done();
@@ -104,7 +104,7 @@ const SCENES = {
       const shots = [];
       const labels = [];
       for (const [label, stage] of [["Package index", "Downloading the package index"], ["Downloading", "Downloading packages (2)"], ["Downloading", "Downloading packages (5)"], ["Typesetting", "Typesetting"]]) {
-        await page.waitForFunction((s) => window.__kerntex?.status?.stage?.startsWith(s), stage, { timeout: 20000, polling: 20 });
+        await page.waitForFunction((s) => window.__vexeltex?.status?.stage?.startsWith(s), stage, { timeout: 20000, polling: 20 });
         await page.waitForTimeout(250);
         shots.push(await page.screenshot({ clip }));
         labels.push(label);
@@ -176,7 +176,7 @@ const SCENES = {
   async editor(browser, prefix) {
     for (const theme of ["light", "dark"]) {
       const page = await open(browser, { theme });
-      await page.evaluate(() => window.__kerntex.openFile("references.bib"));
+      await page.evaluate(() => window.__vexeltex.openFile("references.bib"));
       await page.waitForTimeout(300);
       await page.locator(".tree button.row", { hasText: "main.tex" }).first().click({ button: "right" });
       await page.waitForTimeout(400);
@@ -243,7 +243,7 @@ async function main() {
   const names = wanted.length ? wanted : Object.keys(SCENES);
   const { chromium } = require("playwright");
   await mkdir(OUT, { recursive: true });
-  const vite = process.env.KERNTEX_URL ? null : await startVite();
+  const vite = process.env.VEXELTEX_URL ? null : await startVite();
   const browser = await chromium.launch();
   try {
     for (const n of names) {

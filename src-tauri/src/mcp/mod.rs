@@ -1,8 +1,8 @@
-//! MCP server: lets AI agents work on the project that is open in KernTeX
+//! MCP server: lets AI agents work on the project that is open in VexelTeX
 //! (see docs/mcp.md).
 //!
 //! ```text
-//! Agent ──stdio──▶ kerntex-mcp ──named pipe / Unix socket──▶ [`Hub::listen`]
+//! Agent ──stdio──▶ vexeltex-mcp ──named pipe / Unix socket──▶ [`Hub::listen`]
 //!                                                              │ one rmcp server per connection
 //!                                                              ▼
 //!                                   core (files on disk)  +  frontend (editor, undo, compile)
@@ -19,7 +19,7 @@ pub mod setup;
 #[cfg(test)]
 mod tests;
 
-pub use server::{CompileReport, KernTexServer};
+pub use server::{CompileReport, VexelTexServer};
 
 use crate::core::compile::{CompileResult, Progress};
 use crate::core::error::AppError;
@@ -71,7 +71,7 @@ pub struct Config {
     /// When false the agent may read and compile, but not change files.
     pub allow_edits: bool,
     pub project: Option<Project>,
-    /// Where `new_project` puts new projects, chosen by KernTeX like the
+    /// Where `new_project` puts new projects, chosen by VexelTeX like the
     /// "New project" dialog does — never by the agent.
     pub projects_dir: Option<PathBuf>,
 }
@@ -170,9 +170,9 @@ impl Hub {
         self.pending.lock().unwrap().remove(&id);
         match answer {
             Ok(Ok(result)) => result,
-            Ok(Err(_)) => Err("KernTeX's window closed before it answered.".into()),
+            Ok(Err(_)) => Err("VexelTeX's window closed before it answered.".into()),
             Err(_) => Err(format!(
-                "KernTeX's window didn't answer within {} s. Make sure KernTeX is open and not showing a dialog, then try again.",
+                "VexelTeX's window didn't answer within {} s. Make sure VexelTeX is open and not showing a dialog, then try again.",
                 timeout.as_secs()
             )),
         }
@@ -313,7 +313,7 @@ impl Hub {
         T: AsyncRead + AsyncWrite + Send + Unpin + 'static,
     {
         let (id, disconnect) = self.register();
-        let server = KernTexServer::new(self.clone(), id);
+        let server = VexelTexServer::new(self.clone(), id);
         match rmcp::service::serve_server_with_ct(server, io, disconnect.clone()).await {
             Ok(running) => {
                 if let Some(info) = running.peer().peer_info() {
@@ -321,27 +321,30 @@ impl Hub {
                 }
                 let _ = running.waiting().await;
             }
-            Err(e) => eprintln!("KernTeX MCP: a connection failed to start: {e}"),
+            Err(e) => eprintln!("VexelTeX MCP: a connection failed to start: {e}"),
         }
         self.unregister(id);
     }
 
-    /// Accepts agent connections from `kerntex-mcp` for the lifetime of the app.
+    /// Accepts agent connections from `vexeltex-mcp` for the lifetime of the app.
     ///
     /// The socket is open even while MCP is turned off, so an agent gets a
-    /// clear "turn it on in KernTeX" answer instead of a connection error.
+    /// clear "turn it on in VexelTeX" answer instead of a connection error.
     pub async fn listen(self: Arc<Self>) {
         use interprocess::local_socket::tokio::prelude::*;
         use interprocess::local_socket::ListenerOptions;
 
-        let endpoint = match kerntex_mcp::Endpoint::for_current_user() {
+        let endpoint = match vexeltex_mcp::Endpoint::for_current_user() {
             Ok(e) => e,
-            Err(e) => return eprintln!("KernTeX MCP: no place to listen: {e}"),
+            Err(e) => return eprintln!("VexelTeX MCP: no place to listen: {e}"),
         };
         let listener = match bind(&endpoint) {
             Ok(l) => l,
             Err(e) => {
-                return eprintln!("KernTeX MCP: not listening at {} ({e}). Is another KernTeX window already running?", endpoint.display())
+                return eprintln!(
+                    "VexelTeX MCP: not listening at {} ({e}). Is another VexelTeX window already running?",
+                    endpoint.display()
+                )
             }
         };
         loop {
@@ -350,20 +353,20 @@ impl Hub {
                     tokio::spawn(self.clone().serve_connection(conn));
                 }
                 Err(e) => {
-                    eprintln!("KernTeX MCP: accepting a connection failed: {e}");
+                    eprintln!("VexelTeX MCP: accepting a connection failed: {e}");
                     tokio::time::sleep(Duration::from_millis(200)).await;
                 }
             }
         }
 
-        fn bind(endpoint: &kerntex_mcp::Endpoint) -> std::io::Result<interprocess::local_socket::tokio::Listener> {
+        fn bind(endpoint: &vexeltex_mcp::Endpoint) -> std::io::Result<interprocess::local_socket::tokio::Listener> {
             let create = || ListenerOptions::new().name(endpoint.name()?).create_tokio();
             match create() {
                 Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => {
                     // A socket file is left over. If nobody answers on it, the app
                     // that made it is gone: remove it and try again. If someone
-                    // answers, another KernTeX is serving — leave it alone.
-                    let kerntex_mcp::Endpoint::Path(path) = endpoint else { return Err(e) };
+                    // answers, another VexelTeX is serving — leave it alone.
+                    let vexeltex_mcp::Endpoint::Path(path) = endpoint else { return Err(e) };
                     if <interprocess::local_socket::Stream as interprocess::local_socket::traits::Stream>::connect(endpoint.name()?).is_ok()
                     {
                         return Err(e);

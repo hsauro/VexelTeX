@@ -12,7 +12,7 @@
   import { settings, removeRecent } from "../lib/settings.svelte";
   import { ui, fmt } from "../lib/commands.svelte";
   import { openUrl } from "../lib/api";
-  import { APP_VERSION, LINKS, reportProblemUrl } from "../lib/about";
+  import { APP_VERSION } from "../lib/about";
 
   function ago(t: number) {
     const s = (Date.now() - t) / 1000;
@@ -27,7 +27,7 @@
 <main class="start">
   <div class="inner">
     <header>
-      <h1>KernTeX</h1>
+      <h1>VexelTeX</h1>
       <p class="muted">Write LaTeX and Typst locally — with a live PDF, clear errors and nothing else to install.</p>
     </header>
 
@@ -92,13 +92,9 @@
     </p>
 
     <footer class="foot muted">
-      <span>KernTeX {APP_VERSION}</span>
+      <span>VexelTeX {APP_VERSION}</span>
       <span aria-hidden="true">·</span>
       <button onclick={() => (ui.about = true)}>About</button>
-      <span aria-hidden="true">·</span>
-      <button onclick={() => openUrl(LINKS.repo)}>GitHub</button>
-      <span aria-hidden="true">·</span>
-      <button onclick={() => openUrl(reportProblemUrl())}>Report a problem</button>
     </footer>
   </div>
 </main>

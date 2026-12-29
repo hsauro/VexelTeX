@@ -1,5 +1,5 @@
-name: kerntex_mobile
-description: "KernTeX for phones and tablets: a native shell around the Rust core."
+name: vexeltex_mobile
+description: "VexelTeX for phones and tablets: a native shell around the Rust core."
 publish_to: 'none'
 
 # Set by CI from package.json (scripts/flutter/build.mjs).

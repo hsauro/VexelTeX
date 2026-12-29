@@ -70,7 +70,7 @@ const expectedTops = [registryMenus.map((m) => m.title), "Window"].flat();
 expectedTops.splice(expectedTops.indexOf("Help"), 1);
 expectedTops.push("Help");
 ok(bar[0]?.title === "Apple", `first menu is ${JSON.stringify(bar[0]?.title)}, expected the Apple menu`);
-ok(appName === "KernTeX", `the app menu is titled ${JSON.stringify(appName)}, expected "KernTeX"`);
+ok(appName === "VexelTeX", `the app menu is titled ${JSON.stringify(appName)}, expected "VexelTeX"`);
 ok(
   JSON.stringify(titles(bar.slice(2))) === JSON.stringify(expectedTops),
   `menus are ${titles(bar.slice(2)).join(", ")}; expected ${expectedTops.join(", ")}`,
@@ -83,10 +83,10 @@ if (app) {
   expectItem(app, APP_MENU.settings, expectedKey(commands.find((c) => c.id === "settings")?.shortcut));
   const services = expectItem(app, "Services");
   ok(services && services.children !== undefined, "app menu → Services has no submenu");
-  expectItem(app, (t) => /^Hide(?! Others)/.test(t), "⌘H", "Hide KernTeX");
+  expectItem(app, (t) => /^Hide(?! Others)/.test(t), "⌘H", "Hide VexelTeX");
   expectItem(app, "Hide Others", "⌥⌘H");
   expectItem(app, "Show All", null);
-  expectItem(app, (t) => /^Quit/.test(t), "⌘Q", "Quit KernTeX");
+  expectItem(app, (t) => /^Quit/.test(t), "⌘Q", "Quit VexelTeX");
   ok(app.items.at(-1)?.title.startsWith("Quit"), "Quit is not the last item of the app menu");
 }
 

@@ -1,6 +1,6 @@
-# KernTeX design principles
+# VexelTeX design principles
 
-These rules are binding for every change to KernTeX. Reviewers check them; if a change can't follow one, say why in the pull request.
+These rules are binding for every change to VexelTeX. Reviewers check them; if a change can't follow one, say why in the pull request.
 
 ## 1. Every click responds immediately
 
@@ -16,7 +16,7 @@ Anything that may take longer than ~300 ms shows a concrete status text, e.g. �
 
 Every message says:
 
-- **where it came from** — LaTeX, a package name, Tectonic, latexmk, BibTeX/Biber, the file system, Git, or KernTeX itself (`AppError.source`, `Diagnostic.source`);
+- **where it came from** — LaTeX, a package name, Tectonic, latexmk, BibTeX/Biber, the file system, Git, or VexelTeX itself (`AppError.source`, `Diagnostic.source`);
 - **where it happened** — file and line; one click jumps there;
 - **how to fix it** — a hint in everyday language.
 
@@ -44,7 +44,7 @@ No unnecessary code; few dependencies, each justified in its pull request. Load 
 
 ## 9. Data is safe
 
-Atomic saves (temp file + rename), autosave, deleting only to the system trash, never overwriting files without asking. Build output goes to `<project>/.kerntex/out/`.
+Atomic saves (temp file + rename), autosave, deleting only to the system trash, never overwriting files without asking. Build output goes to `<project>/.vexeltex/out/`.
 
 ## Architecture rules
 

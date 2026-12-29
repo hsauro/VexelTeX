@@ -30,7 +30,7 @@ export interface Tab {
   /** `contentTag` of the bytes on disk as last loaded or saved. */
   diskTag?: string;
   dirty: boolean;
-  /** The file changed on disk while there were unsaved edits: KernTeX won't save until the user picks a version. */
+  /** The file changed on disk while there were unsaved edits: VexelTeX won't save until the user picks a version. */
   conflict?: Conflict | null;
 }
 
@@ -122,7 +122,7 @@ class Workspace {
   pdfSync: { spot: PdfSpot; n: number } | null = $state(null);
   engines: EngineStatus | null = $state(null);
   busy: string | null = $state(null);
-  /** Bumped after KernTeX writes to the project folder (the Git panel refreshes on it). */
+  /** Bumped after VexelTeX writes to the project folder (the Git panel refreshes on it). */
   fsVersion = $state(0);
   editor: EditorController | null = null;
   /** Most recent text tab: where "Insert figure" goes. */
@@ -214,7 +214,7 @@ class Workspace {
       return true;
     }
     this.#latexmkrcDeclined = p.root;
-    toast({ kind: "info", source: "KernTeX", title: "Not compiled", body: "The project's latexmkrc wasn't allowed. Choose Tectonic in Settings → This project → Engine, or reopen the project to be asked again." });
+    toast({ kind: "info", source: "VexelTeX", title: "Not compiled", body: "The project's latexmkrc wasn't allowed. Choose Tectonic in Settings → This project → Engine, or reopen the project to be asked again." });
     return false;
   }
 
@@ -274,7 +274,7 @@ class Workspace {
       await this.loadRefs();
       const main = this.mainFile;
       if (main) await this.openFile(main);
-      else toast({ kind: "info", source: "KernTeX", title: "No main file found", body: "Right-click your root .tex file in the file tree and choose “Set as main file”." });
+      else toast({ kind: "info", source: "VexelTeX", title: "No main file found", body: "Right-click your root .tex file in the file tree and choose “Set as main file”." });
       this.pdfVersion++;
       if (opts.compile !== false && main) this.compile();
     } catch (e) {
@@ -312,7 +312,7 @@ class Workspace {
       settings.welcomed = true;
       await this.openProject(root);
       // On Android the project is in the app's list; its folder means nothing to the user.
-      if (!platform.mobile) toast({ kind: "info", source: "KernTeX", title: "Example project", body: `Saved in ${root}` }, 6000);
+      if (!platform.mobile) toast({ kind: "info", source: "VexelTeX", title: "Example project", body: `Saved in ${root}` }, 6000);
     } catch (e) {
       toastError(toAppError(e));
     } finally {
@@ -401,7 +401,7 @@ class Workspace {
         return;
       }
       const r = await saveFileAs(path);
-      if (r.ok) toast({ kind: "success", source: "KernTeX", title: `${what} saved`, body: path.split("/").pop() ?? null });
+      if (r.ok) toast({ kind: "success", source: "VexelTeX", title: `${what} saved`, body: path.split("/").pop() ?? null });
       else if (r.error) throw { source: "fileSystem", title: `Couldn't save the ${what}`, detail: r.error, hint: "Choose another folder and try again." };
     } catch (e) {
       toastError(toAppError(e));
@@ -433,7 +433,7 @@ class Workspace {
     if (!dest) return;
     try {
       await api.exportPdf(p.root, main, dest);
-      toast({ kind: "success", source: "KernTeX", title: "PDF exported", body: dest });
+      toast({ kind: "success", source: "VexelTeX", title: "PDF exported", body: dest });
     } catch (e) {
       toastError(toAppError(e));
     }
@@ -453,7 +453,7 @@ class Workspace {
 
   async setMainFile(path: string) {
     await this.updateProjectSettings({ mainFile: path });
-    toast({ kind: "success", source: "KernTeX", title: `Main file: ${path}` });
+    toast({ kind: "success", source: "VexelTeX", title: `Main file: ${path}` });
     this.compile();
   }
 
@@ -477,7 +477,7 @@ class Workspace {
     await this.#syncTabs(this.tabs.filter((t) => t.kind === "text").map((t) => ({ tab: t, exists: onDisk.has(t.path) })));
   }
 
-  /** Watcher batch (`fs://changed`): files changed outside KernTeX. */
+  /** Watcher batch (`fs://changed`): files changed outside VexelTeX. */
   async onDiskChange(changes: FsChange[]) {
     const p = this.project;
     if (!p || changes.length === 0) return;
@@ -542,7 +542,7 @@ class Workspace {
         this.tabs.splice(this.tabs.indexOf(t), 1);
         this.editor?.close(t.path);
         if (this.active === t.path) this.active = null;
-        toast({ kind: "info", source: "File system", title: `“${t.path}” was deleted outside KernTeX`, body: "Its tab was closed." });
+        toast({ kind: "info", source: "File system", title: `“${t.path}” was deleted outside VexelTeX`, body: "Its tab was closed." });
         continue;
       }
       setSaved(t, raw!);
@@ -565,8 +565,8 @@ class Workspace {
       {
         kind: "warning",
         source: "File system",
-        title: count > 1 ? `${count} open files were changed outside KernTeX` : `“${path}” was ${deleted ? "deleted" : "changed"} outside KernTeX`,
-        body: "You have unsaved edits, so KernTeX won't save over the other version. Choose which one to keep.",
+        title: count > 1 ? `${count} open files were changed outside VexelTeX` : `“${path}” was ${deleted ? "deleted" : "changed"} outside VexelTeX`,
+        body: "You have unsaved edits, so VexelTeX won't save over the other version. Choose which one to keep.",
         action: { label: "Show", run: () => this.openFile(path) },
       },
       10000,
@@ -635,7 +635,7 @@ class Workspace {
       return;
     }
     if (!isTextFile(path)) {
-      toast({ kind: "info", source: "KernTeX", title: `“${path.split("/").pop()}” can't be opened here`, body: "KernTeX edits text files and previews images and PDFs. Use “Show in file manager” to open it with another program." });
+      toast({ kind: "info", source: "VexelTeX", title: `“${path.split("/").pop()}” can't be opened here`, body: "VexelTeX edits text files and previews images and PDFs. Use “Show in file manager” to open it with another program." });
       return;
     }
     if (!this.tabs.some((t) => t.path === path)) {
@@ -676,7 +676,7 @@ class Workspace {
       // Keep the tab (and the edits) unless the user agrees to drop them. A file
       // that can't be saved (read-only, locked by another program) must not
       // trap its tab either.
-      const why = tab.conflict ? "changed outside KernTeX while you had unsaved edits" : "couldn't be saved";
+      const why = tab.conflict ? "changed outside VexelTeX while you had unsaved edits" : "couldn't be saved";
       if (!(await confirmDialog(`“${path}” ${why}.\n\nClose it anyway? Your unsaved edits will be lost; the version on disk stays.`))) return;
     }
     const i = this.tabs.indexOf(tab);
@@ -721,7 +721,7 @@ class Workspace {
       this.#toldAutoCompilePaused = true;
       toast({
         kind: "info",
-        source: "KernTeX",
+        source: "VexelTeX",
         title: "Saved without compiling",
         body: `This document takes ${Math.round(last / 1000)} s to build, so autosave doesn't compile it. Press Ctrl+S or Compile to update the PDF (Settings → Compiling).`,
       });
@@ -802,7 +802,7 @@ class Workspace {
     }
     if (hadChanges) this.loadRefs();
     if (opts.compile ?? settings.compileOnSave) this.compile();
-    else if (!opts.quiet) toast({ kind: "success", source: "KernTeX", title: "Saved" }, 1500);
+    else if (!opts.quiet) toast({ kind: "success", source: "VexelTeX", title: "Saved" }, 1500);
   }
 
   async confirmDiscard(): Promise<boolean> {
@@ -816,7 +816,7 @@ class Workspace {
     const count = conflicted.length + failed.length;
     if (count === 0) return true;
     const reasons = [
-      conflicted.length ? `${names(conflicted)} changed outside KernTeX while you had unsaved edits.` : "",
+      conflicted.length ? `${names(conflicted)} changed outside VexelTeX while you had unsaved edits.` : "",
       failed.length ? `${names(failed)} couldn't be saved.` : "",
     ].filter(Boolean);
     return confirmDialog(
@@ -877,7 +877,7 @@ class Workspace {
   async trash(path: string) {
     const p = this.project;
     if (!p) return;
-    const where = platform.mobile ? "KernTeX keeps it in its trash for 30 days." : "You can restore it from your system's trash.";
+    const where = platform.mobile ? "VexelTeX keeps it in its trash for 30 days." : "You can restore it from your system's trash.";
     if (!(await confirmDialog(`Move “${path}” to the trash?\n\n${where}`))) return;
     try {
       await api.trashPath(p.root, path);
@@ -1017,7 +1017,7 @@ class Workspace {
     if (!main || !p) return;
     const already = this.packageLoadsOf(pkg)[0];
     if (already) {
-      toast({ kind: "info", source: "KernTeX", title: `“${pkg}” is already loaded in ${already.path}, line ${already.line}`, action: { label: "Show", run: () => this.openFile(already.path, already.line) } });
+      toast({ kind: "info", source: "VexelTeX", title: `“${pkg}” is already loaded in ${already.path}, line ${already.line}`, action: { label: "Show", run: () => this.openFile(already.path, already.line) } });
       return;
     }
     await this.openInBackground(main);
@@ -1029,9 +1029,9 @@ class Workspace {
     if (tab) tab.dirty = true;
     if (opts.reveal) {
       await this.openFile(main, line, 1, `\\usepackage{${pkg}}`.length + 1);
-      toast({ kind: "success", source: "KernTeX", title: `Added \\usepackage{${pkg}} to ${main}, line ${line}` }, 3000);
+      toast({ kind: "success", source: "VexelTeX", title: `Added \\usepackage{${pkg}} to ${main}, line ${line}` }, 3000);
     } else {
-      toast({ kind: "success", source: "KernTeX", title: `Added \\usepackage{${pkg}} to ${main}`, action: { label: "Show", run: () => this.openFile(main, line) } });
+      toast({ kind: "success", source: "VexelTeX", title: `Added \\usepackage{${pkg}} to ${main}`, action: { label: "Show", run: () => this.openFile(main, line) } });
     }
   }
 
@@ -1136,7 +1136,7 @@ class Workspace {
     this.editor?.insertAt(main, pos, `${rule}\n`);
     const tab = this.tabs.find((t) => t.path === main);
     if (tab) tab.dirty = true;
-    toast({ kind: "success", source: "KernTeX", title: `Added ${rule} to ${main}`, action: { label: "Show", run: () => this.openFile(main, text.slice(0, pos).split("\n").length) } });
+    toast({ kind: "success", source: "VexelTeX", title: `Added ${rule} to ${main}`, action: { label: "Show", run: () => this.openFile(main, text.slice(0, pos).split("\n").length) } });
   }
 
   #macroSource = "";
@@ -1178,7 +1178,7 @@ class Workspace {
     const main = this.mainFile;
     if (!p) return null;
     if (!main) {
-      toast({ kind: "warning", source: "KernTeX", title: "No main file", body: "Right-click your root .tex file in the file tree → “Set as main file”." });
+      toast({ kind: "warning", source: "VexelTeX", title: "No main file", body: "Right-click your root .tex file in the file tree → “Set as main file”." });
       return null;
     }
     if (this.status.state === "running") {
@@ -1221,7 +1221,7 @@ class Workspace {
     } catch (e) {
       const err = toAppError(e);
       this.status = { state: "idle" };
-      this.diagnostics = [{ severity: "error", source: err.source === "engine" ? "TeX engine" : "KernTeX", file: null, line: null, message: err.title + (err.detail ? ` (${err.detail})` : ""), hint: err.hint }];
+      this.diagnostics = [{ severity: "error", source: err.source === "engine" ? "TeX engine" : "VexelTeX", file: null, line: null, message: err.title + (err.detail ? ` (${err.detail})` : ""), hint: err.hint }];
       settings.layout.problemsOpen = true;
       toastError(err);
       return null;
@@ -1252,7 +1252,7 @@ class Workspace {
       if (!spot) {
         const name = path.split("/").pop();
         const how = this.isTypst ? `#include "…"` : `\\input{…} or \\include{…}`;
-        toast({ kind: "info", source: "KernTeX", title: `“${name}” isn't in the PDF`, body: `Compile first, or check that the main file includes it (${how}).` });
+        toast({ kind: "info", source: "VexelTeX", title: `“${name}” isn't in the PDF`, body: `Compile first, or check that the main file includes it (${how}).` });
         return;
       }
       settings.layout.pdfOpen = true;
@@ -1271,7 +1271,7 @@ class Workspace {
       const spot = await api.synctexBackward(p.root, main, page, x, y);
       if (this.project !== p) return;
       if (!spot) {
-        toast({ kind: "info", source: "KernTeX", title: "No source line found for this spot", body: "Try double-clicking on text; page numbers, headers and pictures from other files have none." });
+        toast({ kind: "info", source: "VexelTeX", title: "No source line found for this spot", body: "Try double-clicking on text; page numbers, headers and pictures from other files have none." });
         return;
       }
       await this.openFile(spot.file, spot.line);
@@ -1282,7 +1282,7 @@ class Workspace {
 
   #syncError(err: AppError) {
     if (err.code === "synctexMissing") {
-      toast({ kind: "info", source: "KernTeX", title: err.title, body: err.hint });
+      toast({ kind: "info", source: "VexelTeX", title: err.title, body: err.hint });
     } else {
       toastError(err);
     }
@@ -1298,22 +1298,22 @@ class Workspace {
     }
     if (fix.kind === "allowShellEscape") {
       if (this.engines && !this.engines.latexmk) {
-        toast({ kind: "info", source: "KernTeX", title: "latexmk isn't installed", body: "Shell escape needs a TeX distribution: install TeX Live or MiKTeX, then restart KernTeX and try again." });
+        toast({ kind: "info", source: "VexelTeX", title: "latexmk isn't installed", body: "Shell escape needs a TeX distribution: install TeX Live or MiKTeX, then restart VexelTeX and try again." });
         return;
       }
       if (!(await this.allowShellEscape())) return;
       if (this.engine !== "latexmk") await this.updateProjectSettings({ engine: "latexmk" });
-      toast({ kind: "success", source: "KernTeX", title: "Shell escape allowed for this project", body: "Compiles with latexmk. You can turn it off in Settings → This project." }, 3500);
+      toast({ kind: "success", source: "VexelTeX", title: "Shell escape allowed for this project", body: "Compiles with latexmk. You can turn it off in Settings → This project." }, 3500);
       this.compile();
       return;
     }
     if (fix.kind === "useEngine") {
       if (fix.engine === "latexmk" && this.engines && !this.engines.latexmk) {
-        toast({ kind: "info", source: "KernTeX", title: "latexmk isn't installed", body: "This needs a TeX distribution: install TeX Live or MiKTeX, then restart KernTeX and try again." });
+        toast({ kind: "info", source: "VexelTeX", title: "latexmk isn't installed", body: "This needs a TeX distribution: install TeX Live or MiKTeX, then restart VexelTeX and try again." });
         return;
       }
       await this.updateProjectSettings({ engine: fix.engine, ...(fix.flavor ? { flavor: fix.flavor } : {}) });
-      toast({ kind: "success", source: "KernTeX", title: fix.label, body: "Changed for this project. You can switch back in the project settings." }, 3500);
+      toast({ kind: "success", source: "VexelTeX", title: fix.label, body: "Changed for this project. You can switch back in the project settings." }, 3500);
       this.compile();
       return;
     }
@@ -1326,7 +1326,7 @@ class Workspace {
       const text = this.editor?.text(file);
       const next = text == null ? null : applyEdits(text, edits);
       if (next == null) {
-        toast({ kind: "info", source: "KernTeX", title: "The file changed since the last build", body: `Compile again to get a fix that fits “${file}” as it is now.` });
+        toast({ kind: "info", source: "VexelTeX", title: "The file changed since the last build", body: `Compile again to get a fix that fits “${file}” as it is now.` });
         return;
       }
       results.push([file, next]);
@@ -1338,7 +1338,7 @@ class Workspace {
     }
     const first = fix.edits[0];
     if (first) await this.openFile(first.file, first.line);
-    toast({ kind: "success", source: "KernTeX", title: fix.label, body: "Undo with Ctrl+Z in that file." }, 3500);
+    toast({ kind: "success", source: "VexelTeX", title: fix.label, body: "Undo with Ctrl+Z in that file." }, 3500);
     await this.save({ compile: true, quiet: true });
   }
 

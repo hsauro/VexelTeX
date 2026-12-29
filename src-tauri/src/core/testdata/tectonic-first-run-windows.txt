@@ -147,7 +147,7 @@ error: thesis.tex:77: Package microtype Error: Font expansion does not work with
 
 See the microtype package documentation for explanation.
 Type  H <return>  for immediate help
-note: Writing `C:\Users\demo\Documents\thesis\.kerntex\out\thesis.log` (74.9248046875 KiB)
+note: Writing `C:\Users\demo\Documents\thesis\.vexeltex\out\thesis.log` (74.9248046875 KiB)
 error: something bad happened inside XeTeX; its output follows:
 
 ===============================================================================

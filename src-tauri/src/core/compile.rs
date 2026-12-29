@@ -249,10 +249,10 @@ fn tectonic_cache_dir() -> Option<PathBuf> {
     }
 }
 
-/// `KERNTEX_TECTONIC` (explicit override), then the bundled sidecar next to
+/// `VEXELTEX_TECTONIC` (explicit override), then the bundled sidecar next to
 /// the executable, then `PATH`.
 pub fn find_tectonic() -> Option<PathBuf> {
-    if let Some(p) = std::env::var_os("KERNTEX_TECTONIC").map(PathBuf::from).filter(|p| p.is_file()) {
+    if let Some(p) = std::env::var_os("VEXELTEX_TECTONIC").map(PathBuf::from).filter(|p| p.is_file()) {
         return Some(p);
     }
     if let Ok(exe) = std::env::current_exe() {
@@ -531,7 +531,7 @@ fn compile_once(req: &CompileRequest, cancel: &CancelHandle, on_progress: &mut (
     if let Some(reason) = unsandboxed {
         diags.push(Diagnostic {
             severity: Severity::Warning,
-            source: "KernTeX".into(),
+            source: "VexelTeX".into(),
             file: None,
             line: None,
             column: None,
@@ -560,7 +560,7 @@ fn compile_once(req: &CompileRequest, cancel: &CancelHandle, on_progress: &mut (
                 None => format!("{label} crashed"),
             },
             hint: Some(match status.code() {
-                Some(_) => "KernTeX couldn't find a specific error message. Open “Raw log” at the bottom of the Problems panel to see the engine's full output.".into(),
+                Some(_) => "VexelTeX couldn't find a specific error message. Open “Raw log” at the bottom of the Problems panel to see the engine's full output.".into(),
                 None => diagnostics::crash_hint(&log),
             }),
             fixes: vec![],
@@ -747,8 +747,8 @@ pub(crate) fn kill_tree(child: &mut Child) {
 
 fn missing_engine_hint(engine: Engine) -> &'static str {
     match engine {
-        Engine::Tectonic => "Tectonic ships with the KernTeX installer. If you built KernTeX yourself, run `npm run setup:tectonic` or install Tectonic (https://tectonic-typesetting.github.io). Alternatively switch to latexmk in Settings.",
-        Engine::Latexmk => "latexmk comes with TeX Live and MiKTeX. Install one of them and make sure it's on your PATH (restart KernTeX afterwards) — or switch to the built-in Tectonic engine in Settings.",
+        Engine::Tectonic => "Tectonic ships with the VexelTeX installer. If you built VexelTeX yourself, run `npm run setup:tectonic` or install Tectonic (https://tectonic-typesetting.github.io). Alternatively switch to latexmk in Settings.",
+        Engine::Latexmk => "latexmk comes with TeX Live and MiKTeX. Install one of them and make sure it's on your PATH (restart VexelTeX afterwards) — or switch to the built-in Tectonic engine in Settings.",
     }
 }
 
@@ -961,7 +961,7 @@ mod tests {
     /// Bytes are what the package cache grew by since the download started.
     #[test]
     fn download_bytes_from_cache_growth() {
-        let cache = std::env::temp_dir().join(format!("kerntex-dl-cache-{}", std::process::id()));
+        let cache = std::env::temp_dir().join(format!("vexeltex-dl-cache-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&cache);
         std::fs::create_dir_all(cache.join("files")).unwrap();
         std::fs::write(cache.join("files/old"), vec![0u8; 1000]).unwrap();
@@ -984,7 +984,7 @@ mod tests {
     /// Between notes, a growing cache re-sends the current step with new bytes.
     #[test]
     fn download_tick_reports_new_bytes() {
-        let cache = std::env::temp_dir().join(format!("kerntex-dl-tick-{}", std::process::id()));
+        let cache = std::env::temp_dir().join(format!("vexeltex-dl-tick-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&cache);
         std::fs::create_dir_all(&cache).unwrap();
         let s = Instant::now();
@@ -1007,7 +1007,7 @@ mod tests {
         if find_in_path("latexmk").is_none() {
             return;
         }
-        let root = std::env::temp_dir().join(format!("kerntex-e2e-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex-e2e-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         project::write_text(
             &root,
@@ -1052,7 +1052,7 @@ mod tests {
         if find_in_path("latexmk").is_none() {
             return;
         }
-        let root = std::env::temp_dir().join(format!("kerntex qa Ärger 📄 {}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex qa Ärger 📄 {}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         project::write_text(
             &root,
@@ -1081,7 +1081,7 @@ mod tests {
         if find_in_path("latexmk").is_none() {
             return;
         }
-        let root = std::env::temp_dir().join(format!("kerntex-circular-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex-circular-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         project::write_text(&root, "main.tex", "\\documentclass{article}\n\\begin{document}\n\\input{a}\n\\end{document}\n").unwrap();
         project::write_text(&root, "a.tex", "A \\input{b}\n").unwrap();
@@ -1102,7 +1102,7 @@ mod tests {
             eprintln!("latexmk not installed; skipping");
             return;
         }
-        let base = std::env::temp_dir().join(format!("kerntex-e2e-tpl-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("vexeltex-e2e-tpl-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         std::fs::create_dir_all(&base).unwrap();
         let mut roots = vec![templates::ensure_welcome(&base, false).unwrap()];
@@ -1138,7 +1138,7 @@ mod tests {
         if find_in_path("latexmk").is_none() {
             return;
         }
-        let root = std::env::temp_dir().join(format!("kerntex-cancel-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex-cancel-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         // An endless loop keeps TeX busy until it is killed.
         project::write_text(&root, "main.tex", "\\documentclass{article}\\begin{document}\\def\\x{\\x}\\x\\end{document}").unwrap();
@@ -1186,7 +1186,7 @@ mod tests {
         if find_in_path("latexmk").is_none() {
             return;
         }
-        let root = std::env::temp_dir().join(format!("kerntex-lst-utf8-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex-lst-utf8-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let doc = "\\documentclass{article}\n\\usepackage{listings}\n\\begin{document}\n\\begin{lstlisting}\nÄrger = 1\n\\end{lstlisting}\n\\end{document}\n";
         project::write_text(&root, "main.tex", doc).unwrap();
@@ -1204,7 +1204,7 @@ mod tests {
         if find_in_path("latexmk").is_none() || find_in_path("pygmentize").is_none() {
             return;
         }
-        let root = std::env::temp_dir().join(format!("kerntex-minted-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex-minted-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let doc = "\\documentclass{article}\n\\usepackage[cache=false]{minted}\n\\begin{document}\n\\begin{minted}{python}\nprint(1)\n\\end{minted}\n\\end{document}\n";
         project::write_text(&root, "main.tex", doc).unwrap();
@@ -1214,7 +1214,7 @@ mod tests {
             // minted 2.x: explained, with a fix that works.
             let err = res.diagnostics.iter().find(|d| !d.fixes.is_empty()).unwrap_or_else(|| panic!("{:?}", res.diagnostics));
             let Some(Fix::Edit { edits, .. }) = err.fixes.first() else { panic!("{err:?}") };
-            assert_eq!(edits[0].new, "\\usepackage[outputdir=.kerntex/out, cache=false]{minted}");
+            assert_eq!(edits[0].new, "\\usepackage[outputdir=.vexeltex/out, cache=false]{minted}");
             project::write_text(&root, "main.tex", &doc.replace("\\usepackage[cache=false]{minted}", &edits[0].new)).unwrap();
             let res = compile(&req, &CancelHandle::default(), |_| {}).unwrap();
             assert!(res.ok, "{:?}", res.diagnostics);
@@ -1229,7 +1229,7 @@ mod tests {
         if find_in_path("latexmk").is_none() {
             return;
         }
-        let root = std::env::temp_dir().join(format!("kerntex-fixes-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex-fixes-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         // \setmainfont under pdfLaTeX: switching to XeLaTeX first, then adding fontspec.
         project::write_text(
@@ -1356,7 +1356,7 @@ mod tests {
             return;
         }
         let _serial = tectonic_lock();
-        let base = std::env::temp_dir().join(format!("kerntex-sandbox-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("vexeltex-sandbox-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let (root, outside) = (base.join("project"), base.join("outside"));
         std::fs::create_dir_all(&outside).unwrap();
@@ -1454,7 +1454,7 @@ mod tests {
 
     #[test]
     fn mirrors_folders_with_tex_files_into_the_output() {
-        let root = std::env::temp_dir().join(format!("kerntex-mirror-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex-mirror-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         for f in ["main.tex", "chapters/one.tex", "chapters/deep/two.TEX", "images/a.png", ".git/x.tex", "node_modules/y.tex"] {
             project::write_text(&root, f, "").unwrap();
@@ -1483,7 +1483,7 @@ mod tests {
         }
         let _serial = tectonic_lock();
         for engine in engines {
-            let root = std::env::temp_dir().join(format!("kerntex-e2e-include-{engine:?}-{}", std::process::id()));
+            let root = std::env::temp_dir().join(format!("vexeltex-e2e-include-{engine:?}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&root);
             project::write_text(
                 &root,
@@ -1520,7 +1520,7 @@ mod tests {
         let _serial = tectonic_lock();
         let src = include_str!("testdata/synctex/landscape-project/main.tex");
         for engine in engines {
-            let root = std::env::temp_dir().join(format!("kerntex-e2e-landscape-{engine:?}-{}", std::process::id()));
+            let root = std::env::temp_dir().join(format!("vexeltex-e2e-landscape-{engine:?}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&root);
             project::write_text(&root, "main.tex", src).unwrap();
             let req = CompileRequest {
@@ -1552,11 +1552,11 @@ mod tests {
     #[test]
     fn tectonic_compiles_welcome() {
         if find_tectonic().is_none() {
-            eprintln!("Tectonic not found (set KERNTEX_TECTONIC); skipping");
+            eprintln!("Tectonic not found (set VEXELTEX_TECTONIC); skipping");
             return;
         }
         let _serial = tectonic_lock();
-        let base = std::env::temp_dir().join(format!("kerntex-e2e-tectonic-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("vexeltex-e2e-tectonic-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         std::fs::create_dir_all(&base).unwrap();
         let root = crate::core::templates::ensure_welcome(&base, false).unwrap();

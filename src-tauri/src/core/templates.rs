@@ -1,4 +1,4 @@
-//! Project templates for "New project" and the "Welcome to KernTeX" example.
+//! Project templates for "New project" and the "Welcome to VexelTeX" example.
 
 use super::error::{AppError, ErrorSource, Result};
 use super::project::{self, BUILD_DIR};
@@ -47,7 +47,7 @@ impl Template {
     }
 }
 
-pub const WELCOME_NAME: &str = "Welcome to KernTeX";
+pub const WELCOME_NAME: &str = "Welcome to VexelTeX";
 pub const TYPST_WELCOME_NAME: &str = "Welcome to Typst";
 
 const TYPST_WELCOME_FILES: &[(&str, &[u8])] = &[
@@ -62,7 +62,7 @@ const WELCOME_FILES: &[(&str, &[u8])] = &[
     ("images/example.png", include_bytes!("../../templates/welcome/images/example.png")),
 ];
 
-/// Only build output is ignored; `.kerntex/project.json` (main file, engine)
+/// Only build output is ignored; `.vexeltex/project.json` (main file, engine)
 /// is meant to be committed so it travels with the project.
 pub(crate) fn gitignore() -> String {
     format!("{BUILD_DIR}/out/\n")
@@ -90,7 +90,7 @@ pub fn new_project(parent: &Path, name: &str, template: Template) -> Result<Path
     Ok(root)
 }
 
-/// Writes the example project into `parent/Welcome to KernTeX`. An existing
+/// Writes the example project into `parent/Welcome to VexelTeX`. An existing
 /// copy is left untouched (the user may have edited it) and simply returned;
 /// with `fresh`, a new copy is created next to it instead (`… 2`).
 pub fn ensure_welcome(parent: &Path, fresh: bool) -> Result<PathBuf> {
@@ -136,13 +136,13 @@ mod tests {
 
     #[test]
     fn creates_projects_and_welcome() {
-        let base = std::env::temp_dir().join(format!("kerntex-tpl-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("vexeltex-tpl-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(&base).unwrap();
 
         let p = new_project(&base, "Thesis", Template::Report).unwrap();
         assert!(fs::read_to_string(p.join("main.tex")).unwrap().contains("{report}"));
-        assert_eq!(fs::read_to_string(p.join(".gitignore")).unwrap(), ".kerntex/out/\n");
+        assert_eq!(fs::read_to_string(p.join(".gitignore")).unwrap(), ".vexeltex/out/\n");
         assert!(new_project(&base, "Thesis", Template::Blank).is_err(), "never overwrite");
         assert!(new_project(&base, "a/b", Template::Blank).is_err());
         assert!(new_project(&base, "..", Template::Blank).is_err());
@@ -153,7 +153,7 @@ mod tests {
         assert_eq!(ensure_welcome(&base, false).unwrap(), w);
         assert_eq!(fs::read_to_string(w.join("main.tex")).unwrap(), "edited", "keeps user edits");
         let w2 = ensure_welcome(&base, true).unwrap();
-        assert_eq!(w2.file_name().unwrap(), "Welcome to KernTeX 2");
+        assert_eq!(w2.file_name().unwrap(), "Welcome to VexelTeX 2");
         fs::remove_dir_all(base).ok();
     }
 
@@ -163,7 +163,7 @@ mod tests {
     fn typst_templates_compile() {
         use crate::core::compile::CancelHandle;
         use crate::core::diagnostics::Severity;
-        let base = std::env::temp_dir().join(format!("kerntex-tpl-typst-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("vexeltex-tpl-typst-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(&base).unwrap();
         let mut roots = vec![ensure_typst_welcome(&base, false).unwrap()];

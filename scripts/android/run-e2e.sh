@@ -10,7 +10,7 @@ adb wait-for-device
 for i in $(seq 1 60); do adb shell pm path android > /dev/null 2>&1 && break; sleep 5; done
 installed=0
 for i in 1 2 3; do
-  if timeout 240 adb install -r -g dist-e2e/KernTeX-e2e.apk; then installed=1; break; fi
+  if timeout 240 adb install -r -g dist-e2e/VexelTeX-e2e.apk; then installed=1; break; fi
   echo "install attempt $i failed or hung; retrying"
   adb kill-server > /dev/null 2>&1 || true
   adb wait-for-device
@@ -27,7 +27,7 @@ status=$?
 kill "$LOGCAT" 2>/dev/null
 # Crashes and kills land in the job log, so they can be read without the artifacts.
 echo "::group::Crashes and process deaths (logcat)"
-grep -E "FATAL EXCEPTION|Fatal signal|backtrace:|#0[0-9] pc|lowmemorykiller|Renderer process|render process|kerntex" "$OUT/logcat.txt" \
+grep -E "FATAL EXCEPTION|Fatal signal|backtrace:|#0[0-9] pc|lowmemorykiller|Renderer process|render process|vexeltex" "$OUT/logcat.txt" \
   | grep -E "FATAL|Fatal|backtrace|#0[0-9] pc|lowmemorykiller|[Rr]ender|Kill|died|crash|AndroidRuntime" | head -60 || true
 echo "::endgroup::"
 echo "::group::Free memory"

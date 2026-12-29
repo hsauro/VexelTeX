@@ -3,7 +3,7 @@
 //! nothing is sent anywhere until the user connects an API key, and the local
 //! Zotero is always asked first.
 //!
-//! The key lives in a file in KernTeX's app data folder, readable only by
+//! The key lives in a file in VexelTeX's app data folder, readable only by
 //! the user's account, and is only ever sent to api.zotero.org.
 //!
 //! Citation keys: Zotero's own `citationKey` field, else a key Better BibTeX
@@ -21,9 +21,9 @@ use std::time::Duration;
 pub const API_URL: &str = "https://api.zotero.org";
 /// What [`Found::library`] says for items of the online library.
 pub const LIBRARY: &str = "zotero.org";
-/// Where the user creates a read-only key for KernTeX.
+/// Where the user creates a read-only key for VexelTeX.
 pub const NEW_KEY_URL: &str =
-    "https://www.zotero.org/settings/keys/new?name=KernTeX&library_access=1&notes_access=0&write_access=0&all_groups=none";
+    "https://www.zotero.org/settings/keys/new?name=VexelTeX&library_access=1&notes_access=0&write_access=0&all_groups=none";
 
 /// A connected account, as stored.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -142,7 +142,7 @@ pub fn resolve_at(api: &str, account: &Account, keys: &[String]) -> Result<Vec<F
 }
 
 /// `.bib` text for these items, as zotero.org exports them, with each entry
-/// under the citation key KernTeX showed.
+/// under the citation key VexelTeX showed.
 pub fn export(account: &Account, wanted: &[Wanted], biblatex: bool) -> Result<String> {
     export_at(API_URL, account, wanted, biblatex)
 }
@@ -305,7 +305,7 @@ fn ascii(s: &str) -> String {
 
 fn agent() -> Result<ureq::Agent> {
     let tls = native_tls::TlsConnector::new().map_err(|e| offline(&e.to_string()))?;
-    Ok(ureq::AgentBuilder::new().tls_connector(Arc::new(tls)).timeout(Duration::from_secs(15)).user_agent("KernTeX").build())
+    Ok(ureq::AgentBuilder::new().tls_connector(Arc::new(tls)).timeout(Duration::from_secs(15)).user_agent("VexelTeX").build())
 }
 
 fn get(api: &str, key: &str, path: &str, query: &[(&str, &str)]) -> Result<ureq::Response> {
@@ -319,7 +319,7 @@ fn get(api: &str, key: &str, path: &str, query: &[(&str, &str)]) -> Result<ureq:
                 .hint("The key may have been deleted or lacks library access. Connect again in Settings → Zotero.")
         }
         ureq::Error::Status(429, _) => {
-            AppError::new(ErrorSource::Zotero, "zotero.org asks KernTeX to slow down").hint("Wait a minute, then try again.")
+            AppError::new(ErrorSource::Zotero, "zotero.org asks VexelTeX to slow down").hint("Wait a minute, then try again.")
         }
         ureq::Error::Status(code, r) => AppError::new(ErrorSource::Zotero, "zotero.org refused the request")
             .detail(format!("HTTP {code}: {}", r.into_string().unwrap_or_default().trim()))
@@ -381,7 +381,7 @@ mod tests {
     }
 
     fn temp_file(name: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("kerntex-zotero-web-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("vexeltex-zotero-web-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir.join("zotero-web.json")
     }

@@ -43,7 +43,7 @@ impl IdeWorld for KernWorld {
     }
 }
 
-/// Snapshots by project root. KernTeX has one project open at a time, but the
+/// Snapshots by project root. VexelTeX has one project open at a time, but the
 /// map keeps concurrent builds of different projects (tests) apart.
 fn snapshots() -> MutexGuard<'static, HashMap<PathBuf, Arc<Snapshot>>> {
     static SNAPSHOTS: OnceLock<Mutex<HashMap<PathBuf, Arc<Snapshot>>>> = OnceLock::new();
@@ -255,7 +255,7 @@ mod tests {
     const CHAPTER: &str = "#pagebreak()\nChapter text on page two.\n";
 
     fn build(tag: &str) -> PathBuf {
-        let root = std::env::temp_dir().join(format!("kerntex-typst-sync-{tag}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex-typst-sync-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         project::write_text(&root, "main.typ", MAIN).unwrap();
@@ -327,7 +327,7 @@ mod tests {
 
     #[test]
     fn without_a_build_there_is_no_position_data() {
-        let root = std::env::temp_dir().join(format!("kerntex-typst-sync-none-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex-typst-sync-none-{}", std::process::id()));
         let err = forward(&root, "main.typ", "main.typ", 1).unwrap_err();
         assert_eq!(err.code, Some("synctexMissing"));
         assert!(backward(&root, "main.typ", 1, 0.0, 0.0).is_err());

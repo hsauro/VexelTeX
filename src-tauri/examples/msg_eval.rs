@@ -9,8 +9,8 @@
 use std::path::Path;
 use std::process::Command;
 
-use kerntex_lib::core::changes::{analyse, message, wants_text, FileChange};
-use kerntex_lib::core::git::ChangeKind;
+use vexeltex_lib::core::changes::{analyse, message, wants_text, FileChange};
+use vexeltex_lib::core::git::ChangeKind;
 
 fn git(repo: &Path, args: &[&str]) -> Option<String> {
     let out = Command::new("git").current_dir(repo).args(args).output().ok()?;

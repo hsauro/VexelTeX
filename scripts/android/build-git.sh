@@ -4,7 +4,7 @@
 #
 #   scripts/android/build-git.sh <rust-target> [out-dir]
 #
-# KernTeX's Git integration (src-tauri/src/core/git.rs) runs the git program,
+# VexelTeX's Git integration (src-tauri/src/core/git.rs) runs the git program,
 # exactly like on the desktop. The app ships the two executables as
 # `libgit.so` and `libgit-remote-http.so` in jniLibs (Android only executes
 # files from the native library directory) and links them under their real
@@ -29,7 +29,7 @@ case "$TARGET" in
   *) echo "unknown target $TARGET" >&2; exit 1 ;;
 esac
 
-CACHE="${KERNTEX_ANDROID_CACHE:-$HOME/.cache/kerntex-android}"
+CACHE="${VEXELTEX_ANDROID_CACHE:-$HOME/.cache/vexeltex-android}"
 SRC="$CACHE/src"
 WORK="$CACHE/build/$TARGET"
 PREFIX="$CACHE/prefix/$TARGET"
@@ -133,7 +133,7 @@ H
     CC="$CC_" AR="$AR_" \
     CFLAGS="-O2 -fPIC -I$PREFIX/include -include $WORK/git-2.47.1/android-compat.h" LDFLAGS="-L$PREFIX/lib -static-libgcc -Wl,-z,max-page-size=16384" \
     uname_S=Linux uname_M="$UNAME_M" uname_O=Android uname_R=1 uname_P=unknown uname_V=1 \
-    prefix=/kerntex gitexecdir=/kerntex/libexec/git-core \
+    prefix=/vexeltex gitexecdir=/vexeltex/libexec/git-core \
     NO_GETTEXT=YesPlease NO_TCLTK=YesPlease NO_PERL=YesPlease NO_PYTHON=YesPlease \
     NO_ICONV=YesPlease NO_EXPAT=YesPlease NO_REGEX=NeedsStartEnd NO_INSTALL_HARDLINKS=YesPlease \
     NO_OPENSSL=YesPlease NO_GITWEB=YesPlease NO_GECOS_IN_PWENT=YesPlease \

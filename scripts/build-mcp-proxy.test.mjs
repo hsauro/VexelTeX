@@ -8,15 +8,15 @@ test("reads the host triple from rustc -vV", () => {
 });
 
 test("names the sidecar the way Tauri expects", () => {
-  assert.equal(sidecarName("x86_64-unknown-linux-gnu"), "kerntex-mcp-x86_64-unknown-linux-gnu");
-  assert.equal(sidecarName("x86_64-pc-windows-msvc"), "kerntex-mcp-x86_64-pc-windows-msvc.exe");
+  assert.equal(sidecarName("x86_64-unknown-linux-gnu"), "vexeltex-mcp-x86_64-unknown-linux-gnu");
+  assert.equal(sidecarName("x86_64-pc-windows-msvc"), "vexeltex-mcp-x86_64-pc-windows-msvc.exe");
 });
 
 test("builds for an explicit target (the Intel Mac app on Apple Silicon)", () => {
-  assert.deepEqual(cargoBuild(""), { args: ["build", "--release", "-p", "kerntex-mcp"], dir: ["release"] });
+  assert.deepEqual(cargoBuild(""), { args: ["build", "--release", "-p", "vexeltex-mcp"], dir: ["release"] });
   assert.deepEqual(cargoBuild("x86_64-apple-darwin"), {
-    args: ["build", "--release", "-p", "kerntex-mcp", "--target", "x86_64-apple-darwin"],
+    args: ["build", "--release", "-p", "vexeltex-mcp", "--target", "x86_64-apple-darwin"],
     dir: ["x86_64-apple-darwin", "release"],
   });
-  assert.equal(sidecarName("aarch64-apple-darwin"), "kerntex-mcp-aarch64-apple-darwin");
+  assert.equal(sidecarName("aarch64-apple-darwin"), "vexeltex-mcp-aarch64-apple-darwin");
 });

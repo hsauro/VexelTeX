@@ -1,4 +1,4 @@
-# KernTeX for phones and tablets (Flutter shell)
+# VexelTeX for phones and tablets (Flutter shell)
 
 A native user interface around the same Rust core as the desktop app. It is
 **experimental**: the released Android app is still the Tauri one
@@ -14,6 +14,6 @@ cd mobile && flutter run
 Tests need no device:
 
 ```sh
-cd src-tauri && cargo build -p kerntex-ffi       # for the tests against the real core
+cd src-tauri && cargo build -p vexeltex-ffi       # for the tests against the real core
 cd ../mobile && flutter analyze && flutter test
 ```

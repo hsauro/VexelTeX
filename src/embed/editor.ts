@@ -3,8 +3,8 @@
 // native WebView shows. Everything around it (files, PDF, problems, Git) is
 // native; this page only edits text.
 //
-// The shell calls `window.kerntex.*`; the page answers and reports through
-// `KernTeXHost.postMessage(json)`. Built by `npm run build:embed` into
+// The shell calls `window.vexeltex.*`; the page answers and reports through
+// `VexelTeXHost.postMessage(json)`. Built by `npm run build:embed` into
 // mobile/assets/editor/ as one classic script (a WebView doesn't load
 // modules from file://).
 
@@ -32,13 +32,13 @@ type Message =
 declare global {
   interface Window {
     /** The WebView's channel to the shell; missing in a plain browser. */
-    KernTeXHost?: { postMessage(message: string): void };
-    kerntex: typeof kerntex;
+    VexelTeXHost?: { postMessage(message: string): void };
+    vexeltex: typeof vexeltex;
   }
 }
 
 function post(message: Message) {
-  if (window.KernTeXHost) window.KernTeXHost.postMessage(JSON.stringify(message));
+  if (window.VexelTeXHost) window.VexelTeXHost.postMessage(JSON.stringify(message));
   else console.debug("to shell:", message);
 }
 
@@ -47,12 +47,12 @@ let diagnostics: Diagnostic[] = [];
 let preamble: string | null = null;
 let current = "";
 
-/** Questions to the shell that wait for `kerntex.resolve`. */
+/** Questions to the shell that wait for `vexeltex.resolve`. */
 const waiting = new Map<number, (value: unknown) => void>();
 let nextRequest = 1;
 
 function request<T>(op: "spellCheck", args: { path: string; text: string }): Promise<T | null> {
-  if (!window.KernTeXHost) return Promise.resolve(null);
+  if (!window.VexelTeXHost) return Promise.resolve(null);
   const id = nextRequest++;
   return new Promise((done) => {
     waiting.set(id, done as (value: unknown) => void);
@@ -70,7 +70,7 @@ const editor = createEditor(
     onZoteroCite: () => {},
     getDiagnostics: (path) => diagnostics.filter((d) => d.file === path),
     getPreamble: () => preamble,
-    addPackage: (pkg) => (preamble === null ? kerntex.addPackage(pkg) : post({ type: "addPackage", pkg })),
+    addPackage: (pkg) => (preamble === null ? vexeltex.addPackage(pkg) : post({ type: "addPackage", pkg })),
     spellCheck: (path, text) => request<SpellResult>("spellCheck", { path, text }),
     spellMenu: (_x, _y, word) => post({ type: "spellMenu", word }),
     showInPdf: (path, line) => post({ type: "showInPdf", path, line }),
@@ -78,7 +78,7 @@ const editor = createEditor(
   { fontSize: 15, wrap: true, completionAccept: "both", onSave: () => post({ type: "save" }) },
 );
 
-const kerntex = {
+const vexeltex = {
   /** Shows `path`; `text` is used the first time (later the kept state, with its undo history). */
   open(path: string, text: string) {
     current = path;
@@ -159,5 +159,5 @@ const kerntex = {
   blur: () => editor.view.contentDOM.blur(),
 };
 
-window.kerntex = kerntex;
+window.vexeltex = vexeltex;
 post({ type: "ready" });

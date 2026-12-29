@@ -19,7 +19,7 @@
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>KernTeX</DisplayName>
+    <DisplayName>VexelTeX</DisplayName>
     <PublisherDisplayName>{{PUBLISHER_DISPLAY_NAME}}</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <Description>A fast, modern, local LaTeX editor with live PDF preview, clear error messages and a built-in TeX engine.</Description>
@@ -35,24 +35,24 @@
 
   <Applications>
     <!-- SupportsMultipleInstances: required for the console execution alias below
-         (kerntex-mcp runs once per connected AI assistant), and matches the
-         other installers, which allow several KernTeX windows. -->
-    <Application Id="KernTeX" Executable="kerntex.exe" EntryPoint="Windows.FullTrustApplication" desktop4:SupportsMultipleInstances="true">
+         (vexeltex-mcp runs once per connected AI assistant), and matches the
+         other installers, which allow several VexelTeX windows. -->
+    <Application Id="VexelTeX" Executable="vexeltex.exe" EntryPoint="Windows.FullTrustApplication" desktop4:SupportsMultipleInstances="true">
       <uap:VisualElements
-        DisplayName="KernTeX"
+        DisplayName="VexelTeX"
         Description="A fast, modern, local LaTeX editor"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
-        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square310x310Logo="Assets\Square310x310Logo.png" ShortName="KernTeX" />
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square310x310Logo="Assets\Square310x310Logo.png" ShortName="VexelTeX" />
       </uap:VisualElements>
       <Extensions>
-        <!-- `kerntex-mcp.exe` on PATH (%LOCALAPPDATA%\Microsoft\WindowsApps): the stable
-             command AI assistants start to connect to KernTeX (MCP). The package folder
+        <!-- `vexeltex-mcp.exe` on PATH (%LOCALAPPDATA%\Microsoft\WindowsApps): the stable
+             command AI assistants start to connect to VexelTeX (MCP). The package folder
              itself changes with every update. -->
-        <uap5:Extension Category="windows.appExecutionAlias" Executable="kerntex-mcp.exe" EntryPoint="Windows.FullTrustApplication">
+        <uap5:Extension Category="windows.appExecutionAlias" Executable="vexeltex-mcp.exe" EntryPoint="Windows.FullTrustApplication">
           <uap5:AppExecutionAlias desktop4:Subsystem="console">
-            <uap5:ExecutionAlias Alias="kerntex-mcp.exe" />
+            <uap5:ExecutionAlias Alias="vexeltex-mcp.exe" />
           </uap5:AppExecutionAlias>
         </uap5:Extension>
       </Extensions>

@@ -1,20 +1,20 @@
 // The real Rust core, loaded through dart:ffi on the machine that runs the
-// tests. Build it first: `cargo build -p kerntex-ffi` in src-tauri (CI does;
+// tests. Build it first: `cargo build -p vexeltex-ffi` in src-tauri (CI does;
 // without the library these tests are skipped, not failed).
 
 import 'dart:ffi';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kerntex_mobile/backend/api.dart';
-import 'package:kerntex_mobile/backend/backend.dart';
-import 'package:kerntex_mobile/backend/models.dart';
-import 'package:kerntex_mobile/backend/native_backend.dart';
-import 'package:kerntex_mobile/state/workspace.dart';
+import 'package:vexeltex_mobile/backend/api.dart';
+import 'package:vexeltex_mobile/backend/backend.dart';
+import 'package:vexeltex_mobile/backend/models.dart';
+import 'package:vexeltex_mobile/backend/native_backend.dart';
+import 'package:vexeltex_mobile/state/workspace.dart';
 import 'package:path/path.dart' as p;
 
 String? _library() {
-  final fromEnv = Platform.environment['KERNTEX_FFI_LIB'];
+  final fromEnv = Platform.environment['VEXELTEX_FFI_LIB'];
   if (fromEnv != null) return fromEnv;
   for (final profile in ['debug', 'release']) {
     final file = File(p.join('..', 'src-tauri', 'target', profile, NativeBackend.libraryName));
@@ -25,7 +25,7 @@ String? _library() {
 
 void main() {
   final library = _library();
-  final skip = library == null ? 'kerntex_ffi isn’t built (cargo build -p kerntex-ffi)' : null;
+  final skip = library == null ? 'vexeltex_ffi isn’t built (cargo build -p vexeltex-ffi)' : null;
 
   late Directory dir;
   late NativeBackend backend;
@@ -33,7 +33,7 @@ void main() {
 
   setUpAll(() {
     if (library == null) return;
-    dir = Directory.systemTemp.createTempSync('kerntex-flutter-');
+    dir = Directory.systemTemp.createTempSync('vexeltex-flutter-');
     backend = NativeBackend.start(
       projects: p.join(dir.path, 'projects'),
       data: p.join(dir.path, 'data'),

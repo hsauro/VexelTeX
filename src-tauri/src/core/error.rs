@@ -19,7 +19,7 @@ pub enum ErrorSource {
     Git,
     /// Zotero and its Better BibTeX add-on (citation picker).
     Zotero,
-    /// A bug or invalid request inside KernTeX itself.
+    /// A bug or invalid request inside VexelTeX itself.
     App,
 }
 
@@ -36,9 +36,9 @@ pub struct AppError {
     pub code: Option<&'static str>,
 }
 
-/// Saving was refused: the file changed on disk since KernTeX loaded it.
+/// Saving was refused: the file changed on disk since VexelTeX loaded it.
 pub const CHANGED_ON_DISK: &str = "changedOnDisk";
-/// Saving was refused: the file was deleted on disk since KernTeX loaded it.
+/// Saving was refused: the file was deleted on disk since VexelTeX loaded it.
 pub const DELETED_ON_DISK: &str = "deletedOnDisk";
 
 pub type Result<T> = std::result::Result<T, AppError>;
@@ -68,13 +68,13 @@ impl AppError {
     pub fn io(action: &str, path: &Path, err: io::Error) -> Self {
         let hint = match err.kind() {
             io::ErrorKind::NotFound => {
-                "The file or folder doesn't exist (anymore). It may have been moved, renamed or deleted outside KernTeX — refresh the file tree."
+                "The file or folder doesn't exist (anymore). It may have been moved, renamed or deleted outside VexelTeX — refresh the file tree."
             }
             io::ErrorKind::PermissionDenied => {
                 "Your user account isn't allowed to access this location. Check the folder permissions, or close other programs (e.g. a PDF viewer) that may lock the file."
             }
             io::ErrorKind::AlreadyExists => "Something with this name already exists. Choose a different name.",
-            io::ErrorKind::InvalidData => "The file isn't valid UTF-8 text. KernTeX can only edit text files; binary files (images, PDFs) can be used from LaTeX but not edited.",
+            io::ErrorKind::InvalidData => "The file isn't valid UTF-8 text. VexelTeX can only edit text files; binary files (images, PDFs) can be used from LaTeX but not edited.",
             _ => "Check that the drive is available and has free space, then try again.",
         };
         AppError::new(ErrorSource::FileSystem, format!("Couldn't {action} “{}”", display_name(path)))

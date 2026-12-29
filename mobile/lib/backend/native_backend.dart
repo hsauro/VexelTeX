@@ -24,10 +24,10 @@ class NativeBackend implements Backend {
   /// Loads the library and prepares the core with the app's folders.
   factory NativeBackend.start({required String projects, required String data, required String cache, DynamicLibrary? library}) {
     final lib = library ?? DynamicLibrary.open(libraryName);
-    final start = lib.lookupFunction<_StartC, _StartDart>('kerntex_start');
+    final start = lib.lookupFunction<_StartC, _StartDart>('vexeltex_start');
     final backend = NativeBackend._(
-      lib.lookupFunction<_CallC, _CallDart>('kerntex_call'),
-      lib.lookupFunction<_FreeC, _FreeDart>('kerntex_free'),
+      lib.lookupFunction<_CallC, _CallDart>('vexeltex_call'),
+      lib.lookupFunction<_FreeC, _FreeDart>('vexeltex_free'),
     );
     backend._sink = NativeCallable<_SinkC>.listener(backend._receive);
     final config = jsonEncode({'projects': projects, 'data': data, 'cache': cache}).toNativeUtf8();
@@ -44,9 +44,9 @@ class NativeBackend implements Backend {
 
   /// The library's file name on this system.
   static String get libraryName {
-    if (Platform.isWindows) return 'kerntex_ffi.dll';
-    if (Platform.isMacOS) return 'libkerntex_ffi.dylib';
-    return 'libkerntex_ffi.so';
+    if (Platform.isWindows) return 'vexeltex_ffi.dll';
+    if (Platform.isMacOS) return 'libvexeltex_ffi.dylib';
+    return 'libvexeltex_ffi.so';
   }
 
   final _CallDart _call;

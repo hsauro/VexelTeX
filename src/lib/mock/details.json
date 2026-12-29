@@ -346,7 +346,7 @@
   }
  ],
  "passes": 2,
- "enginePath": "/opt/kerntex/tectonic",
- "outDir": "/home/demo/Documents/Welcome to KernTeX/.kerntex/out",
- "logPath": "/home/demo/Documents/Welcome to KernTeX/.kerntex/out/main.log"
+ "enginePath": "/opt/vexeltex/tectonic",
+ "outDir": "/home/demo/Documents/Welcome to VexelTeX/.vexeltex/out",
+ "logPath": "/home/demo/Documents/Welcome to VexelTeX/.vexeltex/out/main.log"
 }

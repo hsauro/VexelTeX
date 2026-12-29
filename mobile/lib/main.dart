@@ -52,7 +52,7 @@ class _StartFailed extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('KernTeX couldn’t start', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+              const Text('VexelTeX couldn’t start', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
               Text('${error.sourceLabel}: ${error.title}'),
               if (error.detail != null) Padding(padding: const EdgeInsets.only(top: 8), child: SelectableText(error.detail!)),

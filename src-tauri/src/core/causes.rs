@@ -46,7 +46,7 @@ impl TexEngine {
         }
     }
 
-    /// The KernTeX setting that compiles with this engine: (engine, flavor, label).
+    /// The VexelTeX setting that compiles with this engine: (engine, flavor, label).
     fn setting(self) -> (&'static str, Option<&'static str>, &'static str) {
         match self {
             TexEngine::XeTex => ("tectonic", None, "Compile with Tectonic (XeTeX)"),
@@ -215,7 +215,7 @@ const COMMAND_PACKAGES: &[(&str, &str)] = &[
 pub struct Build<'a> {
     pub trace: &'a LogTrace,
     pub engine: TexEngine,
-    /// How KernTeX ran it, e.g. "Tectonic" or "latexmk (pdfLaTeX)".
+    /// How VexelTeX ran it, e.g. "Tectonic" or "latexmk (pdfLaTeX)".
     pub engine_label: &'a str,
     pub main_file: &'a str,
     /// The user allowed shell escape for this project and the engine got it (latexmk).
@@ -244,7 +244,7 @@ pub fn explain(diags: &mut Vec<Diagnostic>, build: &Build, read: impl Fn(&str) -
         let first = &options[0];
         diags.push(Diagnostic {
             severity: Severity::Warning,
-            source: "KernTeX".into(),
+            source: "VexelTeX".into(),
             file: Some(first.file.clone()),
             line: Some(first.line),
             column: Some(first.column),
@@ -310,7 +310,7 @@ fn locate_package_error(d: &mut Diagnostic, sources: &mut Sources) {
 /// for the project, which only latexmk gets (Tectonic stays in its sandbox).
 fn explain_minted(d: &mut Diagnostic, build: &Build, sources: &mut Sources) {
     if build.shell_escape {
-        // Allowed, and TeX still refused: something outside KernTeX turns it off.
+        // Allowed, and TeX still refused: something outside VexelTeX turns it off.
         d.hint = Some("Shell escape is allowed for this project, but TeX still didn't run Pygments. A latexmkrc in the project or your TeX distribution's settings may turn it off (MiKTeX: Console → Settings), or switch to listings, which needs no shell escape.".into());
         return;
     }
@@ -318,7 +318,7 @@ fn explain_minted(d: &mut Diagnostic, build: &Build, sources: &mut Sources) {
     let tectonic = build.engine_label.starts_with("Tectonic");
     let sandbox = if tectonic { " Tectonic also runs in a sandbox that keeps documents inside the project." } else { "" };
     let mut hint = format!(
-        "minted colours code with Pygments, a Python program it runs while compiling (“shell escape”). KernTeX compiles without shell escape, because with it a document can run any program on your computer and read or change your files.{sandbox} The package listings colours code within TeX and needs nothing of that."
+        "minted colours code with Pygments, a Python program it runs while compiling (“shell escape”). VexelTeX compiles without shell escape, because with it a document can run any program on your computer and read or change your files.{sandbox} The package listings colours code within TeX and needs nothing of that."
     );
     let usage = minted_usage(sources);
     let fix = match &usage {
@@ -544,7 +544,7 @@ pub fn explain_old_minted(diags: &mut Vec<Diagnostic>, build: &Build, tex_log: &
     let out = format!("{BUILD_DIR}/out");
     let message = "minted can't find the code Pygments coloured".to_string();
     let hint = format!(
-        "Older minted versions (before 3.0) look for Pygments' files in the project folder, but KernTeX builds in {out}. Add the option outputdir={out} to \\usepackage{{minted}}, or update minted (TeX Live 2024 or newer)."
+        "Older minted versions (before 3.0) look for Pygments' files in the project folder, but VexelTeX builds in {out}. Add the option outputdir={out} to \\usepackage{{minted}}, or update minted (TeX Live 2024 or newer)."
     );
     let fixes = if cmd.names.items.len() == 1 {
         let name_end = text[cmd.start + 1..].find(|c: char| !c.is_ascii_alphabetic()).map_or(text.len(), |i| cmd.start + 1 + i);
@@ -833,7 +833,7 @@ fn locate_load(d: &mut Diagnostic, sources: &mut Sources, loader: &str, loaded: 
 /// A package's warning that names no line: point it at the package's `\usepackage`.
 fn locate_package_message(d: &mut Diagnostic, sources: &mut Sources) {
     let Some(file) = d.file.clone() else { return };
-    if d.line.is_some() || ["LaTeX", "Tectonic", "KernTeX", "BibTeX", "Biber", "latexmk"].contains(&d.source.as_str()) {
+    if d.line.is_some() || ["LaTeX", "Tectonic", "VexelTeX", "BibTeX", "Biber", "latexmk"].contains(&d.source.as_str()) {
         return;
     }
     let pkg = d.source.clone();
@@ -1222,7 +1222,7 @@ mod tests {
     const CLASS: &str = "\\NeedsTeXFormat{LaTeX2e}\n\\LoadClass[11pt]{scrreprt}\n\\usepackage[T1]{fontenc}\n\\usepackage[utf8]{inputenc} % Input in ISO 8859-1 (Latin1)\n\\usepackage[pdftex]{graphicx}\n\\usepackage{tikz}\n\\usepackage[raiselinks=true,\n\tpdfborder={0 0 0.5},\n\tcolorlinks=false]{hyperref}\n";
 
     fn project(test: &str, files: &[(&str, &str)]) -> std::path::PathBuf {
-        let root = std::env::temp_dir().join(format!("kerntex-causes-{test}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("vexeltex-causes-{test}-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         for (name, text) in files {
             std::fs::write(root.join(name), text).unwrap();
@@ -1290,7 +1290,7 @@ mod tests {
             matches!(&e.fixes[1], Fix::UseEngine { engine, flavor, .. } if engine == "latexmk" && flavor.as_deref() == Some("pdflatex"))
         );
         // Explained once: no extra warning about the same option.
-        assert!(!d.iter().any(|x| x.source == "KernTeX"), "{d:#?}");
+        assert!(!d.iter().any(|x| x.source == "VexelTeX"), "{d:#?}");
     }
 
     #[test]

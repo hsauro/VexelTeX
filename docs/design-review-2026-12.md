@@ -1,6 +1,6 @@
 # Design review — December 2026
 
-**Goal:** KernTeX should look modern, professional and calm, like a polished editor (VS Code, Zed, Overleaf), with no UI quirks — nothing that looks improvised. This review checks the UI against [ui-quality-checklist.md](ui-quality-checklist.md), fixes the worst quirks, and proposes a tighter design system, applied to three central areas as a sample. It follows the [usability review](usability-review-2026-12.md) (PR #110), which looked at workflows; this one looks at the craft of the UI itself.
+**Goal:** VexelTeX should look modern, professional and calm, like a polished editor (VS Code, Zed, Overleaf), with no UI quirks — nothing that looks improvised. This review checks the UI against [ui-quality-checklist.md](ui-quality-checklist.md), fixes the worst quirks, and proposes a tighter design system, applied to three central areas as a sample. It follows the [usability review](usability-review-2026-12.md) (PR #110), which looked at workflows; this one looks at the craft of the UI itself.
 
 ## How it was checked
 

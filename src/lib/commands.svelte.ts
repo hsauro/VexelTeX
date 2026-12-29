@@ -8,7 +8,6 @@ import { history } from "./history.svelte";
 import { settings } from "./settings.svelte";
 import { openUrl, isTauri } from "./api";
 import { toast } from "./toasts.svelte";
-import { LINKS, reportProblemUrl } from "./about";
 import { openSearchPanel } from "@codemirror/search";
 import { mcp, disconnectAgents } from "./mcp.svelte";
 import { platform, isCompact } from "./platform.svelte";
@@ -101,7 +100,7 @@ function toggleTabFocus() {
   if (!ws.editor) return;
   tabMovesFocus = !tabMovesFocus;
   ws.editor.view.setTabFocusMode(tabMovesFocus);
-  toast({ kind: "info", source: "KernTeX", title: tabMovesFocus ? "Tab now moves focus out of the editor" : "Tab indents again in the editor" });
+  toast({ kind: "info", source: "VexelTeX", title: tabMovesFocus ? "Tab now moves focus out of the editor" : "Tab indents again in the editor" });
   ws.editor.view.focus();
 }
 
@@ -162,7 +161,7 @@ export const commands: Command[] = [
   { id: "outline", keywords: "structure sections chapters toc table of contents navigate", title: "Show document outline", group: "View", shortcut: "Mod+Shift+O", when: () => hasProject() && !isCompact(), run: () => { settings.layout.treeOpen = true; settings.layout.side = "outline"; } },
   { id: "zoteroCite", title: "Insert citation from Zotero…", group: "Edit", when: () => desktop() && ws.active != null && /\.(tex|typ|ltx)$/i.test(ws.active) && !zotero.picking, run: () => citeFromZotero() },
   { id: "zoteroAddCited", title: "Zotero: add cited references missing from the .bib", group: "Edit", when: () => zoteroReachable(desktop()) && hasProject() && !zotero.adding, run: () => addMissingCited() },
-  { id: "spellFix", keywords: "spellcheck spell checking", title: "Spelling: suggestions for the word at the cursor", group: "Edit", shortcut: "Mod+.", when: () => ws.active != null && settings.spellcheck, run: () => { if (!ws.editor?.spellMenuAtCursor()) toast({ kind: "info", source: "KernTeX", title: "No misspelled word at the cursor" }); } },
+  { id: "spellFix", keywords: "spellcheck spell checking", title: "Spelling: suggestions for the word at the cursor", group: "Edit", shortcut: "Mod+.", when: () => ws.active != null && settings.spellcheck, run: () => { if (!ws.editor?.spellMenuAtCursor()) toast({ kind: "info", source: "VexelTeX", title: "No misspelled word at the cursor" }); } },
   { id: "toggleSpellcheck", title: "Toggle spell checking", group: "Preferences", run: () => (settings.spellcheck = !settings.spellcheck) },
   { id: "aiAssistants", when: desktop, title: "AI assistants: connect Claude, Cursor, VS Code (MCP)…", group: "AI", run: () => (mcp.dialog = true) },
   { id: "aiToggle", when: desktop, title: "AI assistants: allow / stop sharing the project", group: "AI", run: () => (settings.mcpEnabled = !settings.mcpEnabled) },
@@ -173,13 +172,12 @@ export const commands: Command[] = [
   { id: "themeSystem", title: "Theme: Follow system", group: "Preferences", run: () => (settings.theme = "system") },
   { id: "toggleCompileOnSave", title: "Toggle compile on save", group: "Preferences", run: () => (settings.compileOnSave = !settings.compileOnSave) },
   { id: "toggleWrap", keywords: "soft wrap word wrap", title: "Toggle line wrapping", group: "Preferences", run: () => (settings.wrap = !settings.wrap) },
+  { id: "toggleSymbols", keywords: "symbol palette greek arrows relations operators math symbole zeichen griechisch pfeile", title: "Toggle symbol palette", group: "View", shortcut: "Mod+Shift+M", when: () => formulaEditorOpen() && !isCompact(), run: () => (settings.layout.symbolsOpen = !settings.layout.symbolsOpen) },
   { id: "toggleMenuBar", title: "Toggle menu bar", group: "View", when: () => isTauri && !isMac, run: () => (settings.menuBar = !settings.menuBar) },
   { id: "zoomIn", title: "Editor: larger font", group: "View", shortcut: "Mod+=", run: () => (settings.fontSize = Math.min(FONT_MAX, settings.fontSize + 1)) },
   { id: "zoomOut", title: "Editor: smaller font", group: "View", shortcut: "Mod+-", run: () => (settings.fontSize = Math.max(FONT_MIN, settings.fontSize - 1)) },
   { id: "docs", title: "LaTeX help on CTAN", group: "Help", run: () => openUrl("https://www.ctan.org/") },
-  { id: "github", title: "KernTeX on GitHub", group: "Help", run: () => openUrl(LINKS.repo) },
-  { id: "about", title: "About KernTeX", group: "Help", run: () => (ui.about = true) },
-  { id: "report", title: "Report a problem…", group: "Help", run: () => openUrl(reportProblemUrl()) },
+  { id: "about", title: "About VexelTeX", group: "Help", run: () => (ui.about = true) },
 ];
 
 export function commandById(id: string) {

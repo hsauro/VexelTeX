@@ -6,6 +6,7 @@ import '../backend/models.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
+/// The project VexelTeX is derived from.
 const _repository = 'https://github.com/nicolasasauer/kerntex';
 
 class SettingsScreen extends StatefulWidget {
@@ -90,7 +91,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onChanged: (v) => s.autoCompile = v,
             ),
             heading('About'),
-            ListTile(title: const Text('KernTeX'), subtitle: Text('Version ${scope.platform.version}')),
+            ListTile(title: const Text('VexelTeX'), subtitle: Text('Version ${scope.platform.version}')),
             ListTile(
               title: const Text('Engines'),
               subtitle: Text(
@@ -103,14 +104,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
             ListTile(
-              title: const Text('Source code and bug reports'),
+              title: const Text('Derived from KernTeX by Nicolas Sauer'),
               subtitle: const Text(_repository),
               trailing: const Icon(Icons.open_in_new, size: 18),
               onTap: () => launchUrl(Uri.parse(_repository), mode: LaunchMode.externalApplication),
             ),
             ListTile(
               title: const Text('Privacy'),
-              subtitle: const Text('KernTeX collects no data. Everything stays on this device.'),
+              subtitle: const Text('VexelTeX collects no data. Everything stays on this device.'),
               trailing: const Icon(Icons.open_in_new, size: 18),
               onTap: () => launchUrl(Uri.parse('$_repository/blob/main/PRIVACY.md'), mode: LaunchMode.externalApplication),
             ),

@@ -5,7 +5,7 @@ export type ToastKind = "success" | "error" | "info" | "warning";
 export interface Toast {
   id: number;
   kind: ToastKind;
-  /** Where it came from: "LaTeX", "Tectonic", "File system", "KernTeX" … */
+  /** Where it came from: "LaTeX", "Tectonic", "File system", "VexelTeX" … */
   source: string;
   title: string;
   body?: string | null;
@@ -34,12 +34,12 @@ const SOURCE_LABEL: Record<AppError["source"], string> = {
   archive: "ZIP",
   git: "Git",
   zotero: "Zotero",
-  app: "KernTeX",
+  app: "VexelTeX",
 };
 
 export function toastError(e: AppError, action?: Toast["action"]) {
   return toast(
-    { kind: "error", source: SOURCE_LABEL[e.source] ?? "KernTeX", title: e.title, body: [e.hint, e.detail].filter(Boolean).join("\n\n"), action },
+    { kind: "error", source: SOURCE_LABEL[e.source] ?? "VexelTeX", title: e.title, body: [e.hint, e.detail].filter(Boolean).join("\n\n"), action },
     action ? 15000 : undefined,
   );
 }

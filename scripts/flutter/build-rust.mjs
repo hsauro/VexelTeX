@@ -73,13 +73,13 @@ function main(args) {
     const target = ABIS[abi];
     if (!target) throw new Error(`Unknown ABI “${abi}”. Known: ${Object.keys(ABIS).join(", ")}`);
     console.log(`Building the core for ${abi} (${target}, ${debug ? "debug" : "release"}) with the NDK in ${ndk}`);
-    const cargo = ["build", "-p", "kerntex-ffi", "--target", target, ...(debug ? [] : ["--release"])];
+    const cargo = ["build", "-p", "vexeltex-ffi", "--target", target, ...(debug ? [] : ["--release"])];
     const run = spawnSync("cargo", cargo, { cwd: join(root, "src-tauri"), env: crossEnv(target, ndk), stdio: "inherit" });
     if (run.status !== 0) process.exit(run.status ?? 1);
     const dest = join(root, "mobile", "android", "app", "src", "main", "jniLibs", abi);
     mkdirSync(dest, { recursive: true });
-    copyFileSync(join(root, "src-tauri", "target", target, debug ? "debug" : "release", "libkerntex_ffi.so"), join(dest, "libkerntex_ffi.so"));
-    console.log(`→ ${join(dest, "libkerntex_ffi.so")}`);
+    copyFileSync(join(root, "src-tauri", "target", target, debug ? "debug" : "release", "libvexeltex_ffi.so"), join(dest, "libvexeltex_ffi.so"));
+    console.log(`→ ${join(dest, "libvexeltex_ffi.so")}`);
   }
 }
 

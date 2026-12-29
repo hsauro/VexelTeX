@@ -41,15 +41,15 @@
   async function copy(text: string) {
     try {
       await navigator.clipboard.writeText(text);
-      toast({ kind: "success", source: "KernTeX", title: "Copied to clipboard", body: text }, 2000);
+      toast({ kind: "success", source: "VexelTeX", title: "Copied to clipboard", body: text }, 2000);
     } catch {
-      toast({ kind: "error", source: "KernTeX", title: "Couldn't copy", body: text });
+      toast({ kind: "error", source: "VexelTeX", title: "Couldn't copy", body: text });
     }
   }
 
   async function switchToTectonic() {
     await ws.updateProjectSettings({ engine: "tectonic" });
-    toast({ kind: "success", source: "KernTeX", title: "This project now uses Tectonic", body: "Missing packages are downloaded automatically." });
+    toast({ kind: "success", source: "VexelTeX", title: "This project now uses Tectonic", body: "Missing packages are downloaded automatically." });
     ws.compile();
   }
 
@@ -179,7 +179,7 @@
             {/each}
           </ul>
         {/each}
-        {#if ws.diagnostics.some((d) => d.hint?.startsWith("KernTeX couldn't find"))}
+        {#if ws.diagnostics.some((d) => d.hint?.startsWith("VexelTeX couldn't find"))}
           <button class="btn link" onclick={() => (ui.bottomTab = "log")}>Open raw log</button>
         {/if}
       {/if}

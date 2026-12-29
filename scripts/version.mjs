@@ -15,14 +15,14 @@ const locked = (name) => new RegExp(`(name = "${name}"\\r?\\nversion = ")([^"]*)
 export const places = [
   ["package.json", json],
   ["package-lock.json", json],
-  ["package-lock.json", /("packages":\s*\{\s*"":\s*\{\s*"name":\s*"kerntex",\s*"version":\s*")([^"]*)(")/],
+  ["package-lock.json", /("packages":\s*\{\s*"":\s*\{\s*"name":\s*"vexeltex",\s*"version":\s*")([^"]*)(")/],
   ["src-tauri/tauri.conf.json", json],
   ["src-tauri/Cargo.toml", toml],
   ["src-tauri/mcp-proxy/Cargo.toml", toml],
   ["src-tauri/ffi/Cargo.toml", toml],
-  ["src-tauri/Cargo.lock", locked("kerntex")],
-  ["src-tauri/Cargo.lock", locked("kerntex-mcp")],
-  ["src-tauri/Cargo.lock", locked("kerntex-ffi")],
+  ["src-tauri/Cargo.lock", locked("vexeltex")],
+  ["src-tauri/Cargo.lock", locked("vexeltex-mcp")],
+  ["src-tauri/Cargo.lock", locked("vexeltex-ffi")],
   // The Flutter shell; the build number after "+" is set by CI.
   ["mobile/pubspec.yaml", /^(version:\s*)([^+\s]*)(\+\d+)/m],
 ];

@@ -18,8 +18,8 @@
 
   const command = $derived(mcp.setup?.command ?? null);
   const quoted = $derived(command && /\s/.test(command) ? `"${command}"` : command);
-  const claudeCodeCmd = $derived(quoted ? `claude mcp add --scope user kerntex -- ${quoted}` : "");
-  const jsonConfig = $derived(command ? JSON.stringify({ mcpServers: { kerntex: { command, args: [] } } }, null, 2) : "");
+  const claudeCodeCmd = $derived(quoted ? `claude mcp add --scope user vexeltex -- ${quoted}` : "");
+  const jsonConfig = $derived(command ? JSON.stringify({ mcpServers: { vexeltex: { command, args: [] } } }, null, 2) : "");
 
   let copied: string | null = $state(null);
   let busy: string | null = $state(null);
@@ -29,7 +29,7 @@
       copied = id;
       setTimeout(() => copied === id && (copied = null), 1800);
     } else {
-      toast({ kind: "error", source: "KernTeX", title: "Couldn't copy to the clipboard", body: text });
+      toast({ kind: "error", source: "VexelTeX", title: "Couldn't copy to the clipboard", body: text });
     }
   }
 
@@ -43,7 +43,7 @@
     busy = "claude";
     try {
       await api.mcpAddToClaudeCode();
-      toast({ kind: "success", source: "Claude Code", title: "KernTeX added to Claude Code", body: "Start a new Claude Code session and ask it to work on your document." }, 6000);
+      toast({ kind: "success", source: "Claude Code", title: "VexelTeX added to Claude Code", body: "Start a new Claude Code session and ask it to work on your document." }, 6000);
     } catch (e) {
       toastError(toAppError(e));
     } finally {
@@ -71,8 +71,8 @@
 <Modal title="AI assistants" width={620} onClose={() => (mcp.dialog = false)}>
   <div class="body">
     <p class="intro">
-      Let an AI assistant such as Claude, Cursor or VS Code work on the project that is open in KernTeX: read files, make changes you see live and can undo
-      with <kbd>Ctrl</kbd>+<kbd>Z</kbd>, compile and fix errors. KernTeX shares nothing over the network itself — but the assistant may send what it reads to its AI
+      Let an AI assistant such as Claude, Cursor or VS Code work on the project that is open in VexelTeX: read files, make changes you see live and can undo
+      with <kbd>Ctrl</kbd>+<kbd>Z</kbd>, compile and fix errors. VexelTeX shares nothing over the network itself — but the assistant may send what it reads to its AI
       service.
     </p>
 
@@ -92,7 +92,7 @@
       {#if mcp.setup && !command}
         <p class="problem"><TriangleAlert size={14} /> {mcp.setup.problem}</p>
       {:else if !mcp.setup}
-        <p class="muted">Looking for kerntex-mcp…</p>
+        <p class="muted">Looking for vexeltex-mcp…</p>
       {:else}
         <ul class="clients">
           <li>
@@ -150,7 +150,7 @@
         {/if}
       {:else}
         <p class="muted">
-          No assistant connected. After connecting, open your assistant and ask, for example: “Compile my document in KernTeX and fix the errors.”
+          No assistant connected. After connecting, open your assistant and ask, for example: “Compile my document in VexelTeX and fix the errors.”
         </p>
       {/if}
       {#if mcp.activity.length > 0}

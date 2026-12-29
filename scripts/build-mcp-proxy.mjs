@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Builds `kerntex-mcp` (src-tauri/mcp-proxy) in release mode and puts it at
-// src-tauri/binaries/kerntex-mcp-<target-triple>[.exe], where Tauri's
+// Builds `vexeltex-mcp` (src-tauri/mcp-proxy) in release mode and puts it at
+// src-tauri/binaries/vexeltex-mcp-<target-triple>[.exe], where Tauri's
 // `externalBin` (src-tauri/tauri.tectonic.conf.json) picks it up and installs
-// it next to the app. AI assistants start this command to reach KernTeX.
+// it next to the app. AI assistants start this command to reach VexelTeX.
 //
 // Usage: node scripts/build-mcp-proxy.mjs [--target <triple>]
 // (or TAURI_TARGET_TRIPLE, e.g. to build the Intel Mac app on Apple Silicon)
@@ -23,12 +23,12 @@ export function hostTriple(rustcVersion) {
 
 /** File name Tauri expects for an `externalBin` sidecar. */
 export function sidecarName(triple) {
-  return `kerntex-mcp-${triple}${triple.includes("windows") ? ".exe" : ""}`;
+  return `vexeltex-mcp-${triple}${triple.includes("windows") ? ".exe" : ""}`;
 }
 
 /** Cargo arguments and the folder the binary lands in, for an explicit target or the host. */
 export function cargoBuild(target) {
-  const args = ["build", "--release", "-p", "kerntex-mcp"];
+  const args = ["build", "--release", "-p", "vexeltex-mcp"];
   if (!target) return { args, dir: ["release"] };
   return { args: [...args, "--target", target], dir: [target, "release"] };
 }
@@ -41,7 +41,7 @@ function main() {
   const manifest = join(root, "src-tauri", "Cargo.toml");
   const build = cargoBuild(target);
   execFileSync("cargo", [...build.args, "--manifest-path", manifest], { stdio: "inherit" });
-  const exe = triple.includes("windows") ? "kerntex-mcp.exe" : "kerntex-mcp";
+  const exe = triple.includes("windows") ? "vexeltex-mcp.exe" : "vexeltex-mcp";
   const out = join(root, "src-tauri", "binaries");
   mkdirSync(out, { recursive: true });
   copyFileSync(join(root, "src-tauri", "target", ...build.dir, exe), join(out, sidecarName(triple)));

@@ -1,7 +1,7 @@
 <script lang="ts">
   // Git asks for a sign-in that no credential helper could give
   // (GIT_ASKPASS, see src-tauri/src/core/askpass.rs). The answer goes
-  // straight back to Git; KernTeX doesn't store it.
+  // straight back to Git; VexelTeX doesn't store it.
   import Modal from "./Modal.svelte";
   import KeyRound from "@lucide/svelte/icons/key-round";
   import ExternalLink from "@lucide/svelte/icons/external-link";

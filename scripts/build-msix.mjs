@@ -7,7 +7,7 @@
 // The package identity must match the app reserved in Partner Center
 // (Product management → Product identity). Set these environment variables
 // (in CI: repository variables of the same name):
-//   MSIX_IDENTITY_NAME            Package/Identity/Name,       e.g. 12345NicolasSauer.KernTeX
+//   MSIX_IDENTITY_NAME            Package/Identity/Name,       e.g. 12345YourName.VexelTeX
 //   MSIX_PUBLISHER                Package/Identity/Publisher,  e.g. CN=1A2B3C4D-…
 //   MSIX_PUBLISHER_DISPLAY_NAME   Package/Properties/PublisherDisplayName
 // Without them, placeholder values are used: the package still builds (useful
@@ -25,9 +25,9 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const PLACEHOLDER = {
-  MSIX_IDENTITY_NAME: "KernTeX.Development",
-  MSIX_PUBLISHER: "CN=KernTeX Development",
-  MSIX_PUBLISHER_DISPLAY_NAME: "KernTeX (development build)",
+  MSIX_IDENTITY_NAME: "VexelTeX.Development",
+  MSIX_PUBLISHER: "CN=VexelTeX Development",
+  MSIX_PUBLISHER_DISPLAY_NAME: "VexelTeX (development build)",
 };
 
 /** "0.1.0" → "0.1.0.0" (MSIX needs four parts; the Store requires the last to be 0). */
@@ -91,7 +91,7 @@ function main() {
   if (!makeappx) throw new Error("makeappx.exe not found. Install the Windows 10/11 SDK.");
 
   const target = join(root, "src-tauri", "target", profile);
-  const exe = join(target, "kerntex.exe");
+  const exe = join(target, "vexeltex.exe");
   if (!existsSync(exe)) throw new Error(`${exe} doesn't exist. Build the app first (npm run tauri build / cargo build).`);
 
   // Tectonic: copied next to the exe by the Tauri build, else take it from binaries/.
@@ -102,14 +102,14 @@ function main() {
     tectonic = found ? join(bins, found) : null;
   }
 
-  // kerntex-mcp (AI assistants, MCP): next to the exe after a Tauri or workspace build, else from binaries/.
-  let mcp = join(target, "kerntex-mcp.exe");
+  // vexeltex-mcp (AI assistants, MCP): next to the exe after a Tauri or workspace build, else from binaries/.
+  let mcp = join(target, "vexeltex-mcp.exe");
   if (!existsSync(mcp)) {
     const bins = join(root, "src-tauri", "binaries");
-    const found = existsSync(bins) ? readdirSync(bins).find((f) => /^kerntex-mcp-.*windows.*\.exe$/.test(f)) : null;
+    const found = existsSync(bins) ? readdirSync(bins).find((f) => /^vexeltex-mcp-.*windows.*\.exe$/.test(f)) : null;
     mcp = found ? join(bins, found) : null;
   }
-  if (!mcp) throw new Error("kerntex-mcp.exe not found. Build it first: npm run build:mcp (or cargo build --workspace).");
+  if (!mcp) throw new Error("vexeltex-mcp.exe not found. Build it first: npm run build:mcp (or cargo build --workspace).");
 
   const version = msixVersion(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version);
   const identity = identityFromEnv(process.env);
@@ -117,8 +117,8 @@ function main() {
   const layout = join(target, "msix-layout");
   rmSync(layout, { recursive: true, force: true });
   mkdirSync(layout, { recursive: true });
-  copyFileSync(exe, join(layout, "kerntex.exe"));
-  copyFileSync(mcp, join(layout, "kerntex-mcp.exe"));
+  copyFileSync(exe, join(layout, "vexeltex.exe"));
+  copyFileSync(mcp, join(layout, "vexeltex-mcp.exe"));
   if (tectonic) copyFileSync(tectonic, join(layout, "tectonic.exe"));
   else console.warn("⚠ Tectonic not found — the package will need a TeX distribution on the user's machine. Run `npm run setup:tectonic` first.");
   cpSync(join(root, "src-tauri", "msix", "Assets"), join(layout, "Assets"), { recursive: true });
@@ -126,7 +126,7 @@ function main() {
   writeFileSync(join(layout, "AppxManifest.xml"), renderManifest(template, { ...identity, VERSION: version }));
 
   mkdirSync(outDir, { recursive: true });
-  const out = join(outDir, `KernTeX_${version}_x64.msix`);
+  const out = join(outDir, `VexelTeX_${version}_x64.msix`);
   rmSync(out, { force: true });
   execFileSync(makeappx, ["pack", "/d", layout, "/p", out, "/o"], { stdio: "inherit" });
 

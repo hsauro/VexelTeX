@@ -1,24 +1,24 @@
 # The Flutter shell and the core as a library
 
-KernTeX's domain logic (`src-tauri/src/core/`) doesn't depend on Tauri. The
-crate `src-tauri/ffi/` (`kerntex-ffi`) offers it as a C library, so a user
+VexelTeX's domain logic (`src-tauri/src/core/`) doesn't depend on Tauri. The
+crate `src-tauri/ffi/` (`vexeltex-ffi`) offers it as a C library, so a user
 interface that isn't a WebView can use the same core: project files,
 compiling, diagnostics, SyncTeX, spell checking, ZIP and Git.
 
 ## How it is built
 
-The `kerntex` crate has a Cargo feature `app` (on by default) that holds
-everything Tauri: `commands.rs`, `run()` and the `kerntex` executable.
-`kerntex-ffi` depends on `kerntex` without it, so neither Tauri nor a WebView
+The `vexeltex` crate has a Cargo feature `app` (on by default) that holds
+everything Tauri: `commands.rs`, `run()` and the `vexeltex` executable.
+`vexeltex-ffi` depends on `vexeltex` without it, so neither Tauri nor a WebView
 is compiled or linked:
 
 ```sh
 cd src-tauri
-cargo build -p kerntex-ffi --release   # kerntex_ffi.dll / libkerntex_ffi.so / .dylib
-cargo test -p kerntex-ffi              # end to end, including a Typst build
+cargo build -p vexeltex-ffi --release   # vexeltex_ffi.dll / libvexeltex_ffi.so / .dylib
+cargo test -p vexeltex-ffi              # end to end, including a Typst build
 ```
 
-Build the library on its own (`-p kerntex-ffi`). In a build of the whole
+Build the library on its own (`-p vexeltex-ffi`). In a build of the whole
 workspace Cargo turns `app` on for it too.
 
 ## The interface
@@ -28,11 +28,11 @@ Three functions and one callback, all JSON in UTF-8
 
 | Function | What |
 | --- | --- |
-| `kerntex_start(config, sink)` | Once at start. `config`: `{"projects": …, "data": …, "cache": …}`, the folders for the user's projects, private data and recreatable data. `sink`: the callback. Returns null, or an error as JSON. Calling it again only replaces the callback (Flutter hot restart) |
-| `kerntex_call(id, command, args)` | Runs a command on its own thread and returns at once |
-| `kerntex_free(text)` | Gives back a string the library handed out |
+| `vexeltex_start(config, sink)` | Once at start. `config`: `{"projects": …, "data": …, "cache": …}`, the folders for the user's projects, private data and recreatable data. `sink`: the callback. Returns null, or an error as JSON. Calling it again only replaces the callback (Flutter hot restart) |
+| `vexeltex_call(id, command, args)` | Runs a command on its own thread and returns at once |
+| `vexeltex_free(text)` | Gives back a string the library handed out |
 
-The callback gets one string per message and frees it with `kerntex_free`.
+The callback gets one string per message and frees it with `vexeltex_free`.
 It is called from worker threads (in Dart: `NativeCallable.listener`). A
 message is the answer to a call,
 
@@ -63,7 +63,7 @@ complete list. Differences:
 - `new_project` and `import_zip` use the projects folder when `parent` /
   `destParent` is left out; `platform_info` also returns `version`.
 
-On Android `kerntex_start` prepares the environment Tectonic and Git need in
+On Android `vexeltex_start` prepares the environment Tectonic and Git need in
 the app sandbox, exactly as the Tauri app does (`src-tauri/src/mobile.rs`,
 [android.md](android.md)).
 
@@ -75,15 +75,15 @@ to `shell.rs` too. Both are thin wrappers: the logic belongs in `core`.
 An **experimental** Android app with a native interface around this library.
 The released Android app is still the Tauri one ([android.md](android.md));
 the shell has its own application id
-(`io.github.nicolasasauer.kerntex.flutter`), installs next to it and is never
+(`org.vexeltex.editor.flutter`), installs next to it and is never
 published by the workflows.
 
 | Part | Where | What |
 | --- | --- | --- |
-| Bridge | `mobile/lib/backend/` | `NativeBackend` loads `libkerntex_ffi.so` with `dart:ffi` and matches answers to calls by id; `Api` is `src/lib/api.ts` in Dart, `models.dart` the types |
+| Bridge | `mobile/lib/backend/` | `NativeBackend` loads `libvexeltex_ffi.so` with `dart:ffi` and matches answers to calls by id; `Api` is `src/lib/api.ts` in Dart, `models.dart` the types |
 | State | `mobile/lib/state/` | `Workspace`: one open project (open files, saving with the content tag, compiling, diagnostics, Git); `Settings` |
 | Screens | `mobile/lib/screens/` | Start (projects, new, clone, import ZIP), workspace (Files, Edit, PDF, Problems, Git; side by side from 840 dp), settings, Git sign-ins |
-| Editor | `src/embed/editor.ts` → `mobile/assets/editor/` | The desktop's CodeMirror set-up (`src/lib/latex/editor.ts`) as one page in a WebView: highlighting, completion, snippets, diagnostics, spell checking. The only web part; the shell talks to it through `window.kerntex.*` and the `KernTeXHost` channel |
+| Editor | `src/embed/editor.ts` → `mobile/assets/editor/` | The desktop's CodeMirror set-up (`src/lib/latex/editor.ts`) as one page in a WebView: highlighting, completion, snippets, diagnostics, spell checking. The only web part; the shell talks to it through `window.vexeltex.*` and the `VexelTeXHost` channel |
 | PDF | `mobile/lib/widgets/pdf_view.dart` | PDFium (`pdfrx`), opened from the file `pdf_path` returns |
 | Design | `mobile/lib/theme.dart` | The tokens of `src/app.css`, in both themes ([DESIGN.md](../DESIGN.md) applies here too) |
 
@@ -105,12 +105,12 @@ folders (`scripts/android/build-tectonic.sh` and `build-git.sh`, or the
 still compile.
 
 The Android workflow builds test APKs on every run (artifact
-`KernTeX-flutter-android`), signed with the debug key.
+`VexelTeX-flutter-android`), signed with the debug key.
 
 ### Tests
 
 ```sh
-cd src-tauri && cargo build -p kerntex-ffi
+cd src-tauri && cargo build -p vexeltex-ffi
 cd ../mobile && flutter analyze && flutter test
 ```
 
@@ -127,7 +127,7 @@ Compared with the Tauri app on Android:
 - Resolving a Git merge conflict side by side: conflicts are edited by hand
   in the file, or the merge is aborted.
 - Zotero search in the editor, and citing from it.
-- **Open with / Share → KernTeX** on a ZIP (importing through the file picker
+- **Open with / Share → VexelTeX** on a ZIP (importing through the file picker
   works).
 - An end-to-end test on the emulator like `scripts/android/e2e.mjs`.
 - An iOS build: the core and the shell are meant to allow one, but nothing

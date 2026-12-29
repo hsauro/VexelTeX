@@ -69,8 +69,8 @@ class _FilesPanelState extends State<FilesPanel> {
       context,
       title: 'Delete “${node.name}”?',
       body: node.isDir
-          ? 'The folder and everything in it go to KernTeX’s trash, which is emptied after 30 days.'
-          : 'The file goes to KernTeX’s trash, which is emptied after 30 days.',
+          ? 'The folder and everything in it go to VexelTeX’s trash, which is emptied after 30 days.'
+          : 'The file goes to VexelTeX’s trash, which is emptied after 30 days.',
       action: 'Delete',
       danger: true,
     );

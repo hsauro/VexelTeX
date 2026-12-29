@@ -1,7 +1,6 @@
-// After a crash: offer to report it. Nothing is sent by KernTeX itself; the
-// button opens a pre-filled GitHub issue the user can read and edit first.
-import { api, isTauri, openUrl } from "./api";
-import { crashReportUrl } from "./about";
+// After a crash: say so, and offer the report that was saved on this computer.
+// Nothing is sent anywhere.
+import { api, isTauri } from "./api";
 import { toast } from "./toasts.svelte";
 
 export async function checkCrashReport() {
@@ -11,10 +10,10 @@ export async function checkCrashReport() {
   toast(
     {
       kind: "warning",
-      source: "KernTeX",
-      title: "KernTeX closed unexpectedly last time",
-      body: "A crash report was saved on this computer. Reporting it helps fix the cause — you see everything before it's sent.",
-      action: { label: "Report problem", run: () => void openUrl(crashReportUrl(report.text)) },
+      source: "VexelTeX",
+      title: "VexelTeX closed unexpectedly last time",
+      body: "A crash report was saved on this computer. Nothing was sent.",
+      action: { label: "Copy report", run: () => void navigator.clipboard.writeText(report.text) },
     },
     0,
   );
