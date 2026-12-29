@@ -361,7 +361,7 @@ fn compile_once(req: &CompileRequest, cancel: &CancelHandle, on_progress: &mut (
     on_progress(Progress { stage: "Starting engine".into(), detail: Some(label.clone()), elapsed_ms: 0, downloads: None });
 
     cmd.current_dir(&root)
-        .env("max_print_line", "10000") // stop TeX wrapping log lines at 79 chars; >~30000 breaks BibTeX
+        .env("max_print_line", "10000") // stop TeX wrapping log lines at 79 chars (MiKTeX ignores it: see `decode_tex_log`); >~30000 breaks BibTeX
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -457,7 +457,7 @@ fn compile_once(req: &CompileRequest, cancel: &CancelHandle, on_progress: &mut (
     // Both engines leave the TeX log in the output folder (Tectonic via --keep-logs).
     let log_file = out_dir.join(format!("{stem}.log"));
     // Lossy: one odd byte (an 8-bit file name, a broken character) mustn't hide the whole log.
-    let tex_log = std::fs::read(&log_file).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+    let tex_log = std::fs::read(&log_file).map(|b| diagnostics::decode_tex_log(&b)).unwrap_or_default();
     let mut details = buildinfo::parse_log(&tex_log);
     if details.program.is_none() && req.engine == Engine::Tectonic {
         // Tectonic's log has no "This is …" banner; its engine is XeTeX-based.

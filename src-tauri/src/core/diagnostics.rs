@@ -255,6 +255,36 @@ fn is_engine_gave_up(msg: &str) -> bool {
     msg.starts_with("something bad happened inside") || msg.contains("engine had an unrecoverable error")
 }
 
+/// Where TeX breaks the lines of its log.
+const LOG_WIDTH: usize = 79;
+
+/// The log as text, with the lines MiKTeX broke put together again.
+///
+/// TeX breaks log lines at 79, in the middle of words (`minted.sty:39: P` /
+/// `ackage minted Error: …`). `max_print_line` in the environment turns that
+/// off in TeX Live, but MiKTeX doesn't read it, and its own option for it makes
+/// LuaLaTeX stop. pdfTeX and LuaTeX count bytes, XeTeX counts characters.
+pub fn decode_tex_log(bytes: &[u8]) -> String {
+    let head = &bytes[..bytes.len().min(200)];
+    let banner = String::from_utf8_lossy(head.split(|b| *b == b'\n').next().unwrap_or_default());
+    if !banner.contains("MiKTeX") {
+        return String::from_utf8_lossy(bytes).into_owned();
+    }
+    let in_chars = banner.contains("XeTeX");
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut lines = bytes.split(|b| *b == b'\n').map(|l| l.strip_suffix(b"\r").unwrap_or(l)).peekable();
+    while let Some(line) = lines.next() {
+        out.extend_from_slice(line);
+        let width = if in_chars { String::from_utf8_lossy(line).chars().count() } else { line.len() };
+        // A line that just happens to be this long: a blank line or an error follows it, not its rest.
+        let goes_on = width == LOG_WIDTH && lines.peek().is_some_and(|next| !next.is_empty() && !next.starts_with(b"! "));
+        if !goes_on && lines.peek().is_some() {
+            out.push(b'\n');
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
 /// Classic TeX log, written with `-file-line-error` and a long `max_print_line`.
 pub fn parse_tex_log(log: &str) -> Vec<Diagnostic> {
     parse_tex_log_in(log, None)
@@ -1291,6 +1321,50 @@ impl FileStack<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// MiKTeX breaks log lines at 79, here in the middle of "Package".
+    #[test]
+    fn miktex_log_lines_are_put_together() {
+        let log = concat!(
+            "This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.4) (preloaded format=pdflatex 2026.12.29)\r\n",
+            "(main.tex\r\n",
+            "C:\\Users\\sample\\AppData\\Local\\Programs\\MiKTeX\\tex/latex/minted\\minted.sty:39: P\r\n",
+            "ackage minted Error: package fvextra is outdated; upgrade to the latest version\r\n",
+            ".\r\n\r\nSee the minted package documentation for explanation.\r\n",
+            "l.39 ... outdated; upgrade to the latest version}}\r\n)\r\n",
+        );
+        let text = decode_tex_log(log.as_bytes());
+        assert!(
+            text.contains("minted.sty:39: Package minted Error: package fvextra is outdated; upgrade to the latest version.\n"),
+            "{text}"
+        );
+        let d = parse_tex_log(&text);
+        let err = d.iter().find(|d| d.severity == Severity::Error).expect("an error");
+        assert!(err.message.contains("package fvextra is outdated; upgrade to the latest version"), "{}", err.message);
+        // TeX Live isn't told to break lines: a line of that length is left alone.
+        let live = log.replace("MiKTeX 25.4", "TeX Live 2026");
+        assert_eq!(decode_tex_log(live.as_bytes()), live);
+    }
+
+    #[test]
+    fn miktex_log_width_is_bytes_or_characters() {
+        let rest = "END";
+        // 9 umlauts: 79 bytes are 70 characters.
+        let by_bytes = format!("{}{}", "äöüäöüäöü", "x".repeat(61));
+        let by_chars = format!("{}{}", "äöüäöüäöü", "x".repeat(70));
+        let log = |engine: &str, line: &str| format!("This is {engine}, Version 1 (MiKTeX 25.4)\n{line}\n{rest}\n");
+        for engine in ["pdfTeX", "LuaHBTeX"] {
+            assert!(decode_tex_log(log(engine, &by_bytes).as_bytes()).contains("xEND"), "{engine}");
+        }
+        assert!(decode_tex_log(log("XeTeX", &by_chars).as_bytes()).contains("xEND"));
+        assert!(!decode_tex_log(log("XeTeX", &by_bytes).as_bytes()).contains("xEND"));
+        // Exactly that long by chance: a blank line or the next error is not its rest.
+        let full = "y".repeat(79);
+        for next in ["\nNext", "! Undefined control sequence."] {
+            let text = format!("This is pdfTeX (MiKTeX 25.4)\n{full}\n{next}\n");
+            assert_eq!(decode_tex_log(text.as_bytes()), text);
+        }
+    }
 
     #[test]
     fn sandbox_refusals_in_plain_words() {
