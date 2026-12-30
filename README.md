@@ -10,6 +10,17 @@ A fast, modern, local LaTeX and Typst editor — file tree, editor and live PDF 
 
 **VexelTeX is derived from [KernTeX](https://github.com/nicolasasauer/kerntex) by Nicolas Sauer** (MIT License). It is developed independently and isn't affiliated with or endorsed by the original project.
 
+## Implemented Changes Compared to KernTeX
+
+- **Symbol palette** — a panel above the editor with Greek letters, relations, arrows and more. One click inserts a symbol, and the panel stays open across restarts.
+- **About 100 more symbols**, in the palette and in the formula builder.
+- **Markdown editing** — the palette, formula builder, formula preview and syntax coloring also work in `.md` files.
+- **Build commands** — a project can be compiled by its own script, with the resulting PDF shown beside the source.
+- **Books made of frames** (programmed instruction) — frame names are suggested while typing, and links between frames can be followed.
+- **Jumping between the PDF and Markdown** in such books, in both directions, usually to the exact word.
+- **Window position and size** are remembered.
+- **Complete error messages with MiKTeX** — long messages are no longer cut off.
+
 <p align="center">
   <img src="docs/screenshots/light.png" alt="VexelTeX in light mode with the symbol palette" width="49%">
   <img src="docs/screenshots/dark.png" alt="VexelTeX in dark mode" width="49%">
