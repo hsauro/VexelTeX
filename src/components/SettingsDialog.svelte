@@ -158,8 +158,11 @@
         </div>
       {/if}
       <p class="engines muted">
-        Tectonic: {ws.engines?.tectonic ? "found" : "not found"} · latexmk: {ws.engines?.latexmk ? "found" : "not found"}
+        Tectonic: {ws.engines?.tectonic ? "found" : "not found"} · latexmk: {ws.engines?.latexmkNeedsPerl ? "can't run, Perl is missing" : ws.engines?.latexmk ? "found" : "not found"}
       </p>
+      {#if ws.engines?.latexmkNeedsPerl}
+        <p class="engines warn">MiKTeX's latexmk needs Perl, which isn't installed. Install <button class="link" onclick={() => openUrl("https://strawberryperl.com")}>Strawberry Perl</button>, then restart VexelTeX. Tectonic works without it.</p>
+      {/if}
       {/if}
     </section>
 
@@ -345,6 +348,9 @@
   }
   .wide {
     width: 260px;
+  }
+  .warn {
+    color: var(--warning-text);
   }
   .engines {
     font-size: var(--text-sm);

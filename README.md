@@ -25,6 +25,7 @@ particular remembered window size and position. A full list of changes is given 
 - **Jumping between the PDF and Markdown** in such books, in both directions, usually to the exact word.
 - **Window position and size** are remembered.
 - **Complete error messages with MiKTeX** — long messages are no longer cut off.
+- **Missing Perl is explained** — MiKTeX needs Perl to compile with latexmk; Settings and the error message now say so and what to install.
 
 <p align="center">
   <img src="docs/screenshots/light.png" alt="VexelTeX in light mode with the symbol palette" width="49%">

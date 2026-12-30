@@ -78,6 +78,7 @@ pub async fn detect_engines() -> EngineStatus {
         tectonic_cache_ready: false,
         tectonic_version: None,
         latexmk_version: None,
+        latexmk_needs_perl: false,
         tectonic_cache_dir: None,
         typst_version: crate::core::typst_engine::TYPST_VERSION.into(),
     })

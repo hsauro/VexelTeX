@@ -262,7 +262,7 @@ export async function invoke<T>(cmd: string, args: Record<string, any> = {}): Pr
 async function handle(cmd: string, a: Record<string, any>): Promise<unknown> {
   switch (cmd) {
     case "detect_engines":
-      return { tectonic: "/opt/vexeltex/tectonic", latexmk: "/usr/bin/latexmk", tectonicCacheReady: !demoFirstRun, tectonicVersion: "Tectonic 0.17.0", latexmkVersion: "Latexmk, John Collins, 31 Jan. 2024. Version 4.83", tectonicCacheDir: "/home/demo/.cache/Tectonic", typstVersion: "0.15.1" };
+      return { tectonic: "/opt/vexeltex/tectonic", latexmk: "/usr/bin/latexmk", latexmkNeedsPerl: new URLSearchParams(location.search).has("noperl"), tectonicCacheReady: !demoFirstRun, tectonicVersion: "Tectonic 0.17.0", latexmkVersion: "Latexmk, John Collins, 31 Jan. 2024. Version 4.83", tectonicCacheDir: "/home/demo/.cache/Tectonic", typstVersion: "0.15.1" };
     case "project_exists":
       return true;
     case "welcome_project":

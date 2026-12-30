@@ -188,6 +188,8 @@ export interface EngineStatus {
   tectonicCacheReady: boolean;
   tectonicVersion: string | null;
   latexmkVersion: string | null;
+  /** latexmk is there but can't run: MiKTeX brings no Perl. */
+  latexmkNeedsPerl?: boolean;
   tectonicCacheDir: string | null;
   typstVersion: string;
 }

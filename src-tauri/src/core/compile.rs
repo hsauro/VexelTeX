@@ -92,6 +92,8 @@ pub struct EngineStatus {
     pub tectonic_version: Option<String>,
     /// e.g. "Latexmk, John Collins, 31 Jan. 2024. Version 4.83"
     pub latexmk_version: Option<String>,
+    /// latexmk is there but can't run: MiKTeX brings no Perl, which latexmk is written in.
+    pub latexmk_needs_perl: bool,
     /// Where Tectonic caches downloaded packages.
     pub tectonic_cache_dir: Option<String>,
     /// Version of the built-in Typst compiler.
@@ -233,9 +235,11 @@ pub fn detect_engines() -> EngineStatus {
     let tectonic = find_tectonic();
     let latexmk = find_in_path("latexmk");
     let cache = tectonic_cache_dir();
+    let latexmk_says = latexmk.as_deref().and_then(|p| version_output(p, "-v"));
     EngineStatus {
-        tectonic_version: tectonic.as_deref().and_then(|p| version_line(p, "--version")),
-        latexmk_version: latexmk.as_deref().and_then(|p| version_line(p, "-v")),
+        tectonic_version: tectonic.as_deref().and_then(|p| version_output(p, "--version")).and_then(|(out, _)| version_line(&out)),
+        latexmk_version: latexmk_says.as_ref().and_then(|(out, _)| version_line(out)),
+        latexmk_needs_perl: latexmk_says.is_some_and(|(_, err)| perl_missing(&err)),
         tectonic: tectonic.map(|p| p.display().to_string()),
         latexmk: latexmk.map(|p| p.display().to_string()),
         tectonic_cache_ready: cache.as_ref().is_some_and(|d| d.read_dir().map(|mut r| r.next().is_some()).unwrap_or(false)),
@@ -244,15 +248,28 @@ pub fn detect_engines() -> EngineStatus {
     }
 }
 
-/// First meaningful line of `<bin> <flag>`, e.g. "Tectonic 0.17.0".
-fn version_line(bin: &Path, flag: &str) -> Option<String> {
+/// What `<bin> <flag>` prints: standard output and errors.
+fn version_output(bin: &Path, flag: &str) -> Option<(String, String)> {
     let mut c = Command::new(bin);
-    c.arg(flag).stdin(Stdio::null()).stderr(Stdio::null());
+    c.arg(flag).stdin(Stdio::null());
     hide_window(&mut c);
     let out = c.output().ok()?;
-    let text = String::from_utf8_lossy(&out.stdout);
-    let line = text.lines().map(str::trim).find(|l| !l.is_empty())?;
+    Some((String::from_utf8_lossy(&out.stdout).into_owned(), String::from_utf8_lossy(&out.stderr).into_owned()))
+}
+
+/// The line that names the version, e.g. "Tectonic 0.17.0" or "Latexmk, John
+/// Collins, 9 March 2026. Version 4.88". On Windows latexmk 4.88 talks about
+/// code pages first.
+fn version_line(out: &str) -> Option<String> {
+    let mut lines = out.lines().map(str::trim).filter(|l| !l.is_empty());
+    let first = lines.clone().next()?;
+    let line = lines.find(|l| l.contains("Version ")).unwrap_or(first);
     Some(line.trim_start_matches("Latexmk: ").to_string())
+}
+
+/// MiKTeX's message when it can't start a Perl script such as latexmk.
+fn perl_missing(output: &str) -> bool {
+    output.contains("could not find the script engine 'perl'")
 }
 
 /// Where Tectonic keeps downloaded packages (mirrors its own lookup).
@@ -553,7 +570,10 @@ fn compile_once(req: &CompileRequest, cancel: &CancelHandle, on_progress: &mut (
     }
 
     let has_errors = diags.iter().any(|d| d.severity == Severity::Error);
-    if !status.success() && !has_errors {
+    let no_perl = !status.success() && req.engine == Engine::Latexmk && perl_missing(&log);
+    if no_perl {
+        diags.insert(0, perl_diagnostic());
+    } else if !status.success() && !has_errors {
         // The engine failed but we couldn't pinpoint why: say so honestly.
         diags.insert(0, Diagnostic {
             severity: Severity::Error,
@@ -586,6 +606,21 @@ fn compile_once(req: &CompileRequest, cancel: &CancelHandle, on_progress: &mut (
         engine_label: label,
         details,
     })
+}
+
+fn perl_diagnostic() -> Diagnostic {
+    Diagnostic {
+        severity: Severity::Error,
+        source: "MiKTeX".into(),
+        file: None,
+        line: None,
+        column: None,
+        end_line: None,
+        end_column: None,
+        message: "latexmk can't run, because Perl isn't installed".into(),
+        hint: Some("latexmk is a Perl script, and MiKTeX doesn't include Perl. Install Strawberry Perl (strawberryperl.com, or “winget install StrawberryPerl.StrawberryPerl” in a terminal), then restart VexelTeX. Or compile with Tectonic, which needs nothing else.".into()),
+        fixes: vec![super::diagnostics::Fix::UseEngine { label: "Compile this project with Tectonic".into(), engine: "tectonic".into(), flavor: None }],
+    }
 }
 
 /// Starts the engine. Tectonic runs in the sandbox on Windows; if that can't
@@ -890,6 +925,37 @@ mod tests {
         for name in ["main.tex", "kapitel/-entwurf.tex", "a-b.tex"] {
             assert!(check_main_name(name).is_ok(), "{name}");
         }
+    }
+
+    #[test]
+    fn latexmk_version_and_missing_perl() {
+        let out = "Initial Win CP for (console input, console output, system): (CP437, CP437, CP1252)\nI changed them all to CP1252\n\nLatexmk, John Collins, 9 March 2026. Version 4.88\n";
+        assert_eq!(version_line(out).as_deref(), Some("Latexmk, John Collins, 9 March 2026. Version 4.88"));
+        assert_eq!(version_line("\nTectonic 0.17.0\n").as_deref(), Some("Tectonic 0.17.0"));
+        assert_eq!(version_line(" \n"), None);
+        assert!(perl_missing("Sorry …\n\n  MiKTeX could not find the script engine 'perl' which is required to execute 'latexmk'.\n"));
+        assert!(!perl_missing(out));
+    }
+
+    /// As on Windows with MiKTeX and no Perl: a latexmk that only prints MiKTeX's message.
+    #[cfg(windows)]
+    #[test]
+    fn without_perl_the_build_says_what_to_install() {
+        let root = std::env::temp_dir().join(format!("vexeltex-noperl-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        project::write_text(&root, "main.tex", "\\documentclass{article}\n\\begin{document}x\\end{document}\n").unwrap();
+        project::write_text(
+            &root,
+            "fake.bat",
+            "@echo off\r\necho   MiKTeX could not find the script engine 'perl' which is required to execute 'latexmk'. 1>&2\r\nexit /b 1\r\n",
+        )
+        .unwrap();
+        let (_, err) = version_output(&root.join("fake.bat"), "-v").unwrap();
+        assert!(perl_missing(&err), "{err}");
+        let d = perl_diagnostic();
+        assert!(d.hint.unwrap().contains("Strawberry Perl"));
+        assert!(matches!(&d.fixes[0], Fix::UseEngine { engine, .. } if engine == "tectonic"));
+        std::fs::remove_dir_all(root).ok();
     }
 
     #[test]
