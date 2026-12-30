@@ -109,8 +109,8 @@ function findClose(doc: string, from: number, close: string): number {
 }
 
 /** The formula `pos` is in (delimiters count as inside), or null. */
-export function mathAt(doc: string, pos: number): MathRange | null {
-  for (const r of mathRanges(doc)) {
+export function mathAt(doc: string, pos: number, ranges: (doc: string) => MathRange[] = mathRanges): MathRange | null {
+  for (const r of ranges(doc)) {
     if (r.from > pos) break;
     if (pos >= r.from && pos <= r.to) return r;
   }
@@ -164,4 +164,73 @@ export function typstMathRanges(doc: string): MathRange[] {
     i = j;
   }
   return out;
+}
+
+/**
+ * The formulas of a Markdown document, by Pandoc's rules: `$…$` with no space
+ * just inside the dollars and no digit right after them (`$5 and $6` are
+ * prices), and `$$…$$`. Skips code and escaped dollars; a `%` is just a percent.
+ */
+export function markdownMathRanges(doc: string): MathRange[] {
+  const out: MathRange[] = [];
+  const n = doc.length;
+  let i = 0;
+  while (i < n) {
+    const c = doc[i];
+    if (c === "\\") { i += 2; continue; }
+    if (c === "`" || c === "~") {
+      const run = (c === "`" ? /^`+/ : /^~+/).exec(doc.slice(i, i + 40))![0];
+      const lineStart = doc.lastIndexOf("\n", i - 1) + 1;
+      if (run.length >= 3 && doc.slice(lineStart, i).trim() === "") {
+        // A code block: to the line that closes it, else to the end.
+        const close = new RegExp(`\\n[ \\t]*${c}{${run.length},}[ \\t]*(?=\\r?\\n|$)`, "g");
+        close.lastIndex = i;
+        const m = close.exec(doc);
+        i = m ? m.index + m[0].length : n;
+        continue;
+      }
+      if (c === "`") {
+        const end = doc.indexOf(run, i + run.length);
+        const blank = paragraphEnd(doc, i);
+        i = end < 0 || end > blank ? i + run.length : end + run.length;
+        continue;
+      }
+      i += run.length;
+      continue;
+    }
+    if (c !== "$") { i++; continue; }
+    const display = doc[i + 1] === "$";
+    const open = display ? 2 : 1;
+    const limit = paragraphEnd(doc, i);
+    let end = -1;
+    if (display || /\S/.test(doc[i + 1] ?? " ")) {
+      for (let j = i + open; j < limit; j++) {
+        if (doc[j] === "\\") { j++; continue; }
+        if (doc[j] !== "$") continue;
+        if (display ? doc[j + 1] === "$" : /\S/.test(doc[j - 1]) && !/\d/.test(doc[j + 1] ?? "")) { end = j; break; }
+      }
+    }
+    if (end < 0) { i += open; continue; }
+    out.push({ from: i, to: end + open, innerFrom: i + open, innerTo: end, display, env: null });
+    i = end + open;
+  }
+  return out;
+}
+
+/** The blank line after `pos`, or the end of the text. */
+function paragraphEnd(doc: string, pos: number): number {
+  const re = /\n[ \t]*\r?\n/g;
+  re.lastIndex = pos;
+  return re.exec(doc)?.index ?? doc.length;
+}
+
+/** A Markdown document (with LaTeX formulas in it). */
+export const isMarkdown = (path: string) => /\.(md|markdown)$/i.test(path);
+
+/** Files formulas can be put into: LaTeX, Typst and Markdown. */
+export const takesFormulas = (path: string) => /\.(tex|ltx|typ)$/i.test(path) || isMarkdown(path);
+
+/** The formulas of a document of this kind. */
+export function rangesOf(path: string): (doc: string) => MathRange[] {
+  return /\.typ$/i.test(path) ? typstMathRanges : isMarkdown(path) ? markdownMathRanges : mathRanges;
 }

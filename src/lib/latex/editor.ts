@@ -16,6 +16,8 @@ import { linter, lintGutter, forceLinting, type Diagnostic as CmDiagnostic } fro
 import { tags as t } from "@lezer/highlight";
 import { COMMANDS, ENVIRONMENTS, ENV_BODY, TYPST_FUNCTIONS } from "./completions";
 import { typst } from "./typst-mode";
+import { markdown } from "./markdown-mode";
+import { isMarkdown, rangesOf } from "./mathRanges";
 import { searchCitations } from "./citeSearch";
 import { findMissingPackages, usepackageInsertPos, PACKAGE_INFO } from "./packages";
 import type { Diagnostic, ProjectRefs, ZoteroFound } from "../types";
@@ -90,6 +92,7 @@ function syncClick(host: EditorHost, path: () => string): Extension {
 
 const latex = StreamLanguage.define(stex);
 const typstLang = StreamLanguage.define(typst);
+const markdownLang = StreamLanguage.define(markdown);
 
 function isTypst(path: string) {
   return /\.typ$/i.test(path);
@@ -485,14 +488,14 @@ export function createEditor(parent: HTMLElement, host: EditorHost, opts: Editor
     lineNumbers(), highlightActiveLineGutter(), highlightSpecialChars(), history(), foldGutter(), drawSelection(), dropCursor(),
     EditorState.allowMultipleSelections.of(true), indentOnInput(), bracketMatching(), closeBrackets(), rectangularSelection(),
     highlightActiveLine(), highlightSelectionMatches(), search({ top: true }),
-    isTypst(path) ? typstLang : latex, syntaxHighlighting(highlight), baseTheme,
+    isTypst(path) ? typstLang : isMarkdown(path) ? markdownLang : latex, syntaxHighlighting(highlight), baseTheme,
     autocompletion({
       override: [isTypst(path) ? typstCompletions(host) : latexCompletions(host), zoteroCompletions(host, isTypst(path))],
       icons: false, activateOnTyping: true, defaultKeymap: false,
     }),
     acceptC.of(completionKeys(opts.completionAccept)),
     latexLinter(host, () => current), lintGutter(), packageHover,
-    /\.(tex|ltx)$/i.test(path) ? mathHover({ macros: () => host.mathMacros?.(current) ?? {}, edit: host.editFormula ? { run: (v, pos) => host.editFormula!(v, pos), shortcut: host.formulaShortcut ?? "" } : undefined }) : [], syncClick(host, () => current),
+    /\.(tex|ltx)$/i.test(path) || isMarkdown(path) ? mathHover({ ranges: rangesOf(path), macros: () => host.mathMacros?.(current) ?? {}, edit: host.editFormula ? { run: (v, pos) => host.editFormula!(v, pos), shortcut: host.formulaShortcut ?? "" } : undefined }) : [], syncClick(host, () => current),
     /\.(tex|ltx)$/i.test(path) ? spellChecking(host, () => current) : [],
     wrapC.of(opts.wrap ? EditorView.lineWrapping : []),
     fontC.of(fontTheme(opts.fontSize)),

@@ -14,7 +14,7 @@ import { parseMacros, katexMacros, type Macro } from "./math/macros";
 import { mergeDownloads } from "./downloads";
 import { applyEdits } from "./textEdits";
 import type { EditorController } from "./latex/editor";
-import type {
+import type { BuildCommand,
   CompileResult, Diagnostic, EngineStatus, FileNode, FsChange, ProjectInfo, ProjectRefs, ProjectSettings, Progress, Template, TexFlavor, Engine,
   PdfSpot, AppError, Fix, TextEdit, DownloadProgress,
 } from "./types";
@@ -165,6 +165,33 @@ class Workspace {
   }
 
   /** Whether the user allowed shell escape for this project on this computer. */
+  /** The project's own build command, if it has one (never on Android). */
+  get build(): BuildCommand | null {
+    const b = this.project?.settings.build;
+    return b?.command.trim() && !platform.mobile ? b : null;
+  }
+
+  #buildQuestion: Promise<boolean> | null = null;
+
+  /** Asks before a command runs that wasn't allowed yet for this project. */
+  async #buildTrusted(b: BuildCommand): Promise<boolean> {
+    const p = this.project;
+    if (!p) return false;
+    const key = `${p.root}\n${b.command}`;
+    if (settings.buildCommands.includes(key)) return true;
+    this.#buildQuestion ??= confirmDialog(
+      `Run this command to build “${p.name}”?\n\n${b.command}\n\n` +
+        "It runs in the project folder every time you compile, with your rights: it can read, change or delete your files. " +
+        "Only allow it for projects you wrote or trust, including changes made to their scripts later. VexelTeX asks again if the command changes.",
+      "Build command",
+      { ok: "Allow and build", cancel: "Don't build" },
+    ).finally(() => (this.#buildQuestion = null));
+    const ok = await this.#buildQuestion;
+    if (!ok || this.project !== p) return false;
+    if (!settings.buildCommands.includes(key)) settings.buildCommands = [...settings.buildCommands, key];
+    return true;
+  }
+
   get shellEscapeAllowed(): boolean {
     return this.project != null && settings.shellEscapeProjects.includes(this.project.root);
   }
@@ -276,7 +303,8 @@ class Workspace {
       if (main) await this.openFile(main);
       else toast({ kind: "info", source: "VexelTeX", title: "No main file found", body: "Right-click your root .tex file in the file tree and choose “Set as main file”." });
       this.pdfVersion++;
-      if (opts.compile !== false && main) this.compile();
+      // A build command may take long, and may not be allowed yet: the last PDF is shown until the user compiles.
+      if (opts.compile !== false && main && !this.build) this.compile();
     } catch (e) {
       const err = toAppError(e);
       toastError(err);
@@ -428,7 +456,7 @@ class Workspace {
     const main = this.mainFile;
     if (!p || !main) return;
     if (platform.mobile) return this.exportToDevice("pdf", "save");
-    const stem = main.split("/").pop()!.replace(/\.tex$/i, "");
+    const stem = (this.build?.pdf ?? main).split("/").pop()!.replace(/\.(tex|pdf)$/i, "");
     const dest = await pickSavePath("Export PDF", joinPath(parentDir(p.root), `${stem}.pdf`), "pdf", "PDF document");
     if (!dest) return;
     try {
@@ -716,6 +744,7 @@ class Workspace {
     if (!settings.compileOnSave || settings.autoCompile === "off") return false;
     if (settings.autoCompile === "always") return true;
     const last = this.#lastOkBuildMs ?? this.#lastBuildMs;
+    if (last == null && this.build) return false; // not before the user has built it once
     if (last == null || last < FAST_BUILD_MS) return true;
     if (!this.#toldAutoCompilePaused) {
       this.#toldAutoCompilePaused = true;
@@ -1185,19 +1214,20 @@ class Workspace {
       this.#pendingCompile = true;
       return null;
     }
-    if (!(await this.#latexmkrcTrusted())) return null;
+    const build = this.build;
+    if (!(await (build ? this.#buildTrusted(build) : this.#latexmkrcTrusted()))) return null;
     // A build may have started while the question was open.
     if ((this.status as CompileStatus).state === "running" || this.project !== p) return null;
     // Mark the build as running before anything is awaited: a second compile
     // (Ctrl+S held, autosave) must queue behind it, not start a second engine.
-    const firstRun = this.engine === "tectonic" && this.engines != null && !this.engines.tectonicCacheReady;
+    const firstRun = !build && this.engine === "tectonic" && this.engines != null && !this.engines.tectonicCacheReady;
     const t0 = performance.now();
     this.status = { state: "running", stage: "Starting", detail: null, startedAt: t0, firstRun, lastChangeAt: t0, downloads: null };
     try {
       await this.saveAll();
       if (this.project !== p) return null;
       const shellEscape = this.engine === "latexmk" && this.shellEscapeAllowed;
-      const result = await api.compile({ root: p.root, mainFile: main, engine: this.engine, flavor: this.flavor, shellEscape });
+      const result = await api.compile({ root: p.root, mainFile: main, engine: this.engine, flavor: this.flavor, shellEscape, ...(build ? { build: { ...build } } : {}) });
       if (this.project !== p) return null;
       this.status = { state: "done", result };
       this.log = result.log;
@@ -1245,6 +1275,7 @@ class Workspace {
     const p = this.project;
     const main = this.mainFile;
     if (!p || !main || !path) return;
+    if (this.#noSyncForBuild()) return;
     line ??= this.editor?.cursorLine() ?? 1;
     try {
       const spot = await api.synctexForward(p.root, main, path, line);
@@ -1267,6 +1298,7 @@ class Workspace {
     const p = this.project;
     const main = this.mainFile;
     if (!p || !main) return;
+    if (this.#noSyncForBuild()) return;
     try {
       const spot = await api.synctexBackward(p.root, main, page, x, y);
       if (this.project !== p) return;
@@ -1278,6 +1310,13 @@ class Workspace {
     } catch (e) {
       this.#syncError(toAppError(e));
     }
+  }
+
+  /** Its PDF comes from files the command makes, so there is no way back to the source. */
+  #noSyncForBuild(): boolean {
+    if (!this.build) return false;
+    toast({ kind: "info", source: "VexelTeX", title: "No jumping between PDF and source here", body: "This project is built by its own command, so VexelTeX doesn't know which line made which part of the PDF." });
+    return true;
   }
 
   #syncError(err: AppError) {

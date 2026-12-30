@@ -3,6 +3,7 @@
 //! `% !TEX program`, a `latexmkrc`).
 
 use super::compile::{Engine, TexFlavor};
+use super::custom_build::BuildCommand;
 use super::error::{AppError, ErrorSource, Result};
 use super::project::{self, BUILD_DIR};
 use serde::{Deserialize, Serialize};
@@ -29,6 +30,10 @@ pub struct ProjectSettings {
     /// document (babel/polyglossia) or the app's language.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spell_language: Option<String>,
+    /// The project is built by a command of its own instead of a TeX engine. Only
+    /// run after the user allowed that command on this computer (in the UI).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub build: Option<BuildCommand>,
 }
 
 fn version() -> u32 {
@@ -188,6 +193,7 @@ mod tests {
             engine: Some(Engine::Latexmk),
             flavor: Some(TexFlavor::Lualatex),
             spell_language: Some("de-DE".into()),
+            build: Some(BuildCommand { command: "python build.py --pdf".into(), pdf: "out/book.pdf".into() }),
         };
         save(&root, &s).unwrap();
         let loaded = load(&root);

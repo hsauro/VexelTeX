@@ -433,7 +433,7 @@ export interface Inserted {
  * the editor. `before` / `after`: the rest of the cursor's line, so display
  * formulas get lines of their own.
  */
-export function formulaText(code: string, mode: InsertMode, opts: { label?: string; before?: string; after?: string } = {}): Inserted {
+export function formulaText(code: string, mode: InsertMode, opts: { label?: string; before?: string; after?: string; markdown?: boolean } = {}): Inserted {
   const lines = splitLines(code);
   // Several lines inside one formula need an aligned block (only `align` takes them as they are).
   const several = mode !== "lines" && mode !== "raw" && hasLines(code);
@@ -444,7 +444,8 @@ export function formulaText(code: string, mode: InsertMode, opts: { label?: stri
   switch (mode) {
     case "raw": text = body; break;
     case "inline": text = `$${body.replace(/\n\s*/g, " ")}$`; break;
-    case "display": text = `\\[\n${indent(body)}\n\\]`; break;
+    // Markdown has $$ only: Pandoc and web pages don't read \[ there.
+    case "display": text = opts.markdown ? `$$${body}$$` : `\\[\n${indent(body)}\n\\]`; break;
     case "numbered": text = `\\begin{equation}\n${indent(body)}${label}\n\\end{equation}`; break;
     case "lines": {
       // Without an & the lines are centred in align; line them up at the first =.

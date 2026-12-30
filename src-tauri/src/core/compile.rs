@@ -2,6 +2,7 @@
 
 use super::buildinfo::{self, BuildDetails};
 use super::causes;
+use super::custom_build;
 #[cfg(test)]
 use super::diagnostics::Fix;
 use super::diagnostics::{self, Diagnostic, Severity};
@@ -46,6 +47,9 @@ pub struct CompileRequest {
     /// per project on this computer; the project's own files can't turn it on.
     #[serde(default)]
     pub shell_escape: bool,
+    /// Run this instead of a TeX engine. Sent only for a command the user allowed.
+    #[serde(default)]
+    pub build: Option<custom_build::BuildCommand>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -95,7 +99,7 @@ pub struct EngineStatus {
 }
 
 /// The running engine: a normal process, or one in the sandbox.
-enum EngineChild {
+pub(super) enum EngineChild {
     Plain(Child),
     #[cfg(windows)]
     Sandboxed(super::sandbox::Child),
@@ -197,7 +201,7 @@ impl CancelHandle {
 
     /// Makes `child` the running engine; kills it right away if the build
     /// was cancelled while the engine was starting.
-    fn set_child(&self, child: EngineChild) -> (Box<dyn Read + Send>, Box<dyn Read + Send>) {
+    pub(super) fn set_child(&self, child: EngineChild) -> (Box<dyn Read + Send>, Box<dyn Read + Send>) {
         let mut slot = self.child.lock().unwrap_or_else(|e| e.into_inner());
         let child = slot.insert(child);
         let output = child.take_output();
@@ -205,6 +209,23 @@ impl CancelHandle {
             child.kill();
         }
         output
+    }
+
+    /// The running engine's exit status; `None` while it runs. An error: it was stopped.
+    pub(super) fn poll_child(&self) -> Option<std::io::Result<std::process::ExitStatus>> {
+        let mut slot = self.child.lock().unwrap_or_else(|e| e.into_inner());
+        match slot.as_mut().map(|c| c.try_wait()) {
+            Some(Ok(Some(status))) => {
+                *slot = None;
+                Some(Ok(status))
+            }
+            Some(Ok(None)) => None,
+            Some(Err(e)) => {
+                *slot = None;
+                Some(Err(e))
+            }
+            None => Some(Err(std::io::Error::other("canceled"))),
+        }
     }
 }
 
@@ -341,6 +362,9 @@ fn check_main_name(main_file: &str) -> Result<()> {
 
 fn compile_once(req: &CompileRequest, cancel: &CancelHandle, on_progress: &mut (impl FnMut(Progress) + Send)) -> Result<CompileResult> {
     let root = PathBuf::from(&req.root);
+    if let Some(build) = &req.build {
+        return custom_build::run(req, build, cancel, on_progress);
+    }
     if super::typst_engine::is_typst(&req.main_file) {
         // Typst documents always use the built-in Typst compiler.
         return super::typst_engine::compile(&root, &req.main_file, cancel, on_progress);
@@ -394,22 +418,7 @@ fn compile_once(req: &CompileRequest, cancel: &CancelHandle, on_progress: &mut (
         if let Some(p) = counts.tick(start) {
             on_progress(p);
         }
-        let done = {
-            let mut slot = cancel.child.lock().unwrap_or_else(|e| e.into_inner());
-            match slot.as_mut().map(|c| c.try_wait()) {
-                Some(Ok(Some(status))) => {
-                    *slot = None;
-                    Some(Ok(status))
-                }
-                Some(Ok(None)) => None,
-                Some(Err(e)) => {
-                    *slot = None;
-                    Some(Err(e))
-                }
-                None => Some(Err(std::io::Error::other("canceled"))),
-            }
-        };
-        if let Some(s) = done {
+        if let Some(s) = cancel.poll_child() {
             break s;
         }
         std::thread::sleep(Duration::from_millis(30));
@@ -646,7 +655,7 @@ fn existing(p: &Path) -> Option<String> {
 /// Sends each line of `stream`, decoded leniently: TeX prints raw bytes of
 /// broken input, and a reader that stops early closes the pipe and kills the
 /// engine (SIGPIPE) before it writes its log. Reads to the end in any case.
-fn read_lines(stream: impl Read, tx: std::sync::mpsc::Sender<String>) {
+pub(super) fn read_lines(stream: impl Read, tx: std::sync::mpsc::Sender<String>) {
     let mut reader = BufReader::new(stream);
     let mut buf = Vec::new();
     let mut listening = true;
@@ -1021,6 +1030,7 @@ mod tests {
             engine: Engine::Latexmk,
             flavor: TexFlavor::Pdflatex,
             shell_escape: false,
+            build: None,
         };
         let mut stages = vec![];
         let res = compile(&req, &CancelHandle::default(), |p| stages.push(p.stage)).unwrap();
@@ -1042,6 +1052,7 @@ mod tests {
             engine: Engine::Latexmk,
             flavor: TexFlavor::Pdflatex,
             shell_escape: false,
+            build: None,
         }
     }
 
@@ -1116,6 +1127,7 @@ mod tests {
                 engine: Engine::Latexmk,
                 flavor: TexFlavor::Pdflatex,
                 shell_escape: false,
+                build: None,
             };
             let res = compile(&req, &CancelHandle::default(), |_| {}).unwrap();
             let errors: Vec<_> = res.diagnostics.iter().filter(|d| d.severity == Severity::Error).collect();
@@ -1148,6 +1160,7 @@ mod tests {
             engine: Engine::Latexmk,
             flavor: TexFlavor::Pdflatex,
             shell_escape: false,
+            build: None,
         };
         let handle = CancelHandle::default();
         let h2 = handle.clone();
@@ -1383,6 +1396,7 @@ mod tests {
             engine: Engine::Tectonic,
             flavor: TexFlavor::Xelatex,
             shell_escape: false,
+            build: None,
         };
         let res = compile(&req, &CancelHandle::default(), |_| {}).unwrap();
         let tex_log = std::fs::read_to_string(root.join(BUILD_DIR).join("out/main.log")).unwrap_or_default();
@@ -1419,6 +1433,7 @@ mod tests {
             engine: Engine::Latexmk,
             flavor: TexFlavor::Xelatex,
             shell_escape: false,
+            build: None,
         };
         let has = |r: &CompileRequest| latexmk_args(r, Path::new("out")).iter().any(|a| a == "-shell-escape");
         assert!(!has(&req));
@@ -1498,6 +1513,7 @@ mod tests {
                 engine,
                 flavor: TexFlavor::Pdflatex,
                 shell_escape: false,
+                build: None,
             };
             let res = compile(&req, &CancelHandle::default(), |_| {}).unwrap();
             let errors: Vec<_> = res.diagnostics.iter().filter(|d| d.severity == Severity::Error).collect();
@@ -1529,6 +1545,7 @@ mod tests {
                 engine,
                 flavor: TexFlavor::Pdflatex,
                 shell_escape: false,
+                build: None,
             };
             let res = compile(&req, &CancelHandle::default(), |_| {}).unwrap();
             assert!(res.ok, "{engine:?}: {:?}", res.diagnostics);
@@ -1566,6 +1583,7 @@ mod tests {
             engine: Engine::Tectonic,
             flavor: TexFlavor::Pdflatex,
             shell_escape: false,
+            build: None,
         };
         let mut stages = vec![];
         let res = compile(&req, &CancelHandle::default(), |p| stages.push(p.stage)).unwrap();

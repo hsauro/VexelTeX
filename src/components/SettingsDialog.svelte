@@ -51,6 +51,13 @@
     }
     ws.compile();
   }
+  /** The build command and its PDF; an empty command goes back to the TeX engine. */
+  function setBuild(patch: { command?: string; pdf?: string }) {
+    const b = { command: "", pdf: "", ...p?.settings.build, ...patch };
+    b.command = b.command.trim();
+    b.pdf = b.pdf.trim().replace(/\\/g, "/");
+    ws.updateProjectSettings({ build: b.command || b.pdf ? b : undefined });
+  }
   function setSpellLanguage(v: string) {
     ws.updateProjectSettings({ spellLanguage: v === "default" ? undefined : (v as ProjectSettings["spellLanguage"]) });
   }
@@ -220,7 +227,21 @@
           <label for="pmain">Main file</label>
           <span class="mono">{ws.mainFile ?? "—"}</span>
         </div>
-        {#if ws.isTypst}
+        {#if !platform.mobile}
+          <div class="row">
+            <label for="pbuild">Build command <small>For books with a build script of their own. Runs instead of the engine, in the project folder; VexelTeX asks before the first time.</small></label>
+            <input id="pbuild" class="input mono wide" value={p.settings.build?.command ?? ""} placeholder="python tools/build.py --pdf" spellcheck="false" autocomplete="off" onchange={(e) => setBuild({ command: e.currentTarget.value })} />
+          </div>
+          {#if p.settings.build}
+            <div class="row">
+              <label for="ppdf">PDF it makes <small>Shown on the right; path in the project</small></label>
+              <input id="ppdf" class="input mono wide" value={p.settings.build.pdf} placeholder="build/latex/book.pdf" spellcheck="false" autocomplete="off" onchange={(e) => setBuild({ pdf: e.currentTarget.value })} />
+            </div>
+          {/if}
+        {/if}
+        {#if ws.build}
+          <!-- The command decides how it is built: no engine to choose. -->
+        {:else if ws.isTypst}
           <div class="row">
             <span>Engine</span>
             <span>Typst {ws.engines?.typstVersion ?? ""} <small class="muted">built in — Typst documents always use it</small></span>
@@ -321,6 +342,9 @@
   .num span {
     width: 36px;
     font-variant-numeric: tabular-nums;
+  }
+  .wide {
+    width: 260px;
   }
   .engines {
     font-size: var(--text-sm);

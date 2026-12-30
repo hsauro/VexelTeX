@@ -146,7 +146,7 @@ function externalEdit(path: string, text: string | null) {
 /** `__mock.readOnly("main.tex")`: saving that file fails, as for a write-protected or locked file. */
 const readOnly = new Set<string>();
 /** Counters for the end-to-end tests (`tests/e2e/`): builds started, running now, most at once. */
-const stats = { compiles: 0, running: 0, maxRunning: 0 };
+const stats = { compiles: 0, running: 0, maxRunning: 0, builds: [] as string[] };
 if (typeof window !== "undefined") (window as any).__mock = { externalEdit, readOnly: (p: string, on = true) => (on ? readOnly.add(p) : readOnly.delete(p)), read: (p: string) => files.get(p), requireSignIn: (on = true) => (mockSignIn = on), denyGithub: (on = true) => (mockGithubDenied = on), stats };
 
 async function compile(req: CompileRequest): Promise<CompileResult> {
@@ -188,6 +188,10 @@ async function compileNow(req: CompileRequest): Promise<CompileResult> {
     if (cancelFlag) {
       return { ok: false, canceled: true, pdfPath: null, diagnostics: [], durationMs: Math.round(performance.now() - start), log: "", engineLabel: "Tectonic", details: emptyDetails };
     }
+  }
+  if (req.build) {
+    stats.builds.push(req.build.command);
+    return { ok: true, canceled: false, pdfPath: `${ROOT}/.vexeltex/out/main.pdf`, diagnostics: [], durationMs: 900, log: "wrote " + req.build.pdf, engineLabel: req.build.command.split(" ").slice(0, 2).join(" "), details: emptyDetails };
   }
   const diagnostics: Diagnostic[] = [];
   for (const [path, text] of files) {

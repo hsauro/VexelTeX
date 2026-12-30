@@ -1,6 +1,7 @@
 // Every user action in one place: the command palette lists them, global
 // shortcuts trigger them, and tooltips show their shortcut.
 
+import { takesFormulas } from "./latex/mathRanges";
 import { ws } from "./workspace.svelte";
 import { FONT_MAX, FONT_MIN } from "./settingsRules";
 import { git } from "./git.svelte";
@@ -113,8 +114,8 @@ function emphasizeActive(kind: Emphasis) {
 }
 
 const desktop = () => !platform.mobile;
-/** A LaTeX or Typst file is open in the editor (what the formula builder writes). */
-const formulaEditorOpen = () => ws.editor != null && /\.(tex|ltx|typ)$/i.test(ws.active ?? "") && ws.tabs.some((t) => t.path === ws.active && t.kind === "text");
+/** A LaTeX, Typst or Markdown file is open in the editor (what the formula builder writes). */
+const formulaEditorOpen = () => ws.editor != null && takesFormulas(ws.active ?? "") && ws.tabs.some((t) => t.path === ws.active && t.kind === "text");
 const mobile = () => platform.mobile;
 
 export const commands: Command[] = [

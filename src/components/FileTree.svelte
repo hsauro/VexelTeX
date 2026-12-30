@@ -62,7 +62,7 @@
           items.push({ label: `Insert figure into ${target.split("/").pop()}`, icon: FileUp, run: () => ws.insertFigure(node.path, target) });
         }
       }
-      if (!node.isDir && /\.tex$/i.test(node.name)) {
+      if (!node.isDir && (/\.tex$/i.test(node.name) || (ws.build && /\.md$/i.test(node.name)))) {
         items.push({ label: "Set as main file", icon: Star, disabled: ws.mainFile === node.path, run: () => ws.setMainFile(node.path) });
       }
       if (!node.isDir && git.status?.repo) items.push({ label: "Show file history", icon: FileClock, run: () => showFileHistory(node.path) });

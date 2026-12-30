@@ -3,6 +3,7 @@
   import X from "@lucide/svelte/icons/x";
   import FileText from "@lucide/svelte/icons/file-text";
   import { createEditor } from "../lib/latex/editor";
+  import { takesFormulas } from "../lib/latex/mathRanges";
   import { searchZotero, citedFromCompletion } from "../lib/zotero.svelte";
   import { ws } from "../lib/workspace.svelte";
   import { settings } from "../lib/settings.svelte";
@@ -25,8 +26,8 @@
 
   let host: HTMLDivElement | undefined = $state();
   const activeTab = $derived(ws.tabs.find((t) => t.path === ws.active));
-  /** A LaTeX or Typst file is in front: formulas can go into it. */
-  const takesMath = $derived(/\.(tex|ltx|typ)$/i.test(ws.active ?? "") && activeTab?.kind === "text");
+  /** A LaTeX, Typst or Markdown file is in front: formulas can go into it. */
+  const takesMath = $derived(takesFormulas(ws.active ?? "") && activeTab?.kind === "text");
 
   // --- Spell checking ---
   /** Words the user chose to ignore until VexelTeX restarts. */

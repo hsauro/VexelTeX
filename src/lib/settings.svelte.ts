@@ -51,6 +51,9 @@ const defaults = {
   /** Project folders whose latexmkrc the user trusts. latexmk runs that file as a
    *  program on every compile, so a downloaded project can't vouch for itself. */
   latexmkrcProjects: [] as string[],
+  /** Build commands the user allowed, each with its project folder (see `buildKey`).
+   *  Kept on this computer: a changed command, also one a download brings, asks again. */
+  buildCommands: [] as string[],
   /** Native menu bar (File / Edit / View …) in the desktop app. */
   menuBar: true,
   /** Document outline: also list figures and tables (with their captions). */

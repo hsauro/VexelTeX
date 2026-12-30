@@ -24,7 +24,7 @@
   } from "../lib/math/formula";
   import { latexToTypst, typstFormulaText, numbersEquations } from "../lib/math/typst";
   import { macroBlocks, katexMacros } from "../lib/math/macros";
-  import { mathRanges, typstMathRanges } from "../lib/latex/mathRanges";
+  import { isMarkdown, rangesOf } from "../lib/latex/mathRanges";
   import { findMissingPackages } from "../lib/latex/packages";
   import { padPiece, inPreamble, tileSource } from "../lib/math/formula";
   import { loadMath, mathNow } from "../lib/math/katex";
@@ -35,6 +35,8 @@
   const view = ws.editor?.view ?? null;
   const path = ws.active ?? "";
   const typst = /\.typ$/i.test(path);
+  /** Markdown knows formulas in the text and on their own line; numbers and labels are the build script's job. */
+  const markdown = isMarkdown(path);
   const docText = view?.state.doc.toString() ?? "";
   const sel = view?.state.selection.main ?? { from: 0, to: 0 };
 
@@ -45,7 +47,12 @@
         { id: "numbered", label: "Numbered", title: "$ … $ <label> — centred, with a number you can refer to" },
         { id: "lines", label: "Several lines", title: "lines aligned at =" },
       ]
-    : [
+    : markdown
+      ? [
+          { id: "inline", label: "In the text", title: "$…$ — inside a sentence" },
+          { id: "display", label: "On its own line", title: "$$…$$ — centred" },
+        ]
+      : [
         { id: "inline", label: "In the text", title: "$…$ — inside a sentence" },
         { id: "display", label: "On its own line", title: "\\[ … \\] — centred, without a number" },
         { id: "numbered", label: "Numbered", title: "equation — centred, with a number you can refer to" },
@@ -53,7 +60,7 @@
       ];
 
   /** The formula the cursor is in, if any. */
-  const ranges = typst ? typstMathRanges(docText) : mathRanges(docText);
+  const ranges = rangesOf(path)(docText);
   /** A whole formula selected with its `$`: the same as the cursor in it. */
   const whole = sel.to > sel.from ? (ranges.find((r) => sel.from === r.from && sel.to === r.to) ?? null) : null;
   const range = (typst ? null : whole) ?? ranges.find((r) => sel.from >= r.innerFrom && sel.to <= r.innerTo) ?? null;
@@ -87,7 +94,7 @@
   let code = $state(initial);
   let from = $state(initial.length);
   let to = $state(initial.length);
-  let mode: Mode = $state(settings.formulaMode);
+  let mode: Mode = $state(markdown && settings.formulaMode !== "inline" ? "display" : settings.formulaMode);
   let label = $state("");
   let labelEdited = false;
   /** Name of the first block, for the label suggestion. */
@@ -129,7 +136,7 @@
       ? edited.restore(code)
       : inTypst
         ? typstFormulaText(inTypst.lines, raw ? "raw" : mode, { label }).text
-        : formulaText(code, raw ? "raw" : mode, { label }).text,
+        : formulaText(code, raw ? "raw" : mode, { label, markdown }).text,
   );
   /** The main file, for Typst's equation numbering. */
   const mainText = ws.preambleFor(path) ?? docText;
@@ -756,7 +763,7 @@
     const b = unchanged ? sel.to : view.state.selection.main.to;
     const line = view.state.doc.lineAt(a);
     const endLine = view.state.doc.lineAt(b);
-    const around = { label, before: line.text.slice(0, a - line.from), after: endLine.text.slice(b - endLine.from) };
+    const around = { label, markdown, before: line.text.slice(0, a - line.from), after: endLine.text.slice(b - endLine.from) };
     let text: string, selFrom: number, selTo: number;
     if (inTypst) {
       const t = typstFormulaText(inTypst.lines, raw ? "raw" : mode, around);

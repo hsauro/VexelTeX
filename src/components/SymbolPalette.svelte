@@ -13,7 +13,7 @@
   import { insertBlock, inPreamble, padPiece, tileSource } from "../lib/math/formula";
   import { fillSlots, latexToTypst } from "../lib/math/typst";
   import { insertSymbol } from "../lib/math/insert";
-  import { mathRanges, typstMathRanges } from "../lib/latex/mathRanges";
+  import { isMarkdown, rangesOf } from "../lib/latex/mathRanges";
   import { findMissingPackages } from "../lib/latex/packages";
   import { loadMath, mathNow } from "../lib/math/katex";
 
@@ -58,7 +58,8 @@
     const doc = view.state.doc.toString();
     const { from, to } = view.state.selection.main;
     const edit = insertSymbol(doc, from, to, b.latex, {
-      ranges: typst ? typstMathRanges : mathRanges,
+      ranges: rangesOf(path),
+      markdown: isMarkdown(path),
       insertBlock,
       inPreamble,
       toTypst: typst ? (l) => latexToTypst(l).text : null,
@@ -77,7 +78,7 @@
       userEvent: "input.symbol",
     });
     view.focus();
-    if (!typst) addPackages(b, path, doc);
+    if (!typst && !isMarkdown(path)) addPackages(b, path, doc);
   }
 
   /** Loads what the symbol needs, like the formula builder does. */

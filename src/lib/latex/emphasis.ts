@@ -7,6 +7,7 @@ export type Emphasis = "bold" | "italic";
 /** What goes before and after the text, or null for a file type without such markup. */
 export function emphasisMarks(path: string, kind: Emphasis): [string, string] | null {
   if (/\.(tex|ltx|sty|cls)$/i.test(path)) return kind === "bold" ? ["\\textbf{", "}"] : ["\\emph{", "}"];
+  if (/\.(md|markdown)$/i.test(path)) return kind === "bold" ? ["**", "**"] : ["*", "*"];
   if (/\.typ$/i.test(path)) return kind === "bold" ? ["*", "*"] : ["_", "_"];
   return null;
 }

@@ -9,6 +9,7 @@ pub mod causes;
 pub mod changes;
 pub mod compile;
 pub mod crash;
+pub mod custom_build;
 pub mod diagnostics;
 pub mod downloads;
 pub mod edits;

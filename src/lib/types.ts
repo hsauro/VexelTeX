@@ -57,6 +57,15 @@ export interface ProjectSettings {
   flavor?: TexFlavor;
   /** Spell-checking language or "off"; unset: from the document or the app's language. */
   spellLanguage?: SpellLang | "off";
+  /** The project is built by this command instead of a TeX engine. */
+  build?: BuildCommand;
+}
+
+export interface BuildCommand {
+  /** Program and arguments, started in the project folder without a shell. */
+  command: string;
+  /** The PDF it makes, relative to the project folder. */
+  pdf: string;
 }
 
 export type SpellLang = "de-DE" | "en-US";
@@ -125,6 +134,8 @@ export interface CompileRequest {
   flavor: TexFlavor;
   /** latexmk only: let the document run programs (`-shell-escape`). */
   shellEscape?: boolean;
+  /** Run this instead of a TeX engine: only a command the user allowed. */
+  build?: BuildCommand;
 }
 
 export interface PackageRef {

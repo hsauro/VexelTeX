@@ -2,12 +2,14 @@
 // code. KaTeX is loaded the first time this happens.
 
 import { hoverTooltip, EditorView } from "@codemirror/view";
-import { mathAt, katexSource } from "./mathRanges";
+import { mathAt, katexSource, type MathRange } from "./mathRanges";
 import { loadMath } from "../math/katex";
 
 export interface MathHoverHost {
   /** The document's own commands (`\newcommand`), as KaTeX macros. */
   macros?(): Record<string, string>;
+  /** Finds the formulas; without it, by the rules of LaTeX. */
+  ranges?: (doc: string) => MathRange[];
   /** Opens the formula builder on the formula at `pos`; the shortcut is shown beside the button. */
   edit?: { run(view: EditorView, pos: number): void; shortcut: string };
 }
@@ -17,7 +19,7 @@ export function mathHover(host: MathHoverHost = {}) {
     hoverTooltip(
       async (view, pos) => {
         const doc = view.state.doc.toString();
-        const r = mathAt(doc, pos);
+        const r = mathAt(doc, pos, host.ranges);
         if (!r) return null;
         const src = katexSource(doc, r);
         if (!src) return null;

@@ -22,6 +22,8 @@ export interface Helpers {
   ranges(doc: string): MathRange[];
   insertBlock(code: string, from: number, to: number, template: string): Edit;
   inPreamble(doc: string, pos: number): boolean;
+  /** Markdown: a `$` with a space before it doesn't close a formula. */
+  markdown?: boolean;
   /** Null for LaTeX; in a Typst file, how a block is written there. */
   toTypst: ((latex: string) => string) | null;
   fillSlots(text: string): { text: string; from: number; to: number };
@@ -39,7 +41,8 @@ function paragraphStart(doc: string, pos: number): number {
 
 /** The cursor follows a `$` that isn't closed yet (`$x + |`): this counts as inside a formula. */
 function afterOpenDollar(doc: string, pos: number, h: Helpers): boolean {
-  const before = doc.slice(paragraphStart(doc, pos), pos) + "$";
+  // The x: also where a space or nothing stands before the cursor, it is what will be typed next.
+  const before = doc.slice(paragraphStart(doc, pos), pos) + "x$";
   const last = h.ranges(before).at(-1);
   return last != null && last.to === before.length && last.env === null;
 }
@@ -120,9 +123,12 @@ export function insertSymbol(doc: string, from: number, to: number, latex: strin
   if (atEnd && leave != null) return { from, to, insert: text, selFrom: from + a + leave, selTo: from + b + leave };
   // The next typed letter must not become part of the name (`\alpha` + `x`).
   if (atEnd && (typst ? /[A-Za-z]$/ : /\\[A-Za-z]+$/).test(text)) {
-    if (doc[to] !== " ") text += " ";
-    a++;
-    b++;
+    const closes = h.markdown && doc[to] === "$";
+    if (doc[to] !== " " && !closes) text += " ";
+    if (!closes) {
+      a++;
+      b++;
+    }
   }
   return { from, to, insert: text, selFrom: from + a, selTo: from + b };
 }

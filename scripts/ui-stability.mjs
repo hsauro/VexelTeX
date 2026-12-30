@@ -676,3 +676,66 @@ test("Symbol palette: one click to open, one click per symbol, remembered after 
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test("A Markdown book: symbols and formulas in the text, and its own build command after asking once", async () => {
+  const page = await open();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const asked = [];
+  let answer = false;
+  page.on("dialog", (d) => { asked.push(d.message()); void (answer ? d.accept() : d.dismiss()); });
+  await page.evaluate(() => window.__mock.externalEdit("ch01.md", "# Feedback\n\n@frame fb-start\nIt rises by 50%: \n\nThe rate $v_1 = k$ falls.\n"));
+  await page.locator("[role=tree] button.row", { hasText: "ch01.md" }).click();
+  await page.waitForFunction(() => window.__vexeltex.active === "ch01.md");
+  const text = () => page.evaluate(() => window.__vexeltex.editor.view.state.doc.toString());
+  const cursor = (after) => page.evaluate((s) => {
+    const { view } = window.__vexeltex.editor;
+    view.dispatch({ selection: { anchor: view.state.doc.toString().indexOf(s) + s.length } });
+    view.focus();
+  }, after);
+
+  await page.getByRole("button", { name: "Symbols", exact: true }).click();
+  await page.locator(".palette .katex").first().waitFor();
+  await cursor("50%: ");
+  await page.locator(".palette").getByRole("button", { name: "alpha α" }).click();
+  assert.match(await text(), /50%: \$\\alpha\$\n/);
+  await cursor("v_1 = k");
+  await page.locator(".palette").getByRole("button", { name: "beta β" }).click();
+  assert.match(await text(), /\$v_1 = k\\beta\$ falls/, "no space before the closing $");
+  assert.ok(await page.locator(".cm-line", { hasText: "@frame" }).locator("span").count() > 0, "directives are coloured");
+
+  // The formula builder writes $$…$$ here.
+  await cursor("falls.");
+  await page.keyboard.press("Alt+=");
+  const dialog = page.getByRole("dialog");
+  await dialog.locator("textarea").fill("E = mc^2");
+  assert.equal(await dialog.getByRole("radio", { name: "Numbered" }).count(), 0);
+  await dialog.getByRole("radio", { name: "On its own line" }).click();
+  await dialog.locator(".foot .btn.primary").click();
+  assert.match(await text(), /\$\$E = mc\^2\$\$/);
+
+  // The build command: set in the settings, asked for once, then used.
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByLabel(/^Build command/).fill("python tools/build.py --pdf");
+  await page.getByLabel(/^Build command/).press("Tab");
+  await page.getByLabel(/^PDF it makes/).fill("build\\book.pdf");
+  await page.getByLabel(/^PDF it makes/).press("Tab");
+  await page.keyboard.press("Escape");
+  const builds = () => page.evaluate(() => [...window.__mock.stats.builds]);
+  const compile = page.locator("header .compile");
+  await compile.click();
+  await page.waitForTimeout(300);
+  assert.equal(asked.length, 1);
+  assert.ok(asked[0].includes("python tools/build.py --pdf"), "the question shows the command");
+  assert.deepEqual(await builds(), [], "not run without permission");
+  answer = true;
+  await compile.click();
+  await page.waitForFunction(() => window.__mock.stats.builds.length === 1);
+  await idle(page);
+  await compile.click();
+  await page.waitForFunction(() => window.__mock.stats.builds.length === 2);
+  assert.equal(asked.length, 2, "not asked again");
+  assert.equal(await page.evaluate(() => window.__vexeltex.build.pdf), "build/book.pdf");
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});

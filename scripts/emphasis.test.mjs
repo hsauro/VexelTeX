@@ -20,7 +20,7 @@ test("marks by file type", () => {
   assert.deepEqual(emphasisMarks("main.typ", "bold"), ["*", "*"]);
   assert.deepEqual(emphasisMarks("main.typ", "italic"), ["_", "_"]);
   assert.equal(emphasisMarks("refs.bib", "bold"), null);
-  assert.equal(emphasisMarks("notes.md", "italic"), null);
+  assert.deepEqual(emphasisMarks("notes.md", "italic"), ["*", "*"]);
 });
 
 test("wraps the selection and keeps the text selected", () => {
