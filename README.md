@@ -42,13 +42,11 @@ particular remembered window size and position. A full list of changes is given 
 2. **Open VexelTeX.** The first start opens a compiled example project that tours LaTeX.
 3. **Click “New project”** — or drag a project folder or an Overleaf ZIP onto the window.
 
-**Android:** VexelTeX also runs on phones and tablets — with LaTeX (Tectonic) and Git built in, so documents compile on the device. See [docs/android.md](docs/android.md).
+**Platforms:** VexelTeX is developed and tested on Windows. The code for macOS, Linux and Android comes from KernTeX and hasn't been tested here.
 
 No TeX installation needed: VexelTeX ships with [Tectonic](https://tectonic-typesetting.github.io), which downloads the LaTeX packages your document uses automatically (the very first compile needs an internet connection).
 
 > **Windows SmartScreen:** the installer isn't code-signed yet, so Windows may show “Windows protected your PC”. Click **More info → Run anyway**.
->
-> **macOS Gatekeeper:** the app isn't notarized yet, so macOS may say it “cannot be opened” or “cannot verify” it. Drag VexelTeX to *Applications*, try to open it once, then open **System Settings → Privacy & Security** and click **Open Anyway**.
 
 ## Features
 
