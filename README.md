@@ -148,6 +148,8 @@ If Zotero isn't open on the device, VexelTeX can use your **online Zotero librar
 
 Prefer TeX Live or MiKTeX? Open **Settings → Default engine → latexmk** and pick pdfLaTeX, XeLaTeX or LuaLaTeX — or set it per project. Projects with a `latexmkrc` use latexmk automatically. If a package is missing, VexelTeX shows the `tlmgr install …` command, a MiKTeX hint, or offers to switch that project to Tectonic.
 
+> **MiKTeX on Windows needs Perl.** latexmk is a Perl script, and MiKTeX doesn't include Perl; without it, compiling stops with *“could not find the script engine 'perl'”*. Install [Strawberry Perl](https://strawberryperl.com), for example with `winget install StrawberryPerl.StrawberryPerl`, then restart VexelTeX. `latexmk -version` in a new terminal shows whether it works. The built-in Tectonic engine doesn't need Perl.
+
 ## Build from source
 
 Requirements: [Node.js 22+](https://nodejs.org), [Rust (stable)](https://rustup.rs) and the Tauri prerequisites for your OS:
