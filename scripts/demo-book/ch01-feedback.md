@@ -1,12 +1,12 @@
 ---
 chapter: 1
-title: What feedback is
+title: Keeping a Room Warm
 ---
 
 A room stays warm because something *measures* its temperature. This chapter
 shows what that has to do with control.
 
-@section A warm room
+@section The thermostat
 
 @frame fb-start
 A heater warms a room, and the room loses heat to the outside. If $T$ is the
