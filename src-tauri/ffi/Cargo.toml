@@ -1,6 +1,6 @@
 [package]
 name = "vexeltex-ffi"
-version = "0.8.2"
+version = "1.0.0"
 description = "VexelTeX's core as a C library, for the Flutter shell"
 authors = ["VexelTeX contributors", "Nicolas Sauer (KernTeX, the original)"]
 license = "MIT"

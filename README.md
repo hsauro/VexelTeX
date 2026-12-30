@@ -38,7 +38,7 @@ particular remembered window size and position. A full list of changes is given 
 
 ## Quickstart
 
-1. **Build the installer** for your system ([Build from source](#build-from-source)) and run it.
+1. **Windows:** download the installer (`…-setup.exe`) from the [Releases page](https://github.com/hsauro/VexelTeX/releases/latest) and run it. **Linux and macOS:** [build it from source](#build-from-source).
 2. **Open VexelTeX.** The first start opens a compiled example project that tours LaTeX.
 3. **Click “New project”** — or drag a project folder or an Overleaf ZIP onto the window.
 
