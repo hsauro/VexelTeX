@@ -11,8 +11,12 @@ A fast, modern, local LaTeX and Typst editor — file tree, editor and live PDF 
 **VexelTeX is derived from [KernTeX](https://github.com/nicolasasauer/kerntex) by Nicolas Sauer** (MIT License). It is developed independently and isn't affiliated with or endorsed by the original project.
 
 <p align="center">
-  <img src="docs/screenshots/light.png" alt="VexelTeX in light mode" width="49%">
+  <img src="docs/screenshots/light.png" alt="VexelTeX in light mode with the symbol palette" width="49%">
   <img src="docs/screenshots/dark.png" alt="VexelTeX in dark mode" width="49%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/markdown.png" alt="A Markdown book in VexelTeX: the symbol palette, suggested frame names and the finished PDF" width="80%"><br>
+  <em>A book written in Markdown: symbols, suggestions for frame names, and the PDF its own build script makes</em>
 </p>
 
 ## Quickstart

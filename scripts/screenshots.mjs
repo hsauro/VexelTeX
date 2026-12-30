@@ -9,7 +9,7 @@
 // Output: docs/screenshots/<scene>.png (1440×860) and docs/store/<n>-<scene>.png (1920×1080).
 
 import { spawn } from "node:child_process";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,8 +31,41 @@ const TARGETS = [
  * `settings` are stored before the app loads.
  */
 const SCENES = [
-  { id: "light", store: 1, storeName: "editor-light", theme: "light" },
-  { id: "dark", store: 2, storeName: "editor-dark", theme: "dark" },
+  { id: "light", store: 1, storeName: "editor-light", theme: "light", settings: { layout: { symbolsOpen: true, symbolsTab: "Greek" } }, run: showMath },
+  { id: "dark", store: 2, storeName: "editor-dark", theme: "dark", settings: { layout: { symbolsOpen: true, symbolsTab: "Relations" } }, run: showMath },
+  {
+    // A book in Markdown with its own build command (scripts/demo-book; book.pdf is made from book.tex there).
+    id: "markdown",
+    theme: "light",
+    settings: { layout: { symbolsOpen: true, symbolsTab: "Greek" } },
+    pdf: "scripts/demo-book/book.pdf",
+    async run(page) {
+      const chapter = await readFile(path.join(root, "scripts/demo-book/ch01-feedback.md"), "utf8");
+      await page.evaluate(async (text) => {
+        const ws = window.__vexeltex;
+        window.__mock.externalEdit("src/ch01-feedback.md", text);
+        while (!ws.project.tree.some((n) => n.path === "src")) await new Promise((r) => setTimeout(r, 50));
+        await ws.updateProjectSettings({ mainFile: "src/ch01-feedback.md", build: { command: "python tools/build.py --pdf", pdf: "build/book.pdf" } });
+        await ws.openFile("src/ch01-feedback.md");
+        for (const t of [...ws.tabs]) if (t.path !== "src/ch01-feedback.md") await ws.closeTab(t.path);
+        for (const f of ["main.tex", "references.bib", "chapters/introduction.tex", "images/example.png"]) window.__mock.externalEdit(f, null);
+      }, chapter);
+      page.on("dialog", (d) => void d.accept()); // “Run this command?”
+      await page.locator("header .compile").click();
+      await waitForBuild(page);
+      await page.getByRole("treeitem", { name: /src/ }).first().click();
+      // The names of the frames, offered after an arrow.
+      await page.evaluate(() => {
+        const { view } = window.__vexeltex.editor;
+        const line = "An oven that holds 180 degrees -> ";
+        const from = view.state.doc.toString().indexOf(line) + line.length;
+        view.dispatch({ changes: { from, to: from + "fb-loop".length }, selection: { anchor: from }, scrollIntoView: true });
+        view.focus();
+      });
+      await page.keyboard.type("fb-");
+      await page.locator(".cm-tooltip-autocomplete li").first().waitFor();
+    },
+  },
   {
     id: "errors",
     store: 3,
@@ -115,6 +148,21 @@ const SCENES = [
   { id: "typst", store: 9, storeName: "typst", theme: "light", query: "?demo=typst" },
 ];
 
+/** The symbols are for formulas: show some, in the text and in the PDF. */
+async function showMath(page) {
+  await page.locator(".palette .katex").first().waitFor();
+  await page.evaluate(() => {
+    const ed = window.__vexeltex.editor;
+    const lines = ed.text("main.tex").split("\n");
+    ed.gotoLine(lines.findIndex((l) => /\\section\{Math/.test(l)) + 8);
+  });
+  const heading = page.locator(".textLayer span", { hasText: /^Mathematics$/ }).last();
+  await page.evaluate(() => (document.querySelector(".scroller").scrollTop = document.querySelector('.page[data-index="1"]').offsetTop));
+  await heading.waitFor();
+  await heading.evaluate((el) => (document.querySelector(".scroller").scrollTop += el.getBoundingClientRect().top - 150));
+  await page.waitForTimeout(600);
+}
+
 /** Waits until a build has finished and no other one starts right after it. */
 async function waitForBuild(page) {
   const done = () => page.waitForFunction(() => window.__vexeltex?.status?.state === "done", null, { timeout: 15000 });
@@ -158,6 +206,7 @@ async function shoot(browser, scene, target) {
     localStorage.setItem("vexeltex.settings.v1", JSON.stringify(stored));
   }, { theme: scene.theme, welcomed: true, ...scene.settings });
   const page = await context.newPage();
+  if (scene.pdf) await page.route(/\/sample\.pdf(\?t=\d+)?$/, (r) => r.fulfill({ path: path.join(root, scene.pdf), contentType: "application/pdf" }));
   await page.goto(`${BASE}/${scene.query ?? "?demo"}`);
   await waitForBuild(page);
   // The PDF preview renders its first page.

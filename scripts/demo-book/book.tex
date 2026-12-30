@@ -1,0 +1,34 @@
+\documentclass[11pt]{book}
+\usepackage[T1]{fontenc}\usepackage{lmodern,amsmath,xcolor,microtype}
+\usepackage[paperwidth=7in,paperheight=10in,margin=0.85in]{geometry}
+\definecolor{q}{RGB}{31,78,121}
+\usepackage[colorlinks,linkcolor=q]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newcommand{\fr}[2]{\par\bigskip\hypertarget{f-#1}{}{\Large\bfseries\color{q}#2}\hspace{.6em}{\color{gray}\leaders\hrule height 5.4pt depth -4.8pt\hfill}\par}
+\begin{document}
+\chapter{What feedback is}
+A room stays warm because something \emph{measures} its temperature. This chapter shows what that has to do with control.
+\section{A warm room}
+\fr{fb-start}{1}
+A heater warms a room, and the room loses heat to the outside. If $T$ is the temperature of the room and $T_o$ that of the air outside, then
+\[\frac{dT}{dt} = q - k\,(T - T_o)\]
+A \textbf{thermostat} switches the heater off when the room is warm enough. It compares $T$ with the value we want and \emph{acts} on the difference.
+
+Which of these also uses feedback?
+
+\quad(a)\enspace A toaster that stops after two minutes
+
+\quad(b)\enspace An oven that holds 180 degrees
+
+\hfill\textit{Choose an answer, then go to \hyperlink{f-fb-r-timer}{frame 2}}
+\fr{fb-r-timer}{2}
+The answer is (b). If you chose (b), go to \hyperlink{f-fb-loop}{frame 3}. If not, read on.
+
+The toaster never looks at the bread. It stops when its time is up, whether the toast is pale or burnt, so nothing it does depends on the result.
+\fr{fb-loop}{3}
+The answer is the oven. It measures its own temperature and corrects it. The loop is closed, and the error is $e = T_r - T \leq 1$ degree.
+\fr{fb-gain}{4}
+With a heater that gives $q = K\,(T_r - T)$, the room settles at
+\[T_{ss} = \frac{K\,T_r + k\,T_o}{K + k}\]
+The larger the gain $K$, the closer $T_{ss}$ comes to $T_r$.
+\end{document}
