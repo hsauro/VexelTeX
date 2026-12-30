@@ -5,33 +5,7 @@ name: macOS menu
 # Paste / Save / Settings / About / Quit actually used. See
 # scripts/macos/menu-e2e.sh and CONTRIBUTING.md (“The macOS menu bar”).
 on:
-  push:
-    branches: [main]
-    paths:
-      - src-tauri/src/core/menu.rs
-      - src-tauri/src/commands.rs
-      - src-tauri/src/lib.rs
-      - src-tauri/Cargo.toml
-      - src-tauri/Cargo.lock
-      - src-tauri/tauri.conf.json
-      - src/lib/commands.svelte.ts
-      - src/lib/menu.svelte.ts
-      - src/lib/settings.svelte.ts
-      - scripts/macos/**
-      - .github/workflows/macos-menu.yml
-  pull_request:
-    paths:
-      - src-tauri/src/core/menu.rs
-      - src-tauri/src/commands.rs
-      - src-tauri/src/lib.rs
-      - src-tauri/Cargo.toml
-      - src-tauri/Cargo.lock
-      - src-tauri/tauri.conf.json
-      - src/lib/commands.svelte.ts
-      - src/lib/menu.svelte.ts
-      - src/lib/settings.svelte.ts
-      - scripts/macos/**
-      - .github/workflows/macos-menu.yml
+  # VexelTeX: started by hand only (the original also ran on pushes, tags, releases and a schedule).
   workflow_dispatch:
 
 permissions:

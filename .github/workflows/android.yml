@@ -15,11 +15,7 @@ name: Android
 # testing, but not installable over a Play Store version.
 
 on:
-  # Branches are built through their pull request (one run, not two).
-  push:
-    branches: [main, "android/**"]
-    tags: ["v*"]
-  pull_request:
+  # VexelTeX: started by hand only (the original also ran on pushes, tags, releases and a schedule).
   workflow_dispatch:
     inputs:
       play_track:

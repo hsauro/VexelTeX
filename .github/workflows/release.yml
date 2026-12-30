@@ -2,8 +2,7 @@ name: Release
 
 # Push a tag like v0.1.0 to build installers and create a draft release.
 on:
-  push:
-    tags: ["v*"]
+  # VexelTeX: started by hand only (the original also ran on pushes, tags, releases and a schedule).
   workflow_dispatch:
   # Called by ship.yml (one-click release) with the tag it just pushed.
   workflow_call:

@@ -5,14 +5,7 @@ name: Audit
 # Weekly, when the lockfiles change on main, and by hand. Not on pull
 # requests: a new advisory shouldn't turn unrelated work red.
 on:
-  schedule:
-    - cron: "17 5 * * 1"
-  push:
-    branches: [main]
-    paths:
-      - package-lock.json
-      - src-tauri/Cargo.lock
-      - .github/workflows/audit.yml
+  # VexelTeX: started by hand only (the original also ran on pushes, tags, releases and a schedule).
   workflow_dispatch:
 
 permissions:

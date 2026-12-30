@@ -6,8 +6,7 @@ name: Screenshots
 # The tag push below only fires for tags pushed by a person: a tag pushed with the
 # workflow's own token (as ship.yml does) starts no other workflow.
 on:
-  push:
-    tags: ["v*"]
+  # VexelTeX: started by hand only (the original also ran on pushes, tags, releases and a schedule).
   workflow_dispatch:
   workflow_call:
 

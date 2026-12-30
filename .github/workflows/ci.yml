@@ -1,9 +1,8 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  # VexelTeX: started by hand only (the original also ran on pushes, tags, releases and a schedule).
+  workflow_dispatch:
 
 # The checks only read the repository.
 permissions:

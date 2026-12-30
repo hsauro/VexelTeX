@@ -4,8 +4,7 @@ name: Microsoft Store
 # Runs when you publish the draft release that release.yml created, or by hand.
 # Setup (one time) is described in docs/microsoft-store.md → "Automatic submission".
 on:
-  release:
-    types: [published]
+  # VexelTeX: started by hand only (the original also ran on pushes, tags, releases and a schedule).
   workflow_dispatch:
     inputs:
       tag:
