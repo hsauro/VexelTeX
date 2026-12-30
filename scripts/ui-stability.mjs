@@ -739,3 +739,63 @@ test("A Markdown book: symbols and formulas in the text, and its own build comma
   assert.deepEqual(errors, []);
   await page.context().close();
 });
+
+test("A Markdown book: frame names are suggested, Ctrl+click and F12 go there and Shift+F12 comes back", async () => {
+  const page = await open();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.evaluate(() => {
+    const m = window.__mock;
+    m.externalEdit("src/ch01.md", "@frame fb-start\nWhich uses feedback?\n\n\n@frame fb-r-open remedial\nAsk whether it measures.\n@goto fb-loop\n\n@frame fb-loop\nSee frame [[mo-tank]].\n");
+    m.externalEdit("src/ch02.md", "@frame mo-tank\nA tank.\n\n@frame mo-end\nThe end.\n");
+    m.externalEdit("old/ch01.md", "@frame fb-old\nAn old version.\n");
+  });
+  await page.waitForFunction(() => window.__vexeltex.project.tree.some((n) => n.path === "src"));
+  await page.evaluate(() => window.__vexeltex.openFile("src/ch01.md"));
+  await page.waitForFunction(() => window.__vexeltex.active === "src/ch01.md");
+  const cursorOn = (s, plus = 0) => page.evaluate(([s, plus]) => {
+    const { view } = window.__vexeltex.editor;
+    view.dispatch({ selection: { anchor: view.state.doc.toString().indexOf(s) + plus } });
+    view.focus();
+  }, [s, plus]);
+  const at = () => page.evaluate(() => `${window.__vexeltex.active}:${window.__vexeltex.editor.cursorLine()}`);
+
+  await cursorOn("feedback?\n\n", 10);
+  await page.keyboard.type("@choice A pump -> ", { delay: 30 });
+  const list = page.locator(".cm-tooltip-autocomplete li");
+  await list.first().waitFor();
+  const names = await page.locator(".cm-tooltip-autocomplete .cm-completionLabel").allTextContents();
+  assert.deepEqual(names.slice(0, 2), ["fb-r-open", "fb-loop"], "the next frames first");
+  assert.ok(names.includes("mo-tank") && names.includes("mo-end"), "other chapters too");
+  assert.ok(!names.includes("fb-start"), "not the frame itself");
+  assert.ok(!names.includes("fb-old"), "not another folder's copies");
+  await page.waitForTimeout(150); // a list that just opened doesn't take keys yet
+  await page.keyboard.press("Tab");
+  assert.match(await page.evaluate(() => window.__vexeltex.editor.view.state.doc.toString()), /@choice A pump -> fb-r-open\n/);
+
+  // Ctrl+click on the name after the arrow.
+  await page.keyboard.press("Escape");
+  const box = await page.evaluate(() => {
+    const { view } = window.__vexeltex.editor;
+    const c = view.coordsAtPos(view.state.doc.toString().indexOf("-> fb-r-open") + 6);
+    return [c.left + 1, (c.top + c.bottom) / 2];
+  });
+  await page.keyboard.down("Control");
+  await page.mouse.click(...box);
+  await page.keyboard.up("Control");
+  await page.waitForFunction(() => window.__vexeltex.editor.cursorLine() === 5);
+
+  // The keyboard's way, into another chapter, and back twice.
+  await cursorOn("[[mo-tank", 4);
+  await page.keyboard.press("F12");
+  await page.waitForFunction(() => window.__vexeltex.active === "src/ch02.md");
+  await page.keyboard.press("Shift+F12");
+  await page.waitForFunction(() => window.__vexeltex.active === "src/ch01.md");
+  await page.waitForTimeout(100);
+  assert.equal(await at(), "src/ch01.md:10");
+  await page.keyboard.press("Shift+F12");
+  await page.waitForTimeout(100);
+  assert.equal(await at(), "src/ch01.md:3");
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});

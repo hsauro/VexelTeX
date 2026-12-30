@@ -13,6 +13,7 @@
   import type { PdfSpot } from "../lib/types";
   import { loadPdfjs } from "../lib/pdfjs";
   import { pageLinks, resolveDest, type PdfLink } from "../lib/pdfLinks";
+  import { setShownPdf } from "../lib/bookSync.svelte";
   import { trackTextSelection } from "../lib/pdfTextSelection";
   import { fromViewPoint, toViewRect } from "../lib/pdfRotate";
 
@@ -335,6 +336,7 @@
       }
       const old = doc;
       doc = next;
+      setShownPdf(next);
       sizes = nextSizes;
       unrotated = nextUnrotated;
       pageCount = next.numPages;
@@ -420,6 +422,7 @@
       ro.disconnect();
       clearTimeout(buildTimer);
       observer?.disconnect();
+      setShownPdf(null);
       void doc?.loadingTask.destroy();
     };
   });

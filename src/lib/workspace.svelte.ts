@@ -1275,8 +1275,11 @@ class Workspace {
     const p = this.project;
     const main = this.mainFile;
     if (!p || !main || !path) return;
-    if (this.#noSyncForBuild()) return;
     line ??= this.editor?.cursorLine() ?? 1;
+    if (this.build) {
+      if (!(await this.bookSync?.toPdf(path, line).catch(() => false))) this.#notFoundInBuild();
+      return;
+    }
     try {
       const spot = await api.synctexForward(p.root, main, path, line);
       if (this.project !== p) return;
@@ -1286,8 +1289,7 @@ class Workspace {
         toast({ kind: "info", source: "VexelTeX", title: `“${name}” isn't in the PDF`, body: `Compile first, or check that the main file includes it (${how}).` });
         return;
       }
-      settings.layout.pdfOpen = true;
-      this.pdfSync = { spot, n: (this.pdfSync?.n ?? 0) + 1 };
+      this.showPdfSpot(spot);
     } catch (e) {
       this.#syncError(toAppError(e));
     }
@@ -1298,7 +1300,10 @@ class Workspace {
     const p = this.project;
     const main = this.mainFile;
     if (!p || !main) return;
-    if (this.#noSyncForBuild()) return;
+    if (this.build) {
+      if (!(await this.bookSync?.toSource(page, x, y).catch(() => false))) this.#notFoundInBuild();
+      return;
+    }
     try {
       const spot = await api.synctexBackward(p.root, main, page, x, y);
       if (this.project !== p) return;
@@ -1312,11 +1317,17 @@ class Workspace {
     }
   }
 
-  /** Its PDF comes from files the command makes, so there is no way back to the source. */
-  #noSyncForBuild(): boolean {
-    if (!this.build) return false;
-    toast({ kind: "info", source: "VexelTeX", title: "No jumping between PDF and source here", body: "This project is built by its own command, so VexelTeX doesn't know which line made which part of the PDF." });
-    return true;
+  /** Finds places of a PDF that the project's own command made (set by bookSync.svelte.ts). Each resolves with whether it found one. */
+  bookSync: { toSource(page: number, x: number, y: number): Promise<boolean>; toPdf(path: string, line: number): Promise<boolean> } | null = null;
+
+  #notFoundInBuild() {
+    toast({ kind: "info", source: "VexelTeX", title: "No matching place found", body: "This project is built by its own command. VexelTeX finds places in Markdown chapters made of frames (@frame), once the PDF is up to date: compile, then try on a line of text." });
+  }
+
+  /** Shows a place in the PDF and marks it for a moment. */
+  showPdfSpot(spot: PdfSpot) {
+    settings.layout.pdfOpen = true;
+    this.pdfSync = { spot, n: (this.pdfSync?.n ?? 0) + 1 };
   }
 
   #syncError(err: AppError) {

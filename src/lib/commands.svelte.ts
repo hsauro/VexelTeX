@@ -1,7 +1,8 @@
 // Every user action in one place: the command palette lists them, global
 // shortcuts trigger them, and tooltips show their shortcut.
 
-import { takesFormulas } from "./latex/mathRanges";
+import { isMarkdown, takesFormulas } from "./latex/mathRanges";
+import { followLinkAtCursor, goBack } from "./frames.svelte";
 import { ws } from "./workspace.svelte";
 import { FONT_MAX, FONT_MIN } from "./settingsRules";
 import { git } from "./git.svelte";
@@ -162,6 +163,8 @@ export const commands: Command[] = [
   { id: "outline", keywords: "structure sections chapters toc table of contents navigate", title: "Show document outline", group: "View", shortcut: "Mod+Shift+O", when: () => hasProject() && !isCompact(), run: () => { settings.layout.treeOpen = true; settings.layout.side = "outline"; } },
   { id: "zoteroCite", title: "Insert citation from Zotero…", group: "Edit", when: () => desktop() && ws.active != null && /\.(tex|typ|ltx)$/i.test(ws.active) && !zotero.picking, run: () => citeFromZotero() },
   { id: "zoteroAddCited", title: "Zotero: add cited references missing from the .bib", group: "Edit", when: () => zoteroReachable(desktop()) && hasProject() && !zotero.adding, run: () => addMissingCited() },
+  { id: "followLink", keywords: "frame figure link jump goto choice detour definition", title: "Go to the frame or figure at the cursor", group: "Edit", shortcut: "F12", when: () => ws.editor != null && isMarkdown(ws.active ?? ""), run: followLinkAtCursor },
+  { id: "goBack", keywords: "return previous frame jump back", title: "Go back to before the jump", group: "Edit", shortcut: "Shift+F12", when: hasProject, run: goBack },
   { id: "spellFix", keywords: "spellcheck spell checking", title: "Spelling: suggestions for the word at the cursor", group: "Edit", shortcut: "Mod+.", when: () => ws.active != null && settings.spellcheck, run: () => { if (!ws.editor?.spellMenuAtCursor()) toast({ kind: "info", source: "VexelTeX", title: "No misspelled word at the cursor" }); } },
   { id: "toggleSpellcheck", title: "Toggle spell checking", group: "Preferences", run: () => (settings.spellcheck = !settings.spellcheck) },
   { id: "aiAssistants", when: desktop, title: "AI assistants: connect Claude, Cursor, VS Code (MCP)…", group: "AI", run: () => (mcp.dialog = true) },

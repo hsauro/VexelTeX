@@ -17,6 +17,7 @@ import { tags as t } from "@lezer/highlight";
 import { COMMANDS, ENVIRONMENTS, ENV_BODY, TYPST_FUNCTIONS } from "./completions";
 import { typst } from "./typst-mode";
 import { markdown } from "./markdown-mode";
+import { frameAt, nameQuery, nearness, type Frame } from "./frames";
 import { isMarkdown, rangesOf } from "./mathRanges";
 import { searchCitations } from "./citeSearch";
 import { findMissingPackages, usepackageInsertPos, PACKAGE_INFO } from "./packages";
@@ -66,6 +67,11 @@ export interface EditorHost extends SpellHost {
   formulaShortcut?: string;
   /** Called when the quick fix wants to edit another file (the main file). */
   addPackage(pkg: string, path: string): void;
+  /** Frames of the chapters beside a Markdown file, and the figures there. */
+  getFrames?(path: string): Promise<{ path: string; frames: Frame[] }[]>;
+  getFigures?(path: string): string[];
+  /** Ctrl+click on a line at `column` (0-based): opens what is named there; false if nothing is. */
+  followLink?(path: string, line: string, column: number): boolean;
   /** Ctrl+click (Cmd+click on macOS): show this line in the PDF (SyncTeX, or Typst's own positions). */
   showInPdf(path: string, line: number): void;
   /** The cursor moved to another line (or another file was shown); 1-based. */
@@ -84,7 +90,9 @@ function syncClick(host: EditorHost, path: () => string): Extension {
       e.preventDefault();
       view.dispatch({ selection: { anchor: pos } });
       view.focus();
-      host.showInPdf(path(), view.state.doc.lineAt(pos).number);
+      const line = view.state.doc.lineAt(pos);
+      if (host.followLink?.(path(), line.text, pos - line.from)) return true;
+      host.showInPdf(path(), line.number);
       return true;
     },
   });
@@ -191,6 +199,34 @@ function typstCompletions(host: EditorHost) {
     const word = ctx.matchBefore(/#[a-zA-Z.]*$/);
     if (!word || (word.from === word.to && !ctx.explicit)) return null;
     return { from: word.from, validFor: /^#[a-zA-Z.]*$/, options: fnOptions };
+  };
+}
+
+/** Markdown books: names of frames after `->`, `@goto` and in `[[…]]`, of figures in `[[fig:…]]`. */
+function frameCompletions(host: EditorHost, getPath: () => string) {
+  return async (ctx: CompletionContext): Promise<CompletionResult | null> => {
+    const line = ctx.state.doc.lineAt(ctx.pos);
+    const query = nameQuery(line.text.slice(0, ctx.pos - line.from));
+    if (!query) return null;
+    const from = ctx.pos - query.text.length;
+    const path = getPath();
+    const validFor = /^[\w-]*$/;
+    if (query.kind === "figure") {
+      const names = host.getFigures?.(path) ?? [];
+      return names.length ? { from, validFor, options: names.map((label) => ({ label, detail: "figure", type: "constant" })) } : null;
+    }
+    const chapters = (await host.getFrames?.(path)) ?? [];
+    if (ctx.aborted || chapters.length === 0) return null;
+    const options = chapters.flatMap((c) => {
+      const here = c.path === path ? frameAt(c.frames, line.number) : null;
+      return c.frames.flatMap((f, i): Completion[] => {
+        if (i === here) return []; // a frame can't lead to itself
+        const chapter = c.path.slice(c.path.lastIndexOf("/") + 1).replace(/\.\w+$/, "");
+        const detail = [f.detour ? "detour" : "", here === null ? chapter : ""].filter(Boolean).join(" · ");
+        return [{ label: f.id, detail, info: f.text || undefined, type: "variable", boost: here === null ? 0 : nearness(i, here) }];
+      });
+    });
+    return { from, validFor, options };
   };
 }
 
@@ -490,7 +526,9 @@ export function createEditor(parent: HTMLElement, host: EditorHost, opts: Editor
     highlightActiveLine(), highlightSelectionMatches(), search({ top: true }),
     isTypst(path) ? typstLang : isMarkdown(path) ? markdownLang : latex, syntaxHighlighting(highlight), baseTheme,
     autocompletion({
-      override: [isTypst(path) ? typstCompletions(host) : latexCompletions(host), zoteroCompletions(host, isTypst(path))],
+      override: isMarkdown(path)
+        ? [frameCompletions(host, () => current), latexCompletions(host)]
+        : [isTypst(path) ? typstCompletions(host) : latexCompletions(host), zoteroCompletions(host, isTypst(path))],
       icons: false, activateOnTyping: true, defaultKeymap: false,
     }),
     acceptC.of(completionKeys(opts.completionAccept)),

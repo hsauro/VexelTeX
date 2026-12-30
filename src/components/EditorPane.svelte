@@ -4,6 +4,7 @@
   import FileText from "@lucide/svelte/icons/file-text";
   import { createEditor } from "../lib/latex/editor";
   import { takesFormulas } from "../lib/latex/mathRanges";
+  import { chaptersBeside, figuresBeside, followLink } from "../lib/frames.svelte";
   import { searchZotero, citedFromCompletion } from "../lib/zotero.svelte";
   import { ws } from "../lib/workspace.svelte";
   import { settings } from "../lib/settings.svelte";
@@ -132,6 +133,9 @@
         formulaShortcut: fmt("Alt+="),
         spellCheck,
         spellMenu,
+        getFrames: chaptersBeside,
+        getFigures: figuresBeside,
+        followLink,
         showInPdf: (path, line) => ws.showInPdf(path, line),
         onCursor: (path, line) => {
           ws.cursor = { path, line };
