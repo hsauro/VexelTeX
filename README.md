@@ -10,6 +10,11 @@ A fast, modern, local LaTeX and Typst editor — file tree, editor and live PDF 
 
 **VexelTeX is derived from [KernTeX](https://github.com/nicolasasauer/kerntex) by Nicolas Sauer** (MIT License). It is developed independently and isn't affiliated with or endorsed by the original project.
 
+KernTeX takes a minimalist approach to the UI which is a perfectly reasonable thing to do. However, I wanted the ability to easily select symbols as done for example in WinEdt. So
+I took the liberty to make a copy of the original code and add the feature to my own copy. I didn't want to disturb the authors
+original vision by suggesting such a change to their repo. In the process a noticed a couple of things that would be useful, in
+particular remembered window size and position.
+
 ## Implemented Changes Compared to KernTeX
 
 - **Symbol palette** — a panel above the editor with Greek letters, relations, arrows and more. One click inserts a symbol, and the panel stays open across restarts.
