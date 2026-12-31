@@ -838,3 +838,45 @@ test("Accessible PDFs: templates to choose, and pictures without a description a
   assert.deepEqual(errors, []);
   await page.context().close();
 });
+
+test("Dropped source files open and compile; a figure in a folder below only opens", async () => {
+  const page = await open();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const doc = "\\documentclass{article}\n\\begin{document}x\\end{document}\n";
+  await page.evaluate((doc) => {
+    const m = window.__mock;
+    m.externalEdit("letter.tex", doc);
+    m.externalEdit("figures/plot.tex", doc);
+    m.externalEdit("notes.md", "# Notes\n");
+  }, doc);
+  await page.waitForFunction(() => window.__vexeltex.project.tree.some((n) => n.path === "letter.tex"));
+  const drop = (...files) => page.evaluate((files) => window.__vexeltex.openDropped(files), files);
+  const state = () => page.evaluate(() => [window.__vexeltex.active, window.__vexeltex.mainFile]);
+  const root = await page.evaluate(() => window.__vexeltex.project.root);
+  const compiles = () => page.evaluate(() => window.__mock.stats.compiles);
+
+  // Into the open project.
+  let n = await compiles();
+  await drop(`${root}/figures/plot.tex`);
+  assert.deepEqual(await state(), ["figures/plot.tex", "main.tex"], "a figure: the main file stays");
+  await drop(`${root}/notes.md`);
+  assert.deepEqual(await state(), ["notes.md", "main.tex"]);
+  assert.equal(await compiles(), n);
+  await drop(`${root}/letter.tex`);
+  assert.deepEqual(await state(), ["letter.tex", "letter.tex"], "a document beside the main file is compiled from now on");
+  await page.waitForFunction((n) => window.__mock.stats.compiles > n, n);
+  await idle(page);
+
+  // From elsewhere, on the start screen.
+  await page.evaluate(() => window.__vexeltex.updateProjectSettings({ mainFile: undefined }));
+  await page.evaluate(() => window.__vexeltex.closeProject());
+  await page.getByText(/drop a \.tex, \.typ or \.md file/).waitFor();
+  n = await compiles();
+  await drop("/home/demo/Drop/letter.tex", "/home/demo/Drop/notes.md");
+  assert.deepEqual(await page.evaluate(() => window.__vexeltex.tabs.map((t) => t.path)), ["letter.tex"], "only what was dropped");
+  assert.deepEqual(await state(), ["letter.tex", "letter.tex"]);
+  await page.waitForFunction((n) => window.__mock.stats.compiles === n + 1, n);
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});

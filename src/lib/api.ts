@@ -79,6 +79,8 @@ export const api = {
   isStoreInstall: () => call<boolean>("is_store_install"),
   openStoreReview: () => call<void>("open_store_review"),
   openProject: (root: string) => call<ProjectInfo>("open_project", { root }),
+  /** The project a single file belongs to, and what to compile for it. */
+  locateFile: (path: string) => call<{ root: string; file: string; main: string | null }>("locate_file", { path }),
   readTree: (root: string) => call<FileNode[]>("read_tree", { root }),
   projectExists: (root: string) => call<boolean>("project_exists", { root }),
   readFile: (root: string, path: string) => call<string>("read_file", { root, path }),

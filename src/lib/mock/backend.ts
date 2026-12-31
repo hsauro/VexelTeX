@@ -275,6 +275,11 @@ async function handle(cmd: string, a: Record<string, any>): Promise<unknown> {
       const info: ProjectInfo = { root: ROOT, name: PROJECT_NAME, tree: tree(), mainFile: (settings.mainFile as string) ?? MAIN, settings: settings as any, hints: { flavor: null, hasLatexmkrc: files.has("latexmkrc") || files.has(".latexmkrc") } };
       return info;
     }
+    case "locate_file": {
+      // Files "dropped" from /home/demo/Drop belong to the demo project; ones without \documentclass don't say what to compile.
+      const file = String(a.path).replace(/^\/home\/demo\/Drop\//, "").replace(`${ROOT}/`, "");
+      return { root: ROOT, file, main: /\\documentclass/.test(files.get(file) ?? "") ? file : null };
+    }
     case "read_tree":
       return tree();
     case "read_file":

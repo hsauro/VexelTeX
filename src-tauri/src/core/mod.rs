@@ -16,6 +16,7 @@ pub mod edits;
 pub mod error;
 pub mod git;
 pub mod github;
+pub mod locate;
 pub mod menu;
 pub mod project;
 pub mod refs;

@@ -89,6 +89,12 @@ pub async fn open_project(root: String) -> Result<ProjectInfo> {
     blocking(move || project::open(Path::new(&root))).await
 }
 
+/// The project a file dropped on the window belongs to.
+#[tauri::command]
+pub async fn locate_file(path: String) -> Result<crate::core::locate::Located> {
+    blocking(move || crate::core::locate::locate(Path::new(&path))).await
+}
+
 #[tauri::command]
 pub async fn read_tree(root: String) -> Result<Vec<FileNode>> {
     blocking(move || project::read_tree(Path::new(&root))).await

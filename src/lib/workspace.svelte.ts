@@ -284,7 +284,7 @@ class Workspace {
 
   // ---------- Projects ----------
 
-  async openProject(root: string, opts: { compile?: boolean } = {}) {
+  async openProject(root: string, opts: { compile?: boolean; file?: string; main?: string | null } = {}) {
     if (this.project && !(await this.confirmDiscard())) return;
     this.busy = "Opening project…";
     try {
@@ -300,6 +300,19 @@ class Workspace {
       this.status = { state: "idle" };
       addRecent(info.root, info.name);
       await this.loadRefs();
+      if (info.incomplete) {
+        toast({ kind: "info", source: "VexelTeX", title: "This folder is very large", body: "The file list shows only the part nearest to the top, so completion and the list may miss files in folders further down." });
+      }
+      if (opts.file) {
+        await this.openFile(opts.file);
+        const own = opts.main;
+        this.pdfVersion++;
+        // The user's own choice of main file stays, unless this is another document beside it.
+        const chosen = info.settings.mainFile;
+        if (own && (chosen ? this.#takesOver(own) : own !== info.mainFile && !this.build)) await this.#compileInstead(own, chosen != null);
+        else if (this.mainFile && !this.build && (own || chosen)) void this.compile();
+        return;
+      }
       const main = this.mainFile;
       if (main) await this.openFile(main);
       else toast({ kind: "info", source: "VexelTeX", title: "No main file found", body: "Right-click your root .tex file in the file tree and choose “Set as main file”." });
@@ -313,6 +326,62 @@ class Workspace {
     } finally {
       this.busy = null;
     }
+  }
+
+  /** Opens source files dropped on the window: in the project they belong to, compiled if they are documents. */
+  async openDropped(paths: string[]) {
+    let first: { root: string; file: string; main: string | null };
+    try {
+      first = await api.locateFile(paths[0]);
+    } catch (e) {
+      toastError(toAppError(e));
+      return;
+    }
+    const inside = this.#relative(paths[0]);
+    const file = inside ?? first.file;
+    if (inside == null) {
+      await this.openProject(first.root, { file, main: first.main });
+      if (this.project?.root !== first.root) return; // unsaved changes, or it couldn't be opened
+    } else {
+      await this.openFile(file);
+      const main = first.main === first.file ? file : null;
+      if (main && this.#takesOver(main)) await this.#compileInstead(main);
+    }
+    for (const p of paths.slice(1)) {
+      const more = this.#relative(p);
+      if (more != null) await this.openFile(more);
+    }
+  }
+
+  /** `path` (absolute) relative to the open project; null if it isn't in it. */
+  #relative(path: string): string | null {
+    const slashes = (s: string) => s.replace(/\\/g, "/").replace(/\/+$/, "");
+    const root = this.project && slashes(this.project.root);
+    const full = slashes(path);
+    if (!root) return null;
+    // Windows doesn't care about case, and says the drive letter either way.
+    const same = /^[a-z]:/i.test(root) ? full.toLowerCase().startsWith(root.toLowerCase() + "/") : full.startsWith(root + "/");
+    return same ? full.slice(root.length + 1) : null;
+  }
+
+  /**
+   * Whether a dropped document is compiled from now on. One beside the main file
+   * is another document of the same kind; one in a folder below it (a figure of
+   * a thesis) only opens. A build command has its own idea of what to build.
+   */
+  #takesOver(path: string): boolean {
+    if (this.build || path === this.mainFile) return false;
+    const folder = (p: string) => p.slice(0, p.lastIndexOf("/") + 1);
+    return this.mainFile == null || folder(path) === folder(this.mainFile);
+  }
+
+  async #compileInstead(main: string, tell = true) {
+    const before = tell ? this.mainFile : null;
+    await this.updateProjectSettings({ mainFile: main });
+    if (before && before !== main) {
+      toast({ kind: "info", source: "VexelTeX", title: `Compiling ${main} now`, body: `It was ${before} before.`, action: { label: "Switch back", run: () => void this.setMainFile(before) } });
+    }
+    void this.compile();
   }
 
   async closeProject() {

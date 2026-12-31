@@ -74,6 +74,7 @@ pub fn run() {
             commands::is_store_install,
             commands::open_store_review,
             commands::open_project,
+            commands::locate_file,
             commands::read_tree,
             commands::project_exists,
             commands::read_file,

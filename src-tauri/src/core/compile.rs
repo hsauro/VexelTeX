@@ -661,26 +661,15 @@ fn spawn_engine(cmd: &mut Command, engine: Engine, root: &Path, out_dir: &Path) 
 /// `.tex` file gets its counterpart in the output folder. Best effort: a
 /// folder that can't be created only matters if it is `\include`d.
 fn mirror_source_dirs(root: &Path, out_dir: &Path) {
-    fn walk(dir: &Path, rel: &Path, out_dir: &Path, depth: usize) {
-        let Ok(entries) = std::fs::read_dir(dir) else { return };
-        let mut has_tex = false;
-        for e in entries.flatten() {
-            let name = e.file_name();
-            let Ok(kind) = e.file_type() else { continue };
-            if kind.is_dir() {
-                let skip = project::SKIP_DIRS.iter().any(|s| name == *s) || name.to_string_lossy().starts_with('.');
-                if !skip && depth < 8 {
-                    walk(&e.path(), &rel.join(&name), out_dir, depth + 1);
-                }
-            } else if Path::new(&name).extension().is_some_and(|x| x.eq_ignore_ascii_case("tex")) {
-                has_tex = true;
+    fn walk(nodes: &[project::FileNode], out_dir: &Path) {
+        for n in nodes.iter().filter(|n| n.is_dir && !n.name.starts_with('.')) {
+            if n.children.iter().any(|c| !c.is_dir && c.name.to_lowercase().ends_with(".tex")) {
+                let _ = std::fs::create_dir_all(out_dir.join(&n.path));
             }
-        }
-        if has_tex && !rel.as_os_str().is_empty() {
-            let _ = std::fs::create_dir_all(out_dir.join(rel));
+            walk(&n.children, out_dir);
         }
     }
-    walk(root, Path::new(""), out_dir, 0);
+    walk(&project::read_tree(root).unwrap_or_default(), out_dir);
 }
 
 fn existing(p: &Path) -> Option<String> {

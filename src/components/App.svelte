@@ -127,9 +127,16 @@
   async function handleDrop(paths: string[]) {
     const p = paths[0];
     if (!p) return;
-    if (/\.zip$/i.test(p)) await ws.importZip(p);
-    else if (/\.(tex|bib|pdf|png|jpe?g)$/i.test(p)) {
-      toast({ kind: "info", source: "VexelTeX", title: "Drop a folder or a .zip", body: "To open a project, drop its folder (or an Overleaf ZIP) here." });
+    if (/\.zip$/i.test(p)) return void (await ws.importZip(p));
+    const sources = paths.filter((f) => /\.(tex|ltx|typ|md|markdown)$/i.test(f));
+    if (sources.length > 0) await ws.openDropped(sources);
+    else if (/\.\w{1,5}$/.test(p) && /\.(bib|sty|cls|txt|pdf|png|jpe?g|svg|gif|csv|docx?)$/i.test(p)) {
+      toast({
+        kind: "info",
+        source: "VexelTeX",
+        title: ws.project ? "Drop this on the file list" : "Drop a document or a folder",
+        body: ws.project ? "Files dropped on the list on the left are copied into the project." : "A .tex, .typ or .md file, a project folder or an Overleaf ZIP opens here.",
+      });
     } else await ws.openProject(p);
   }
 
@@ -343,7 +350,7 @@
 
   {#if dragging}
     <div class="dropzone">
-      <div>Drop a project folder or an Overleaf ZIP</div>
+      <div>Drop a .tex, .typ or .md file, a project folder or an Overleaf ZIP</div>
     </div>
   {/if}
 

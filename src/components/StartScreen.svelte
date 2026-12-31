@@ -84,7 +84,7 @@
       {/if}
     </section>
 
-    <p class="hint muted">Tip: drop a project folder or an Overleaf ZIP anywhere on this window. Press <kbd>{fmt("Mod+K")}</kbd> for all commands.</p>
+    <p class="hint muted">Tip: drop a .tex, .typ or .md file, a project folder or an Overleaf ZIP anywhere on this window. Press <kbd>{fmt("Mod+K")}</kbd> for all commands.</p>
     <p class="hint ai muted">
       <Bot size={14} />
       <span>Working with an AI assistant? Let Claude, Cursor or VS Code read, edit and compile your document —

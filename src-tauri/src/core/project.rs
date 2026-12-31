@@ -65,6 +65,8 @@ pub struct FileNode {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProjectInfo {
+    /// The folder has more files than are listed (see [`MAX_NODES`]).
+    pub incomplete: bool,
     pub root: String,
     pub name: String,
     pub tree: Vec<FileNode>,
@@ -148,7 +150,9 @@ pub fn open(root: &Path) -> Result<ProjectInfo> {
     let saved = settings.main_file.clone().filter(|m| resolve(root, m).map(|p| p.is_file()).unwrap_or(false));
     let main_file = saved.or_else(|| detect_main(root, &tree));
     let hints = settings::build_hints(root, main_file.as_deref());
+    let incomplete = count_nodes(&tree) >= MAX_NODES;
     Ok(ProjectInfo {
+        incomplete,
         root: root.display().to_string(),
         name: root.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
         tree,
@@ -233,31 +237,67 @@ pub fn delete_project(parent: &Path, root: &Path) -> Result<()> {
     }
 }
 
+/// More files and folders than this aren't listed: a file opened from Documents
+/// or Downloads makes that folder the project, and it may hold half a million.
+pub const MAX_NODES: usize = 10_000;
+
+/// The files of a project. Folder by folder from the top, so that in a huge one
+/// the files nearest to the top are there; folders beyond the limit stay empty.
 pub fn read_tree(root: &Path) -> Result<Vec<FileNode>> {
-    walk(root, root, 0)
+    read_tree_up_to(root, MAX_NODES)
 }
 
-fn walk(root: &Path, dir: &Path, depth: usize) -> Result<Vec<FileNode>> {
-    if depth > 12 {
-        return Ok(vec![]);
-    }
-    let entries = fs::read_dir(dir).map_err(|e| AppError::io("read the folder", dir, e))?;
-    let mut nodes = Vec::new();
-    for entry in entries.flatten() {
-        let name = entry.file_name().to_string_lossy().into_owned();
-        let path = entry.path();
-        let Ok(ft) = entry.file_type() else { continue };
-        let is_dir = ft.is_dir();
-        if is_dir && (SKIP_DIRS.contains(&name.as_str())) {
+fn read_tree_up_to(root: &Path, max: usize) -> Result<Vec<FileNode>> {
+    // (parent, node): parents always come before their children.
+    let mut found: Vec<(Option<usize>, FileNode)> = Vec::new();
+    let mut folders = std::collections::VecDeque::from([(root.to_path_buf(), None, 0)]);
+    while let Some((dir, parent, depth)) = folders.pop_front() {
+        if depth > 12 || (depth > 0 && found.len() >= max) {
             continue;
         }
-        let Some(rel) = to_rel(root, &path) else { continue };
-        let children = if is_dir { walk(root, &path, depth + 1)? } else { vec![] };
-        nodes.push(FileNode { generated: !is_dir && is_generated(&name), name, path: rel, is_dir, children });
+        let entries = match fs::read_dir(&dir) {
+            Ok(e) => e,
+            Err(e) if depth == 0 => return Err(AppError::io("read the folder", &dir, e)),
+            // One that may not be read (Windows' "My Music" in Documents) doesn't spoil the rest.
+            Err(_) => continue,
+        };
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let path = entry.path();
+            let Ok(ft) = entry.file_type() else { continue };
+            let is_dir = ft.is_dir();
+            if is_dir && (SKIP_DIRS.contains(&name.as_str())) {
+                continue;
+            }
+            let Some(rel) = to_rel(root, &path) else { continue };
+            if is_dir {
+                folders.push_back((path, Some(found.len()), depth + 1));
+            }
+            found.push((parent, FileNode { generated: !is_dir && is_generated(&name), name, path: rel, is_dir, children: vec![] }));
+        }
     }
-    // Folders first, then case-insensitive by name.
+    // From the last one back: every folder is complete before it goes into its own parent.
+    let mut top = Vec::new();
+    let mut inside: Vec<Vec<FileNode>> = vec![Vec::new(); found.len()];
+    for (i, (parent, mut node)) in found.into_iter().enumerate().rev() {
+        node.children = std::mem::take(&mut inside[i]);
+        sort_nodes(&mut node.children);
+        match parent {
+            Some(p) => inside[p].push(node),
+            None => top.push(node),
+        }
+    }
+    sort_nodes(&mut top);
+    Ok(top)
+}
+
+/// Folders first, then case-insensitive by name.
+fn sort_nodes(nodes: &mut [FileNode]) {
     nodes.sort_by(|a, b| b.is_dir.cmp(&a.is_dir).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));
-    Ok(nodes)
+}
+
+fn count_nodes(nodes: &[FileNode]) -> usize {
+    nodes.iter().map(|n| 1 + count_nodes(&n.children)).sum()
 }
 
 /// Picks the root document: a `.tex` with `\documentclass`, preferring
@@ -335,7 +375,7 @@ fn collect_ext(nodes: &[FileNode], ext: &str, out: &mut Vec<String>) {
 }
 
 /// True if `cmd` occurs outside a `%` comment.
-fn has_command(text: &str, cmd: &str) -> bool {
+pub(crate) fn has_command(text: &str, cmd: &str) -> bool {
     text.lines().any(|line| {
         let code = strip_comment(line);
         code.contains(cmd)
@@ -844,6 +884,26 @@ mod tests {
         // LaTeX wins in mixed projects.
         write_text(&root, "main.tex", "\\documentclass{article}\\begin{document}x\\end{document}").unwrap();
         assert_eq!(open(&root).unwrap().main_file.as_deref(), Some("main.tex"));
+        fs::remove_dir_all(root).ok();
+    }
+
+    #[test]
+    fn a_huge_folder_is_listed_from_the_top() {
+        let root = std::env::temp_dir().join(format!("vexeltex-huge-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        for i in 0..5 {
+            for j in 0..10 {
+                write_text(&root, &format!("d{i}/deep/f{j}.tex"), "x").unwrap();
+            }
+        }
+        write_text(&root, "zz.tex", "x").unwrap();
+        let all = read_tree(&root).unwrap();
+        assert_eq!(count_nodes(&all), 5 + 5 + 50 + 1);
+        assert_eq!((all[0].path.as_str(), all[0].children[0].children[9].path.as_str()), ("d0", "d0/deep/f9.tex"));
+        let some = read_tree_up_to(&root, 20).unwrap();
+        assert_eq!(some.len(), 6, "everything at the top is there");
+        assert_eq!(some[5].name, "zz.tex");
+        assert!((20..=30).contains(&count_nodes(&some)), "{}", count_nodes(&some));
         fs::remove_dir_all(root).ok();
     }
 }

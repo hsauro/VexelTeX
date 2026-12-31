@@ -24,6 +24,7 @@ particular remembered window size and position. A full list of changes is given 
 - **Books made of frames** (programmed instruction) — frame names are suggested while typing, and links between frames can be followed.
 - **Jumping between the PDF and Markdown** in such books, in both directions, usually to the exact word.
 - **Accessible PDFs** — templates for an article and slides (`ltx-talk`) that LuaLaTeX turns into tagged PDFs, and a warning for pictures and drawings without a description.
+- **Drag and drop of source files** — a `.tex`, `.typ` or `.md` file dropped on the start screen or the editor opens and compiles.
 - **Window position and size** are remembered.
 - **Complete error messages with MiKTeX** — long messages are no longer cut off.
 - **Missing Perl generates an error message** — MiKTeX needs Perl to compile with latexmk; Settings and the error message now say so and what to install.

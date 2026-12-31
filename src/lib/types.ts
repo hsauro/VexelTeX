@@ -91,6 +91,8 @@ export interface ProjectInfo {
   mainFile: string | null;
   settings: ProjectSettings;
   hints: BuildHints;
+  /** The folder has more files than the tree lists. */
+  incomplete?: boolean;
 }
 
 export type Severity = "error" | "warning" | "info";
