@@ -799,3 +799,42 @@ test("A Markdown book: frame names are suggested, Ctrl+click and F12 go there an
   assert.deepEqual(errors, []);
   await page.context().close();
 });
+
+test("Accessible PDFs: templates to choose, and pictures without a description are pointed out", async () => {
+  const page = await open();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const text = () => page.evaluate(() => window.__vexeltex.editor.view.state.doc.toString());
+  const write = (doc) => page.evaluate((doc) => {
+    const { view } = window.__vexeltex.editor;
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: doc }, selection: { anchor: 0 } });
+  }, doc);
+  const marks = page.locator(".cm-lintRange-warning");
+  const body = "\\documentclass{article}\n\\usepackage{graphicx,tikz}\n\\begin{document}\n\\includegraphics[width=3cm]{images/example.png}\n\n\\begin{tikzpicture}\n\\end{tikzpicture}\n\\end{document}\n";
+  await write(body);
+  await page.waitForTimeout(900);
+  assert.equal(await marks.count(), 0, "an ordinary document is left alone");
+  await write("\\DocumentMetadata{tagging=on}\n" + body);
+  await marks.nth(1).waitFor();
+  assert.equal(await marks.filter({ hasText: "\\includegraphics" }).count(), 1);
+
+  await marks.filter({ hasText: "\\includegraphics" }).hover();
+  await page.getByRole("button", { name: "Add a description" }).click();
+  await page.keyboard.type("A hill");
+  assert.ok((await text()).includes("\\includegraphics[width=3cm, alt={A hill}]{images/example.png}"));
+  await page.waitForFunction(() => document.querySelectorAll(".cm-lintRange-warning").length === 1);
+  await marks.first().hover();
+  await page.getByRole("button", { name: "It's only decoration" }).click();
+  assert.ok((await text()).includes("\\begin{tikzpicture}[artifact]"));
+  await page.waitForFunction(() => document.querySelectorAll(".cm-lintRange-warning").length === 0);
+
+  // The dialog; the accessible ones exist for LaTeX only.
+  await page.keyboard.press("Control+Shift+N");
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("radio", { name: /Accessible slides/ }).click();
+  await dialog.getByRole("radio", { name: /^Typst/ }).click();
+  assert.equal(await dialog.getByRole("radio", { name: /Presentation/ }).getAttribute("aria-checked"), "true", "slides stay slides");
+  assert.equal(await dialog.getByRole("radio", { name: /Accessible/ }).count(), 0);
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});

@@ -16,6 +16,7 @@ import { linter, lintGutter, forceLinting, type Diagnostic as CmDiagnostic } fro
 import { tags as t } from "@lezer/highlight";
 import { COMMANDS, ENVIRONMENTS, ENV_BODY, TYPST_FUNCTIONS } from "./completions";
 import { typst } from "./typst-mode";
+import { makesTaggedPdf, picturesWithoutDescription } from "./accessible";
 import { markdown } from "./markdown-mode";
 import { frameAt, nameQuery, nearness, type Frame } from "./frames";
 import { isMarkdown, rangesOf } from "./mathRanges";
@@ -335,6 +336,35 @@ function latexCompletions(host: EditorHost) {
 const diagnosticsChanged = StateEffect.define<null>();
 
 /** Compile diagnostics + missing-package checks with a one-click fix. */
+/** In a document that becomes an accessible PDF: pictures without a description. */
+function undescribed(text: string): CmDiagnostic[] {
+  const put = (v: EditorView, at: number, insert: string, cursor: number) => {
+    v.dispatch({ changes: { from: at, insert }, selection: { anchor: at + cursor }, effects: closeHoverTooltips, scrollIntoView: true, userEvent: "input" });
+    v.focus();
+  };
+  return picturesWithoutDescription(text).map((p) => {
+    const { at, before, after } = p.insert;
+    const actions = [
+      {
+        name: "Add a description",
+        apply: (v: EditorView) => (p.empty != null ? put(v, p.empty, "", 0) : put(v, at, `${before}alt={}${after}`, before.length + 5)),
+      },
+    ];
+    if (p.empty == null) {
+      const mark = `${before}artifact${after}`;
+      actions.push({ name: "It's only decoration", apply: (v: EditorView) => put(v, at, mark, mark.length) });
+    }
+    return {
+      from: p.from,
+      to: p.to,
+      severity: "warning",
+      source: "Accessibility",
+      message: `This ${p.kind} has no description, so screen readers can't tell what it shows.\n\nSay what one is meant to see in it, e.g. alt={Concentration rises and levels off at 1 mM}.`,
+      actions,
+    };
+  });
+}
+
 function latexLinter(host: EditorHost, getPath: () => string) {
   return linter((view) => {
     const path = getPath();
@@ -364,6 +394,7 @@ function latexLinter(host: EditorHost, getPath: () => string) {
     if (path.endsWith(".tex")) {
       const preamble = host.getPreamble(path);
       const included = host.getPreambleIncludes?.(path) ?? "";
+      if (makesTaggedPdf(preamble ?? text)) out.push(...undescribed(text));
       for (const m of findMissingPackages(text, preamble ?? text, included)) {
         out.push({
           from: m.from, to: m.to, severity: "warning", source: "VexelTeX",

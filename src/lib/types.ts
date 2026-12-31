@@ -250,7 +250,7 @@ export interface ProjectRefs {
 }
 
 export type Template =
-  | "blank" | "article" | "report" | "beamer" | "letter"
+  | "blank" | "article" | "report" | "beamer" | "letter" | "accessibleArticle" | "accessibleTalk"
   | "typstBlank" | "typstArticle" | "typstReport" | "typstSlides" | "typstLetter";
 
 // --- Git (src-tauri/src/core/git.rs) ---

@@ -17,6 +17,13 @@
       { id: "beamer", name: "Presentation", desc: "Beamer slides" },
       { id: "letter", name: "Letter", desc: "Formal letter" },
       { id: "blank", name: "Blank", desc: "Just the essentials" },
+      // LuaLaTeX from TeX Live or MiKTeX: not on Android.
+      ...(platform.mobile
+        ? []
+        : [
+            { id: "accessibleArticle" as const, name: "Accessible article", desc: "Tagged PDF for screen readers. Needs TeX Live or MiKTeX" },
+            { id: "accessibleTalk" as const, name: "Accessible slides", desc: "Tagged PDF, with ltx-talk. Needs TeX Live or MiKTeX" },
+          ]),
     ],
     typst: [
       { id: "typstArticle", name: "Article", desc: "Paper or short report with abstract" },
@@ -35,8 +42,10 @@
     if (f === format) return;
     // Keep the same kind of document when switching format.
     const i = TEMPLATES[format].findIndex((t) => t.id === template);
+    // The accessible ones exist for LaTeX only.
+    const same = template === "accessibleTalk" ? 2 : template === "accessibleArticle" ? 0 : Math.max(0, i);
     format = f;
-    template = TEMPLATES[f][Math.max(0, i)].id;
+    template = TEMPLATES[f][same].id;
   }
   let name = $state("My document");
   // Android: projects always live in the app's projects folder.

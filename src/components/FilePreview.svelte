@@ -27,7 +27,7 @@
   let loading = $state(true);
   let actual = $state(false);
 
-  const snippet = $derived(`\\includegraphics[width=0.8\\linewidth]{${ws.graphicsPath(path)}}`);
+  const snippet = $derived(ws.graphicsCommand(path));
   const target = $derived(ws.lastTextTab && ws.tabs.some((t) => t.path === ws.lastTextTab) && ws.lastTextTab.endsWith(".tex") ? ws.lastTextTab : null);
 
   onMount(() => {

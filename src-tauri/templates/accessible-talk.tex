@@ -1,0 +1,43 @@
+% !TEX program = lualatex
+% Accessible slides with ltx-talk: much like Beamer, but the PDF is tagged for
+% screen readers. This block has to stay before \documentclass; set the language here.
+\DocumentMetadata{
+  lang = en-US,
+  pdfversion = 2.0,
+  pdfstandard = ua-2,
+  tagging = on,
+  tagging-setup = {math/setup = mathml-SE}
+}
+\documentclass{ltx-talk}
+\usepackage{tikz}
+\hypersetup{pdftitle = {Untitled}} % the title a screen reader announces
+
+\title{Untitled}
+\author{Your Name}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \maketitle
+\end{frame}
+
+\begin{frame}
+  \frametitle{First slide}
+  \begin{itemize}
+    \item Every slide needs a title of its own
+    \item Lists and formulas are tagged: $e = r - y$
+    \item Don't rely on color alone
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Pictures need a description}
+  \begin{tikzpicture}[alt = {A curve rises steeply from zero and levels off}]
+    \draw[->] (0,0) -- (5,0) node[right] {$t$};
+    \draw[->] (0,0) -- (0,3) node[above] {$x$};
+    \draw[thick] (0,0) .. controls (1,2.4) and (2,2.7) .. (4.8,2.7);
+  \end{tikzpicture}
+\end{frame}
+
+\end{document}

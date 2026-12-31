@@ -155,6 +155,10 @@ pub enum ProjectTemplate {
     Letter,
     /// LaTeX with just the essentials.
     Blank,
+    /// LaTeX article as an accessible (tagged) PDF; needs LuaLaTeX from TeX Live or MiKTeX.
+    AccessibleArticle,
+    /// LaTeX slides as an accessible (tagged) PDF, with ltx-talk; needs LuaLaTeX from TeX Live or MiKTeX.
+    AccessibleTalk,
     /// Typst paper or short report with abstract.
     TypstArticle,
     /// Typst thesis or report: chapters, table of contents.
@@ -173,6 +177,8 @@ impl ProjectTemplate {
             ProjectTemplate::Article => Template::Article,
             ProjectTemplate::Report => Template::Report,
             ProjectTemplate::Beamer => Template::Beamer,
+            ProjectTemplate::AccessibleArticle => Template::AccessibleArticle,
+            ProjectTemplate::AccessibleTalk => Template::AccessibleTalk,
             ProjectTemplate::Letter => Template::Letter,
             ProjectTemplate::Blank => Template::Blank,
             ProjectTemplate::TypstArticle => Template::TypstArticle,
@@ -189,6 +195,8 @@ impl ProjectTemplate {
             ProjectTemplate::Article => "LaTeX article",
             ProjectTemplate::Report => "LaTeX thesis / report",
             ProjectTemplate::Beamer => "LaTeX presentation",
+            ProjectTemplate::AccessibleArticle => "accessible LaTeX article",
+            ProjectTemplate::AccessibleTalk => "accessible LaTeX presentation",
             ProjectTemplate::Letter => "LaTeX letter",
             ProjectTemplate::Blank => "blank LaTeX document",
             ProjectTemplate::TypstArticle => "Typst article",

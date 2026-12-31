@@ -1,7 +1,9 @@
 //! Project templates for "New project" and the "Welcome to VexelTeX" example.
 
+use super::compile::{Engine, TexFlavor};
 use super::error::{AppError, ErrorSource, Result};
 use super::project::{self, BUILD_DIR};
+use super::settings::{self, ProjectSettings};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -14,6 +16,9 @@ pub enum Template {
     Report,
     Beamer,
     Letter,
+    /// Tagged PDFs for screen readers: these need LuaLaTeX.
+    AccessibleArticle,
+    AccessibleTalk,
     TypstBlank,
     TypstArticle,
     TypstReport,
@@ -29,6 +34,8 @@ impl Template {
             Template::Report => include_str!("../../templates/report.tex"),
             Template::Beamer => include_str!("../../templates/beamer.tex"),
             Template::Letter => include_str!("../../templates/letter.tex"),
+            Template::AccessibleArticle => include_str!("../../templates/accessible-article.tex"),
+            Template::AccessibleTalk => include_str!("../../templates/accessible-talk.tex"),
             Template::TypstBlank => include_str!("../../templates/typst/blank.typ"),
             Template::TypstArticle => include_str!("../../templates/typst/article.typ"),
             Template::TypstReport => include_str!("../../templates/typst/report.typ"),
@@ -87,6 +94,10 @@ pub fn new_project(parent: &Path, name: &str, template: Template) -> Result<Path
     fs::create_dir_all(&root).map_err(|e| AppError::io("create the project", &root, e))?;
     project::write_text(&root, template.main_name(), template.main_tex())?;
     project::write_text(&root, ".gitignore", &gitignore())?;
+    if matches!(template, Template::AccessibleArticle | Template::AccessibleTalk) {
+        // Tectonic is XeTeX-based and can't tag; the formulas need LuaLaTeX.
+        settings::save(&root, &ProjectSettings { engine: Some(Engine::Latexmk), flavor: Some(TexFlavor::Lualatex), ..Default::default() })?;
+    }
     Ok(root)
 }
 
@@ -143,6 +154,15 @@ mod tests {
         let p = new_project(&base, "Thesis", Template::Report).unwrap();
         assert!(fs::read_to_string(p.join("main.tex")).unwrap().contains("{report}"));
         assert_eq!(fs::read_to_string(p.join(".gitignore")).unwrap(), ".vexeltex/out/\n");
+        assert_eq!(settings::load(&p).engine, None, "the user's own choice");
+        for (name, template, class) in
+            [("Paper", Template::AccessibleArticle, "{article}"), ("Talk", Template::AccessibleTalk, "{ltx-talk}")]
+        {
+            let p = new_project(&base, name, template).unwrap();
+            assert!(fs::read_to_string(p.join("main.tex")).unwrap().contains(class));
+            let s = settings::load(&p);
+            assert_eq!((s.engine, s.flavor), (Some(Engine::Latexmk), Some(TexFlavor::Lualatex)));
+        }
         assert!(new_project(&base, "Thesis", Template::Blank).is_err(), "never overwrite");
         assert!(new_project(&base, "a/b", Template::Blank).is_err());
         assert!(new_project(&base, "..", Template::Blank).is_err());

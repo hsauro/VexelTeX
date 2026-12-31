@@ -1,0 +1,69 @@
+% !TEX program = lualatex
+% An accessible (tagged) PDF: screen readers find headings, lists, tables and
+% formulas. This block has to stay before \documentclass; set the language here.
+\DocumentMetadata{
+  lang = en-US,
+  pdfversion = 2.0,
+  pdfstandard = ua-2,
+  tagging = on,
+  tagging-setup = {math/setup = mathml-SE}
+}
+\documentclass[11pt]{article}
+\usepackage{unicode-math}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle = {Untitled}} % the title a screen reader announces
+
+\title{Untitled}
+\author{Your Name}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  One or two sentences about what this article is about.
+\end{abstract}
+
+\section{Introduction}
+Write here. Use \verb|\section| for headings and \verb|itemize| for lists, so
+that they are tagged as such.
+
+\begin{equation}
+  e^{i\pi} + 1 = 0
+  \label{eq:euler}
+\end{equation}
+
+Equation~\eqref{eq:euler} is famous.
+
+\section{Pictures}
+Every picture needs a description of what it shows, also one that is included
+with \verb|\includegraphics[alt={...}]|.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[alt = {A curve rises steeply from zero and levels off}]
+    \draw[->] (0,0) -- (4,0) node[right] {$t$};
+    \draw[->] (0,0) -- (0,2.4) node[above] {$x$};
+    \draw[thick] (0,0) .. controls (0.8,1.8) and (1.6,2) .. (3.8,2);
+  \end{tikzpicture}
+  \caption{A response that settles.}
+  \label{fig:response}
+\end{figure}
+
+\section{Tables}
+The first row is marked as the heading of its columns.
+
+\begin{table}[htbp]
+  \centering
+  \tagpdfsetup{table/header-rows = {1}}
+  \begin{tabular}{lr}
+    Quantity & Value \\ \hline
+    Gain     & 2.0   \\
+    Delay    & 0.5
+  \end{tabular}
+  \caption{Two quantities.}
+\end{table}
+
+\end{document}

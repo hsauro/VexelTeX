@@ -686,6 +686,16 @@
                 "type": "string"
               },
               {
+                "const": "accessible_article",
+                "description": "LaTeX article as an accessible (tagged) PDF; needs LuaLaTeX from TeX Live or MiKTeX.",
+                "type": "string"
+              },
+              {
+                "const": "accessible_talk",
+                "description": "LaTeX slides as an accessible (tagged) PDF, with ltx-talk; needs LuaLaTeX from TeX Live or MiKTeX.",
+                "type": "string"
+              },
+              {
                 "const": "typst_article",
                 "description": "Typst paper or short report with abstract.",
                 "type": "string"

@@ -10,6 +10,7 @@ import { toast, toastError } from "./toasts.svelte";
 import { usepackageInsertPos, preambleIncludes, packageLoads } from "./latex/packages";
 import { dirOf } from "./latex/outline";
 import { setRulePos } from "./math/typst";
+import { makesTaggedPdf } from "./latex/accessible";
 import { parseMacros, katexMacros, type Macro } from "./math/macros";
 import { mergeDownloads } from "./downloads";
 import { applyEdits } from "./textEdits";
@@ -999,12 +1000,19 @@ class Workspace {
     return base && file.startsWith(base) ? file.slice(base.length) : file;
   }
 
+  /** The command that includes `file`; in a document for an accessible PDF with the place for its description. */
+  graphicsCommand(file: string): string {
+    const main = this.mainFile;
+    const preamble = main ? (this.editor?.text(main) ?? "") : "";
+    return `\\includegraphics[width=0.8\\linewidth${makesTaggedPdf(preamble) ? ", alt={}" : ""}]{${this.graphicsPath(file)}}`;
+  }
+
   figureSnippet(file: string): string {
     const label = (file.split("/").pop() ?? "").replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9-]+/g, "-");
     return [
       "\\begin{figure}[htbp]",
       "  \\centering",
-      `  \\includegraphics[width=0.8\\linewidth]{${this.graphicsPath(file)}}`,
+      `  ${this.graphicsCommand(file)}`,
       "  \\caption{}",
       `  \\label{fig:${label}}`,
       "\\end{figure}",

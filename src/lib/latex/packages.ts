@@ -64,6 +64,7 @@ const ALTERNATIVES: Record<string, string[]> = {
 const CLASS_PROVIDES: Record<string, string[]> = {
   beamer: ["xcolor", "graphicx", "hyperref", "amsmath", "amssymb", "url", "tikz"],
   memoir: ["graphicx", "url"],
+  "ltx-talk": ["amsmath", "mathtools", "unicode-math", "hyperref", "xcolor", "graphicx", "url"],
   scrartcl: [], scrreprt: [], scrbook: [],
 };
 
