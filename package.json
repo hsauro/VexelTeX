@@ -1,7 +1,7 @@
 {
   "name": "vexeltex",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A fast, modern, local LaTeX editor.",
   "license": "MIT",
   "type": "module",
