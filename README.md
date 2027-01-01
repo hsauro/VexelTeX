@@ -25,7 +25,8 @@ particular remembered window size and position. A full list of changes is given 
 - **Jumping between the PDF and Markdown** in such books, in both directions, usually to the exact word.
 - **Accessible PDFs** — templates for an article and slides (`ltx-talk`) that LuaLaTeX turns into tagged PDFs, and a warning for pictures and drawings without a description.
 - **Drag and drop of source files** — a `.tex`, `.typ` or `.md` file dropped on the start screen or the editor opens and compiles.
-- **Window position and size** are remembered.
+- **Find in the PDF** — search the finished document and open the source of any match.
+- **A restart continues where you left off** — the project, its open tabs and the window position and size are remembered.
 - **Complete error messages with MiKTeX** — long messages are no longer cut off.
 - **Missing Perl generates an error message** — MiKTeX needs Perl to compile with latexmk; Settings and the error message now say so and what to install.
 
@@ -74,7 +75,7 @@ No TeX installation needed: VexelTeX ships with [Tectonic](https://tectonic-type
 - **Images in two clicks** — drag files onto the file tree (or *Add files…*), preview images and PDF figures, insert a ready-made `figure` with one click.
 - **Works with AI assistants** — let Claude Code, Claude Desktop, Cursor or VS Code read your project, make edits you see live and can undo, compile and fix errors (MCP). Off by default; one click to connect, one click to disconnect. See [docs/mcp.md](docs/mcp.md).
 - **Look under the hood** — *Build details* shows the engine and its version, the document class and every package with its version, plus links to the output folder and the full log. No log flood: it's there when you open it.
-- **Safe with your files** — atomic saves, autosave, deleting goes to the system trash, nothing is overwritten without asking. Files changed outside VexelTeX (a Git pull, another editor, a sync tool) are reloaded; if you have unsaved edits in one, VexelTeX asks which version to keep. Build output lives in `.vexeltex/out/`, keeping your folder clean.
+- **Safe with your files** — atomic saves, autosave, deleting goes to the system trash, nothing is overwritten without asking. Files changed outside VexelTeX (a Git pull, another editor, a sync tool) are reloaded; if you have unsaved edits in one, VexelTeX asks which version to keep. The PDF is saved beside its source; LaTeX's other files (`.aux`, `.log` …) go to `.vexeltex/out/`, keeping your folder clean.
 
 ### A quick look
 
@@ -125,7 +126,7 @@ VexelTeX works on ordinary folders — there's no special project format.
 - **Back to Overleaf:** *Export project as ZIP* and upload it as a new project.
 - **For arXiv and journals:** *Export clean ZIP* leaves out auxiliary files but keeps the `.bbl`.
 
-Per-project choices (main file, engine) are stored in `.vexeltex/project.json` — commit it so they travel with the project via Git. Build output in `.vexeltex/out/` is git-ignored in new projects.
+Per-project choices (main file, engine) are stored in `.vexeltex/project.json` — commit it so they travel with the project via Git. The build files in `.vexeltex/out/` and the PDF are git-ignored in new projects.
 
 ## Cite from Zotero
 

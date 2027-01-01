@@ -4,14 +4,16 @@
 //! The command comes with the request, never from the project's files alone:
 //! the UI asks before it runs a command it hasn't been allowed to run. It is
 //! started directly, without a shell, in the project folder. The PDF it makes
-//! is copied to the output folder, so that viewing and exporting it work as for
-//! every other build.
+//! is shown and exported from where the command puts it, never from a copy: a
+//! copy goes out of date when the command is run outside VexelTeX.
 
 use super::buildinfo::BuildDetails;
 use super::compile::{find_in_path, hide_window, read_lines, CancelHandle, CompileRequest, CompileResult, EngineChild, Progress};
 use super::diagnostics::{self, Diagnostic, Severity};
 use super::error::{AppError, ErrorSource, Result};
-use super::project::{self, FileNode, BUILD_DIR};
+use super::output_pdf;
+use super::project::{self, FileNode};
+use super::settings;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -25,6 +27,28 @@ pub struct BuildCommand {
     pub command: String,
     /// The PDF it makes, relative to the project folder.
     pub pdf: String,
+}
+
+/// The one PDF of `main_file` that is shown, searched and exported: the file the
+/// project's own command makes, else the one beside the main file.
+pub fn shown_pdf(root: &Path, main_file: &str) -> Result<PathBuf> {
+    project::resolve(root, main_file)?;
+    // On phones the command can't run: the UI compiles the main file there.
+    let own = if cfg!(any(target_os = "android", target_os = "ios")) { None } else { settings::load(root).build };
+    if let Some(build) = own.filter(|b| !b.command.trim().is_empty()) {
+        return made_pdf(root, &build);
+    }
+    output_pdf::beside(root, main_file)
+}
+
+/// The PDF `build` makes; refused outside the project or when it isn't a PDF.
+fn made_pdf(root: &Path, build: &BuildCommand) -> Result<PathBuf> {
+    let made = project::resolve(root, build.pdf.trim())?;
+    if !made.extension().is_some_and(|e| e.eq_ignore_ascii_case("pdf")) {
+        return Err(AppError::new(ErrorSource::FileSystem, "The build command's PDF isn't set")
+            .hint("Enter the PDF it makes in Settings → This project, e.g. build/latex/book.pdf."));
+    }
+    Ok(made)
 }
 
 /// Splits a command line at spaces; quotes (`"` or `'`) keep words together.
@@ -72,18 +96,11 @@ pub fn run(
             AppError::new(ErrorSource::App, "The build command is empty").hint("Enter it in Settings → This project → Build command.")
         );
     };
-    let made = project::resolve(&root, build.pdf.trim())?;
-    if !made.extension().is_some_and(|e| e.eq_ignore_ascii_case("pdf")) {
-        return Err(AppError::new(ErrorSource::App, "The build command's PDF isn't set")
-            .hint("Enter the PDF it makes in Settings → This project, e.g. build/latex/book.pdf."));
-    }
+    let made = made_pdf(&root, build)?;
     let exe = find_program(&root, program).ok_or_else(|| {
         AppError::new(ErrorSource::Engine, format!("“{program}” wasn't found"))
             .hint("The build command starts with a program: check its name in Settings → This project, and that it is installed and on your PATH (restart VexelTeX after installing it).")
     })?;
-    let out_dir = root.join(BUILD_DIR).join("out");
-    std::fs::create_dir_all(&out_dir).map_err(|e| AppError::io("create the build folder", &out_dir, e))?;
-
     let label = words.iter().take(2).cloned().collect::<Vec<_>>().join(" ");
     let start = Instant::now();
     let started_at = SystemTime::now();
@@ -137,13 +154,11 @@ pub fn run(
         take(line, &mut log);
     }
 
-    let stem = Path::new(&req.main_file).file_stem().unwrap_or_default().to_string_lossy().into_owned();
-    let pdf = out_dir.join(format!("{stem}.pdf"));
     let duration_ms = start.elapsed().as_millis() as u64;
     let result = |ok, canceled, diagnostics, log| CompileResult {
         ok,
         canceled,
-        pdf_path: pdf.is_file().then(|| pdf.display().to_string()),
+        pdf_path: made.is_file().then(|| made.display().to_string()),
         diagnostics,
         duration_ms,
         log,
@@ -170,19 +185,15 @@ pub fn run(
         let last = log.lines().rev().map(str::trim).find(|l| !l.is_empty()).unwrap_or("no message");
         diags.insert(0, note(Severity::Error, format!("The build command failed: {last}"), Some("Its full output is in the raw log.")));
     }
-    if status.success() {
-        if made.is_file() {
-            std::fs::copy(&made, &pdf).map_err(|e| AppError::io("copy the PDF to", &pdf, e))?;
-        } else {
-            diags.insert(
-                0,
-                note(
-                    Severity::Error,
-                    format!("The build command ran, but didn't make {}", build.pdf),
-                    Some("Check the PDF's path in Settings → This project, and that the command makes a PDF (some need an option such as --pdf)."),
-                ),
-            );
-        }
+    if status.success() && !made.is_file() {
+        diags.insert(
+            0,
+            note(
+                Severity::Error,
+                format!("The build command ran, but didn't make {}", build.pdf),
+                Some("Check the PDF's path in Settings → This project, and that the command makes a PDF (some need an option such as --pdf)."),
+            ),
+        );
     }
     let ok = status.success() && made.is_file();
     Ok(result(ok, false, diags, log))
@@ -355,8 +366,14 @@ mod tests {
         let mut stages = vec![];
         let res = compile(&req, &CancelHandle::default(), |p| stages.push(p.detail)).unwrap();
         assert!(res.ok && !res.canceled, "{:?}\n{}", res.diagnostics, res.log);
-        let shown = std::fs::read_to_string(root.join(BUILD_DIR).join("out/ch01.pdf")).unwrap();
-        assert!(shown.contains("made with --pdf"), "{shown}");
+        let shown = || shown_pdf(&root, &req.main_file).unwrap();
+        assert_eq!(shown(), root.join("src/ch01.pdf"), "no command set: beside the main file");
+        settings::save(&root, &settings::ProjectSettings { build: req.build.clone(), ..Default::default() }).unwrap();
+        // The command's own file, not a copy: a build outside VexelTeX is what is shown next.
+        assert_eq!(shown(), root.join("build/book.pdf"));
+        assert_eq!(res.pdf_path, Some(shown().display().to_string()));
+        assert!(std::fs::read_to_string(shown()).unwrap().contains("made with --pdf"));
+        assert!(!root.join("src/ch01.pdf").exists() && !root.join(project::BUILD_DIR).join("out").exists(), "no second copy");
         assert_eq!((res.diagnostics[0].file.as_deref(), res.diagnostics[0].line), (Some("src/ch01.md"), Some(1)));
         std::fs::remove_dir_all(root).ok();
     }

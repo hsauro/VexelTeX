@@ -256,8 +256,13 @@ export async function confirmDialog(message: string, title = "VexelTeX", labels?
 
 export async function revealInFolder(path: string) {
   if (!isTauri) return;
-  const { revealItemInDir } = await import("@tauri-apps/plugin-opener");
-  await revealItemInDir(path);
+  try {
+    const { revealItemInDir } = await import("@tauri-apps/plugin-opener");
+    await revealItemInDir(path);
+  } catch (e) {
+    const { toast } = await import("./toasts.svelte");
+    toast({ kind: "warning", source: "File system", title: "Couldn't show it in the file manager", body: `${path}\n\n${toAppError(e).title}` });
+  }
 }
 
 export async function openUrl(url: string) {

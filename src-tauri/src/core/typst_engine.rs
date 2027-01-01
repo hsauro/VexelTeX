@@ -7,6 +7,7 @@ use super::compile::{CancelHandle, CompileResult, Progress};
 use super::diagnostics::{Diagnostic, Severity};
 use super::downloads::{CountingReader, DownloadTracker};
 use super::error::{AppError, ErrorSource, Result};
+use super::output_pdf;
 use super::project::{self, BUILD_DIR};
 use super::typst_sync::{self, Snapshot};
 use std::any::Any;
@@ -111,7 +112,7 @@ pub(super) fn project_file(rel: &str) -> Result<FileId> {
     Ok(RootedPath::new(VirtualRoot::Project, vpath).intern())
 }
 
-/// Compiles `main_file` (project-relative `.typ`) to `<root>/.vexeltex/out/<stem>.pdf`.
+/// Compiles `main_file` (project-relative `.typ`) to a PDF beside it.
 pub fn compile(root: &Path, main_file: &str, cancel: &CancelHandle, mut on_progress: impl FnMut(Progress) + Send) -> Result<CompileResult> {
     let main_abs = project::resolve(root, main_file)?;
     if !main_abs.is_file() {
@@ -121,7 +122,7 @@ pub fn compile(root: &Path, main_file: &str, cancel: &CancelHandle, mut on_progr
     let out_dir = root.join(BUILD_DIR).join("out");
     std::fs::create_dir_all(&out_dir).map_err(|e| AppError::io("create the build folder", &out_dir, e))?;
     let stem = main_abs.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "main".into());
-    let pdf_path = out_dir.join(format!("{stem}.pdf"));
+    let pdf_path = output_pdf::beside(root, main_file)?;
     let label = format!("Typst {TYPST_VERSION}");
     let start = Instant::now();
     let elapsed = || start.elapsed().as_millis() as u64;
@@ -242,9 +243,10 @@ pub fn compile(root: &Path, main_file: &str, cancel: &CancelHandle, mut on_progr
             on_progress(Progress { stage: "Writing PDF".into(), detail: None, elapsed_ms: elapsed(), downloads: downloads.summary() });
             // Atomic write so the preview never sees a half-written file.
             let tmp = out_dir.join(format!("{stem}.pdf.vexeltex-tmp"));
-            if let Err(e) = std::fs::write(&tmp, bytes).and_then(|_| std::fs::rename(&tmp, &pdf_path)) {
+            let written = std::fs::write(&tmp, bytes).map_err(|e| AppError::io("write the PDF", &tmp, e));
+            if let Err(e) = written.and_then(|_| output_pdf::place(root, main_file, &tmp)) {
                 restore(previous);
-                return Err(AppError::io("write the PDF", &pdf_path, e));
+                return Err(e);
             }
             typst_sync::put(root, snapshot);
         }

@@ -18,6 +18,7 @@ pub mod git;
 pub mod github;
 pub mod locate;
 pub mod menu;
+pub mod output_pdf;
 pub mod project;
 pub mod refs;
 #[cfg(windows)]

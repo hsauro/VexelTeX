@@ -15,8 +15,7 @@
   import { settings } from "../lib/settings.svelte";
   import { fmt } from "../lib/commands.svelte";
   import {
-    search, trackSearch, runSearch, gotoMatch, replaceOne, replaceInFile, replaceAll, undoReplace,
-  } from "../lib/search.svelte";
+    search, trackSearch, runSearch, gotoMatch, replaceOne, replaceInFile, replaceAll, undoReplace, hasMarkdown, markdownOnly } from "../lib/search.svelte";
   import type { FileMatches, SearchMatch } from "../lib/types";
 
   trackSearch(() => settings.layout.side === "search" && settings.layout.treeOpen);
@@ -114,6 +113,12 @@
         </span>
       </div>
     </div>
+    {#if hasMarkdown()}
+      <label class="only">
+        <input type="checkbox" checked={markdownOnly()} onchange={(e) => (settings.searchFiles = e.currentTarget.checked ? "markdown" : "all")} />
+        Only Markdown files
+      </label>
+    {/if}
     {#if search.showReplace}
       <div class="line">
         <span class="indent"></span>
@@ -251,6 +256,16 @@
     flex: none;
     width: 24px; /* WCAG 2.5.8 target size */
     height: 30px;
+  }
+  .only {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1_5);
+    margin-left: 26px;
+    min-height: var(--control-h-sm);
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    cursor: pointer;
   }
   .toggle-replace :global(svg) {
     transition: transform var(--dur) var(--ease);

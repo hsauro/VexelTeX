@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { onMount, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
+  import Search from "@lucide/svelte/icons/search";
+  import ChevronUp from "@lucide/svelte/icons/chevron-up";
+  import ChevronDown from "@lucide/svelte/icons/chevron-down";
+  import FileInput from "@lucide/svelte/icons/file-input";
+  import X from "@lucide/svelte/icons/x";
   import ZoomIn from "@lucide/svelte/icons/zoom-in";
   import ZoomOut from "@lucide/svelte/icons/zoom-out";
   import Share2 from "@lucide/svelte/icons/share-2";
@@ -16,6 +21,8 @@
   import { setShownPdf } from "../lib/bookSync.svelte";
   import { trackTextSelection } from "../lib/pdfTextSelection";
   import { fromViewPoint, toViewRect } from "../lib/pdfRotate";
+  import { findOnPage, pageText, partCorners, plainQuery, type PageText, type TextItem } from "../lib/pdfSearch";
+  import { fmt, isMac, ui } from "../lib/commands.svelte";
 
   /** A document point (page + fraction of that page) and where it sits in the viewport. */
   type Anchor = { index: number; fx: number; fy: number; px: number; py: number };
@@ -186,6 +193,7 @@
       c.dataset.index = String(i);
       c.title = "Double-click to show the source line";
       c.appendChild(document.createElement("canvas"));
+      drawHits(c, i);
       next.appendChild(c);
       boxes.push(c);
     }
@@ -316,14 +324,24 @@
     currentPage = n;
   }
 
+  let loads = 0;
+  let shownPrint = "";
+  async function fingerprint(bytes: ArrayBuffer): Promise<string> {
+    return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)).join();
+  }
+
   async function load() {
     const p = ws.project;
     const main = ws.mainFile;
     if (!p || !main) return;
     loading = true;
+    const mine = ++loads;
     try {
       const [lib, bytes] = await Promise.all([loadPdfjs(), api.readPdf(p.root, main)]);
       const data = new Uint8Array(bytes);
+      // Our own build is also reported as a changed file: the same PDF isn't drawn twice.
+      const print = await fingerprint(bytes);
+      if (mine !== loads || (doc && !error && print === shownPrint)) return;
       const next = await lib.getDocument({ data }).promise;
       const nextSizes: { w: number; h: number }[] = [];
       const nextUnrotated: { w: number; h: number; rotate: number }[] = [];
@@ -334,27 +352,32 @@
         const [x0, y0, x1, y1] = page.view;
         nextUnrotated.push({ w: Math.abs(x1 - x0), h: Math.abs(y1 - y0), rotate: page.rotate });
       }
+      if (mine !== loads) return void next.loadingTask.destroy(); // a newer PDF is being loaded
       const old = doc;
       doc = next;
+      shownPrint = print;
       setShownPdf(next);
       sizes = nextSizes;
       unrotated = nextUnrotated;
       pageCount = next.numPages;
       error = null;
       await buildLayer();
+      if (finding) void search(false);
       void old?.loadingTask.destroy();
     } catch (e) {
+      if (mine !== loads) return;
       const err = toAppError(e);
       // No PDF yet is normal before the first successful compile.
       error = err.source === "fileSystem" ? null : err.title;
       if (err.source !== "fileSystem") console.error(e);
     } finally {
-      loading = false;
+      if (mine === loads) loading = false;
     }
   }
 
   $effect(() => {
     void ws.pdfVersion;
+    void ws.pdfFile; // another PDF set in the project's settings
     load();
   });
 
@@ -482,16 +505,224 @@
 
   function reveal() {
     const p = ws.project;
-    const main = ws.mainFile;
-    if (!p || !main) return;
-    const stem = main.split("/").pop()!.replace(/\.tex$/i, "");
-    revealInFolder(joinPath(p.root, `.vexeltex/out/${stem}.pdf`));
+    if (p && ws.pdfFile) void revealInFolder(joinPath(p.root, ws.pdfFile));
   }
+
+  // --- Find in the PDF ---
+  /** A found place: its page (0-based) and its boxes in percent of the page, so they follow every zoom level. */
+  type Hit = { page: number; boxes: { left: number; top: number; width: number; height: number }[] };
+  /** More than this are not listed: nobody steps through them. */
+  const MAX_HITS = 2000;
+  let finding = $state(false);
+  let query = $state("");
+  let hits: Hit[] = $state.raw([]);
+  let hitIndex = $state(-1);
+  let reading = $state(false);
+  let findInput: HTMLInputElement | undefined = $state();
+  /** The text of every page, read once per PDF. */
+  const texts = new WeakMap<PDFDocumentProxy, Promise<{ pages: PageText[]; families: Map<string, string>[] }>>();
+  let searchRun = 0;
+  /** Where the search starts: the page on screen when it was opened, then the last place stepped to. The places shown while typing don't move it. */
+  let startPage = 0;
+  let searchTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function textsOf(d: PDFDocumentProxy) {
+    let t = texts.get(d);
+    if (!t) {
+      t = (async () => {
+        const pages: PageText[] = [];
+        const families: Map<string, string>[] = [];
+        for (let i = 1; i <= d.numPages; i++) {
+          const content = await (await d.getPage(i)).getTextContent();
+          pages.push(pageText(content.items.filter((it) => "str" in it) as TextItem[]));
+          families.push(new Map(Object.entries(content.styles).map(([name, s]) => [name, s.fontFamily])));
+        }
+        return { pages, families };
+      })();
+      texts.set(d, t);
+    }
+    return t;
+  }
+
+  let ruler: CanvasRenderingContext2D | null = null;
+  /** How far into an item a character starts, 0 to 1: letters differ in width, so measure them in a font of the same kind. */
+  function shareIn(family: string) {
+    return (item: TextItem, at: number) => {
+      if (at <= 0) return 0;
+      if (at >= item.str.length) return 1;
+      ruler ??= document.createElement("canvas").getContext("2d");
+      if (!ruler) return at / item.str.length;
+      ruler.font = `100px ${family || "serif"}`;
+      return ruler.measureText(item.str.slice(0, at)).width / (ruler.measureText(item.str).width || 1);
+    };
+  }
+
+  /** Looks for the query; `jump`: go to the first place from the page on screen (not after a new build: the view stays). */
+  async function search(jump = true) {
+    const d = doc;
+    const q = plainQuery(query);
+    const run = ++searchRun;
+    if (!d || !q) {
+      hits = [];
+      hitIndex = -1;
+      redrawHits();
+      return;
+    }
+    reading = true;
+    const t = await textsOf(d).catch(() => null);
+    if (run !== searchRun || d !== doc) return;
+    reading = false;
+    const found: Hit[] = [];
+    for (let p = 0; t && p < t.pages.length && found.length < MAX_HITS; p++) {
+      const places = findOnPage(t.pages[p], q, MAX_HITS - found.length);
+      if (places.length === 0) continue;
+      const view = (await d.getPage(p + 1)).getViewport({ scale: 1 });
+      if (run !== searchRun || d !== doc) return;
+      for (const parts of places) {
+        found.push({
+          page: p,
+          boxes: parts.map((part) => {
+            const item = t.pages[p].items[part.item];
+            const corners = partCorners(item, part.from, part.to, shareIn(t.families[p].get(item.fontName ?? "") ?? "serif")).map(([x, y]) => view.convertToViewportPoint(x, y));
+            const xs = corners.map((c) => c[0]);
+            const ys = corners.map((c) => c[1]);
+            const [left, top] = [Math.min(...xs), Math.min(...ys)];
+            return { left: (left / view.width) * 100, top: (top / view.height) * 100, width: ((Math.max(...xs) - left) / view.width) * 100, height: ((Math.max(...ys) - top) / view.height) * 100 };
+          }),
+        });
+      }
+    }
+    const before = hitIndex;
+    // A new PDF came while the first search was still on: nothing was shown yet, so there is no view to keep.
+    if (before < 0) jump = true;
+    hits = found;
+    if (jump) {
+      const from = found.findIndex((h) => h.page >= startPage);
+      hitIndex = found.length ? Math.max(0, from) : -1;
+      // Too many to list them as far as the start ("e"): stay there until there is more to go by.
+      if (from < 0 && found.length >= MAX_HITS) jump = false;
+    } else hitIndex = Math.min(before, found.length - 1);
+    redrawHits();
+    if (jump) showHit();
+  }
+
+  function onQuery() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => void search(), 120);
+  }
+
+  function drawHits(box: HTMLElement, page: number) {
+    box.querySelectorAll(".hit").forEach((el) => el.remove());
+    if (!finding) return;
+    hits.forEach((h, i) => {
+      if (h.page !== page) return;
+      for (const b of h.boxes) {
+        const el = document.createElement("div");
+        el.className = i === hitIndex ? "hit now" : "hit";
+        Object.assign(el.style, { left: `${b.left}%`, top: `${b.top}%`, width: `${b.width}%`, height: `${b.height}%` });
+        box.appendChild(el);
+      }
+    });
+  }
+
+  function redrawHits() {
+    const pages = new Set(hits.map((h) => h.page));
+    layer?.querySelectorAll<HTMLElement>(".page").forEach((box) => {
+      const i = Number(box.dataset.index);
+      if (pages.has(i) || box.querySelector(".hit")) drawHits(box, i);
+    });
+  }
+
+  /** Scrolls to the current place, unless it is well in view already. */
+  function showHit() {
+    const h = hits[hitIndex];
+    const box = h && layer?.querySelector<HTMLDivElement>(`.page[data-index="${h.page}"]`);
+    if (!h || !box || !scroller) return;
+    const b = h.boxes[0];
+    const top = box.offsetTop + (b.top / 100) * box.offsetHeight;
+    const left = box.offsetLeft + (b.left / 100) * box.offsetWidth;
+    const right = left + (b.width / 100) * box.offsetWidth;
+    const inView = top > scroller.scrollTop + 30 && top < scroller.scrollTop + scroller.clientHeight - 60;
+    const sideways = left < scroller.scrollLeft || right > scroller.scrollLeft + scroller.clientWidth;
+    if (inView && !sideways) return;
+    scroller.scrollTo({ top: inView ? scroller.scrollTop : top - scroller.clientHeight / 3, left: sideways ? left - scroller.clientWidth / 3 : scroller.scrollLeft });
+  }
+
+  function step(by: number) {
+    if (hits.length === 0) return;
+    hitIndex = (hitIndex + by + hits.length) % hits.length;
+    startPage = hits[hitIndex].page;
+    redrawHits();
+    showHit();
+  }
+
+  /** Opens the source of the current place, like a double-click on it. */
+  function openHitSource() {
+    const h = hits[hitIndex];
+    const raw = h && unrotated[h.page];
+    if (!h || !raw) return;
+    const b = h.boxes[0];
+    const size = sizes[h.page];
+    const [x, y] = fromViewPoint(((b.left + b.width / 2) / 100) * size.w, ((b.top + b.height * 0.6) / 100) * size.h, raw.rotate, raw.w, raw.h);
+    void ws.showSource(h.page + 1, x, y);
+  }
+
+  async function openFind() {
+    if (!finding) startPage = currentPage - 1;
+    finding = true;
+    await tick();
+    findInput?.focus();
+    findInput?.select();
+    if (query) void search();
+    else if (doc) void textsOf(doc).catch(() => {}); // read ahead while the user types
+  }
+
+  function closeFind() {
+    finding = false;
+    searchRun++;
+    reading = false;
+    redrawHits();
+    scroller?.focus({ preventScroll: true });
+  }
+
+  function findKeys(e: KeyboardEvent) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (isMac ? e.metaKey : e.ctrlKey) openHitSource();
+      else step(e.shiftKey ? -1 : 1);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      closeFind();
+    }
+  }
+
+  /** Mod+F with the PDF in focus searches it; in the editor the same keys search the file. */
+  function paneKeys(e: KeyboardEvent) {
+    if ((isMac ? e.metaKey : e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      void openFind();
+    } else if (finding && e.key === "F3") {
+      e.preventDefault();
+      step(e.shiftKey ? -1 : 1);
+    } else if (finding && e.key === "Escape" && !e.defaultPrevented) {
+      e.preventDefault();
+      closeFind();
+    }
+  }
+
+  let asked = ui.findPdf;
+  $effect(() => {
+    if (ui.findPdf === asked) return;
+    asked = ui.findPdf;
+    untrack(() => void openFind());
+  });
 
   const zoomLabel = $derived(typeof settings.pdfZoom === "number" ? `${Math.round(settings.pdfZoom * 100)}%` : null);
 </script>
 
-<div class="pdfview">
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="pdfview" onkeydown={paneKeys}>
   <div class="bar">
     <div class="group">
       <button class="icon-btn" title="Zoom out (Ctrl+scroll)" aria-label="Zoom out" onclick={() => zoom(1 / 1.15)}><ZoomOut size={16} /></button>
@@ -504,6 +735,7 @@
         {#each [0.5, 0.75, 1, 1.25, 1.5, 2] as z}<option value={String(z)}>{z * 100}%</option>{/each}
       </select>
       <button class="icon-btn" title="Zoom in (Ctrl+scroll)" aria-label="Zoom in" onclick={() => zoom(1.15)}><ZoomIn size={16} /></button>
+      <button class="find-btn" aria-pressed={finding} title="Find in PDF ({fmt('Mod+Alt+F')}, or {fmt('Mod+F')} after a click in the PDF)" aria-label="Find in PDF" onclick={() => (finding ? closeFind() : void openFind())} disabled={pageCount === 0}><Search size={14} aria-hidden="true" /><span>Find in PDF</span></button>
     </div>
     <div class="group">
       {#if pageCount > 0}<span class="pages muted">Page {currentPage} / {pageCount}</span>{/if}
@@ -515,6 +747,18 @@
       {/if}
     </div>
   </div>
+  {#if finding}
+    <div class="find" role="search" aria-label="Find in PDF">
+      <input class="input" bind:this={findInput} bind:value={query} oninput={onQuery} onkeydown={findKeys} placeholder="Find in PDF" aria-label="Find in PDF" spellcheck="false" autocomplete="off" />
+      <span class="count muted" role="status">
+        {#if reading}Searching…{:else if !query.trim()}{:else if hits.length === 0}Not found{:else}{hitIndex + 1} of {hits.length}{hits.length >= MAX_HITS ? "+" : ""}{/if}
+      </span>
+      <button class="icon-btn" title="Previous (Shift+Enter)" aria-label="Previous match" disabled={hits.length === 0} onclick={() => step(-1)}><ChevronUp size={16} /></button>
+      <button class="icon-btn" title="Next (Enter)" aria-label="Next match" disabled={hits.length === 0} onclick={() => step(1)}><ChevronDown size={16} /></button>
+      <button class="icon-btn" title="Open the source of this place ({fmt('Mod+Enter')}, or double-click it)" aria-label="Open the source of this match" disabled={hits.length === 0} onclick={openHitSource}><FileInput size={16} /></button>
+      <button class="icon-btn" title="Close (Esc)" aria-label="Close the search" onclick={closeFind}><X size={16} /></button>
+    </div>
+  {/if}
   <!-- Double-click (PDF → source) is a pointer shortcut on top of the pages, not a control. -->
   <!-- Focusable, so the pages can be scrolled with the arrow and Page keys even when they hold no links. -->
   <!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
@@ -556,6 +800,58 @@
     padding: 0 var(--space-1_5);
     background: var(--surface);
     border-bottom: 1px solid var(--border);
+  }
+  .find-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 26px;
+    margin-left: var(--space-1);
+    padding: 0 var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+  .find-btn:hover:not(:disabled) {
+    background: var(--hover);
+    border-color: var(--accent);
+  }
+  .find-btn:active:not(:disabled) {
+    background: var(--pressed);
+  }
+  .find-btn[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .find-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .find {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-1_5);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .find .input {
+    flex: 1;
+    min-width: 80px;
+    max-width: 320px;
+  }
+  /* Always as wide as a long count, so the buttons stay where they are. */
+  .count {
+    min-width: 88px;
+    padding: 0 var(--space-1);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .group {
     display: flex;
@@ -706,6 +1002,18 @@
   }
   .scroller :global(.pdflink:active) {
     background: color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+  /* Found places. The page is white paper in both themes, so the colours are the same too. */
+  .scroller :global(.hit) {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 2px;
+    background: #ffd84d;
+    mix-blend-mode: multiply;
+  }
+  .scroller :global(.hit.now) {
+    background: #ff9a3d;
+    box-shadow: 0 0 0 2px #ff9a3d;
   }
   /* "Show in PDF": the lines a source line became, fading out. */
   .scroller :global(.synchl) {

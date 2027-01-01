@@ -146,7 +146,7 @@ function externalEdit(path: string, text: string | null) {
 /** `__mock.readOnly("main.tex")`: saving that file fails, as for a write-protected or locked file. */
 const readOnly = new Set<string>();
 /** Counters for the end-to-end tests (`tests/e2e/`): builds started, running now, most at once. */
-const stats = { compiles: 0, running: 0, maxRunning: 0, builds: [] as string[] };
+const stats = { compiles: 0, running: 0, maxRunning: 0, builds: [] as string[], pdfReads: 0 };
 if (typeof window !== "undefined") (window as any).__mock = { externalEdit, readOnly: (p: string, on = true) => (on ? readOnly.add(p) : readOnly.delete(p)), read: (p: string) => files.get(p), requireSignIn: (on = true) => (mockSignIn = on), denyGithub: (on = true) => (mockGithubDenied = on), stats };
 
 async function compile(req: CompileRequest): Promise<CompileResult> {
@@ -191,7 +191,7 @@ async function compileNow(req: CompileRequest): Promise<CompileResult> {
   }
   if (req.build) {
     stats.builds.push(req.build.command);
-    return { ok: true, canceled: false, pdfPath: `${ROOT}/.vexeltex/out/main.pdf`, diagnostics: [], durationMs: 900, log: "wrote " + req.build.pdf, engineLabel: req.build.command.split(" ").slice(0, 2).join(" "), details: emptyDetails };
+    return { ok: true, canceled: false, pdfPath: `${ROOT}/${req.build.pdf}`, diagnostics: [], durationMs: 900, log: "wrote " + req.build.pdf, engineLabel: req.build.command.split(" ").slice(0, 2).join(" "), details: emptyDetails };
   }
   const diagnostics: Diagnostic[] = [];
   for (const [path, text] of files) {
@@ -238,9 +238,9 @@ async function compileNow(req: CompileRequest): Promise<CompileResult> {
   const durationMs = stages.reduce((sum, [, , ms]) => sum + ms, 0);
   if (demoTypst) {
     const details: BuildDetails = { ...emptyDetails, program: "Typst 0.15.1", passes: 1, outDir: `${ROOT}/.vexeltex/out` };
-    return { ok, canceled: false, pdfPath: `${ROOT}/.vexeltex/out/main.pdf`, diagnostics, durationMs, log: "", engineLabel: "Typst 0.15.1", details };
+    return { ok, canceled: false, pdfPath: `${ROOT}/${req.mainFile.replace(/\.[^./]+$/, "")}.pdf`, diagnostics, durationMs, log: "", engineLabel: "Typst 0.15.1", details };
   }
-  return { ok, canceled: false, pdfPath: `${ROOT}/.vexeltex/out/main.pdf`, diagnostics, durationMs, log: "This is a mock log.\n(./main.tex\nLaTeX Warning: ...\n)", engineLabel: req.engine === "tectonic" ? "Tectonic" : "latexmk (pdfLaTeX)", details: sampleDetails as BuildDetails };
+  return { ok, canceled: false, pdfPath: `${ROOT}/${req.mainFile.replace(/\.[^./]+$/, "")}.pdf`, diagnostics, durationMs, log: "This is a mock log.\n(./main.tex\nLaTeX Warning: ...\n)", engineLabel: req.engine === "tectonic" ? "Tectonic" : "latexmk (pdfLaTeX)", details: sampleDetails as BuildDetails };
 }
 
 let mockZoteroAccount: { username: string; userId: number } | null = null;
@@ -390,7 +390,7 @@ async function handle(cmd: string, a: Record<string, any>): Promise<unknown> {
       let searched = 0;
       for (const path of [...files.keys()].sort()) {
         const raw = buffers[path] ?? files.get(path)!;
-        if (raw === "<binary>" || /\.(aux|log)$/.test(path)) continue;
+        if (raw === "<binary>" || /\.(aux|log)$/.test(path) || (q.markdownOnly && !/\.md$/i.test(path))) continue;
         searched++;
         const text = raw.replace(/\r\n?/g, "\n");
         const matches = mockMatches(text, re);
@@ -460,6 +460,7 @@ async function handle(cmd: string, a: Record<string, any>): Promise<unknown> {
     case "export_pdf":
       return null;
     case "read_pdf":
+      stats.pdfReads++;
       return (await fetch(samplePdfUrl)).arrayBuffer();
     case "compile":
       return compile(a.request);

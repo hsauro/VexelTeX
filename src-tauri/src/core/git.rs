@@ -982,19 +982,42 @@ pub fn init(root: &Path) -> Result<()> {
         run(root, "name the branch", &["symbolic-ref", "HEAD", "refs/heads/main"])?;
     }
     let gi = root.join(".gitignore");
-    let wanted = super::templates::gitignore();
-    let entry = wanted.trim();
-    match std::fs::read_to_string(&gi) {
-        Ok(existing) => {
-            if !existing.lines().any(|l| matches!(l.trim(), e if e == entry || e == format!("/{entry}") || e == format!("{BUILD_DIR}/"))) {
-                let sep = if existing.is_empty() || existing.ends_with('\n') { "" } else { "\n" };
-                project::write_text(root, ".gitignore", &format!("{existing}{sep}{wanted}"))?;
-            }
-        }
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => project::write_text(root, ".gitignore", &wanted)?,
+    let existing = match std::fs::read_to_string(&gi) {
+        Ok(text) => text,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
         Err(e) => return Err(AppError::io("read", &gi, e)),
+    };
+    let has = |entry: &str| existing.lines().any(|l| l.trim() == entry);
+    let build = super::templates::gitignore();
+    let out = build.trim();
+    let mut add = String::new();
+    if !has(out) && !has(&format!("/{out}")) && !has(&format!("{BUILD_DIR}/")) {
+        add.push_str(&build);
+    }
+    // The PDFs compiled so far are build output too, though they are beside their sources.
+    for pdf in super::output_pdf::made(root) {
+        let entry = format!("/{}", escape_ignore(&pdf));
+        if !has(&entry) {
+            add.push_str(&format!("{entry}\n"));
+        }
+    }
+    if !add.is_empty() {
+        let sep = if existing.is_empty() || existing.ends_with('\n') { "" } else { "\n" };
+        project::write_text(root, ".gitignore", &format!("{existing}{sep}{add}"))?;
     }
     Ok(())
+}
+
+/// A file name as a .gitignore pattern that matches only that name.
+fn escape_ignore(path: &str) -> String {
+    let mut out = String::new();
+    for c in path.chars() {
+        if matches!(c, '*' | '?' | '[' | ']') {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out
 }
 
 /// Commits every change in the project folder; returns the new commit.
@@ -2043,6 +2066,7 @@ u UD N... 100644 100644 000000 100644 a b c thesis/notes.tex\0";
         init(&root).unwrap();
         local_identity(&root);
         assert_eq!(fs::read_to_string(root.join(".gitignore")).unwrap(), ".vexeltex/out/\n");
+        assert_eq!(escape_ignore("a [1]/b*.pdf"), "a \\[1\\]/b\\*.pdf");
         let st = status(&root).unwrap();
         assert!(st.repo && !st.has_commits);
         assert_eq!(st.branch.as_deref(), Some(branch.as_str()));

@@ -4,13 +4,14 @@
 use crate::core::archive;
 use crate::core::askpass::{self, Answer, Prompts};
 use crate::core::compile::{self, CancelHandle, CompileRequest, CompileResult, EngineStatus};
+use crate::core::custom_build;
 use crate::core::error::{AppError, ErrorSource, Result};
 use crate::core::git::{self, CommitFile, CommitInfo, GitCancel, GitStatus, HistoryPage, PullResult};
 use crate::core::github;
 use crate::core::menu::MenuSpec;
 #[cfg(desktop)]
 use crate::core::menu::{self, MenuStyle, NativeItem, TopMenu};
-use crate::core::project::{self, FileNode, ProjectInfo, BUILD_DIR};
+use crate::core::project::{self, FileNode, ProjectInfo};
 use crate::core::refs::{self, ProjectRefs};
 use crate::core::search::{self, MatchAt, ReplaceOutcome, ReplaceTarget, SearchQuery, SearchResults};
 use crate::core::settings::{self, ProjectSettings};
@@ -366,10 +367,7 @@ pub async fn export_zip(root: String, dest: String, clean: bool) -> Result<usize
 }
 
 fn pdf_path(root: &str, main_file: &str) -> Result<PathBuf> {
-    let root = Path::new(root);
-    project::resolve(root, main_file)?;
-    let stem = Path::new(main_file).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-    Ok(root.join(BUILD_DIR).join("out").join(format!("{stem}.pdf")))
+    custom_build::shown_pdf(Path::new(root), main_file)
 }
 
 /// The compiled PDF as raw bytes (no JSON number arrays).

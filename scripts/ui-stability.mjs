@@ -537,6 +537,11 @@ function audit() {
 }
 
 /** Opens the sidebar (Ctrl+Shift+B) when it is closed. */
+// A project just opened shows its files: the other views are one click away.
+const showSide = async (page, name) => {
+  const tab = page.getByRole("tab", { name });
+  if (await tab.count()) await tab.first().click();
+};
 async function openSidebar(page) {
   if (!(await page.locator("aside.tree").count())) await page.keyboard.press("Control+Shift+b");
   await page.locator("aside.tree").waitFor();
@@ -553,9 +558,9 @@ test("Every screen: names, target sizes, contrast, truncation, nothing cut off, 
     { id: "agent", query: "?demo=agent", settings: { mcpEnabled: true } },
     // The other sidebar tabs, search with results.
     // (In a narrow window the sidebar floats and closes once a file is open: open it as a person would.)
-    { id: "outline", query: "?demo", settings: { layout: { side: "outline" } }, then: openSidebar },
-    { id: "search", query: "?demo", settings: { layout: { side: "search" } }, then: async (page) => { await openSidebar(page); await page.getByPlaceholder("Search in project").fill("section"); await page.locator(".search button[title*=':']").first().waitFor({ timeout: 5000 }); } },
-    { id: "git", query: "?demo", settings: { layout: { side: "git" } }, then: openSidebar },
+    { id: "outline", query: "?demo", then: async (page) => { await openSidebar(page); await showSide(page, "Outline"); } },
+    { id: "search", query: "?demo", then: async (page) => { await openSidebar(page); await showSide(page, "Search"); await page.getByPlaceholder("Search in project").fill("section"); await page.locator(".search button[title*=':']").first().waitFor({ timeout: 5000 }); } },
+    { id: "git", query: "?demo", then: async (page) => { await openSidebar(page); await showSide(page, /Git/); } },
   ];
   for (const mode of modes)
     for (const theme of ["light", "dark"])
@@ -736,7 +741,36 @@ test("A Markdown book: symbols and formulas in the text, and its own build comma
   await page.waitForFunction(() => window.__mock.stats.builds.length === 2);
   assert.equal(asked.length, 2, "not asked again");
   assert.equal(await page.evaluate(() => window.__vexeltex.build.pdf), "build/book.pdf");
+  // The folder button shows the PDF that is there, whatever the main file's ending.
+  assert.equal(await page.evaluate(() => window.__vexeltex.pdfFile), "build/book.pdf");
+  // The book is built outside the app: its new PDF is loaded; other files don't reload it.
+  await idle(page);
+  await page.waitForTimeout(300);
+  const reads = () => page.evaluate(() => window.__mock.stats.pdfReads);
+  const before = await reads();
+  await page.evaluate(() => window.__mock.externalEdit("build/book.log", "log"));
+  await page.waitForTimeout(300);
+  assert.equal(await reads(), before);
+  await page.evaluate(() => window.__mock.externalEdit("build/book.pdf", "<binary>"));
+  await page.waitForFunction((n) => window.__mock.stats.pdfReads === n + 1, before);
+  await page.evaluate(() => window.__vexeltex.updateProjectSettings({ build: undefined, mainFile: "ch01.md" }));
+  assert.equal(await page.evaluate(() => window.__vexeltex.pdfFile), "ch01.pdf");
   assert.deepEqual(errors, []);
+  await page.context().close();
+});
+
+test("The PDF is beside its source, and compiling asks nothing about one that is there already", async () => {
+  const page = await open();
+  const asked = [];
+  page.on("dialog", (d) => { asked.push(d.message()); void d.dismiss(); });
+  const compiles = () => page.evaluate(() => window.__mock.stats.compiles);
+  assert.equal(await page.evaluate(() => window.__vexeltex.pdfFile), "main.pdf");
+  await page.evaluate(() => window.__mock.externalEdit("main.pdf", "<binary>"));
+  const before = await compiles();
+  await page.locator("header .compile").click();
+  await page.waitForFunction((n) => window.__mock.stats.compiles === n + 1, before);
+  await idle(page);
+  assert.deepEqual(asked, []);
   await page.context().close();
 });
 
@@ -877,6 +911,124 @@ test("Dropped source files open and compile; a figure in a folder below only ope
   assert.deepEqual(await page.evaluate(() => window.__vexeltex.tabs.map((t) => t.path)), ["letter.tex"], "only what was dropped");
   assert.deepEqual(await state(), ["letter.tex", "letter.tex"]);
   await page.waitForFunction((n) => window.__mock.stats.compiles === n + 1, n);
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});
+
+test("Find in the PDF: marks every place, steps through them, opens the source; the project search can keep to Markdown", async () => {
+  const page = await open();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.locator(".pdf .textLayer").first().waitFor();
+  // The same keys as in the editor, after a click in the PDF.
+  await page.locator(".pdfview .scroller").focus();
+  await page.keyboard.press("Control+f");
+  const bar = page.getByRole("search", { name: "Find in PDF" });
+  await bar.waitFor();
+  await page.keyboard.type("document");
+  const count = bar.getByRole("status");
+  await page.waitForFunction(() => /^\s*1 of \d+/.test(document.querySelector(".pdfview .find [role=status]")?.textContent ?? ""));
+  const total = Number((await count.textContent()).match(/of (\d+)/)[1]);
+  assert.ok(total > 2, `${total} places`);
+  assert.equal(await page.locator(".pdfview .hit.now").count() > 0, true);
+  // The marks lie on the words.
+  const on = await page.evaluate(() => {
+    const h = document.querySelector(".pdfview .hit.now");
+    const r = h.getBoundingClientRect();
+    return [...h.closest(".page").querySelectorAll(".textLayer span")].some((s) => {
+      const q = s.getBoundingClientRect();
+      return /document/i.test(s.textContent) && r.left >= q.left - 2 && r.right <= q.right + 2 && r.top < q.bottom && r.bottom > q.top;
+    });
+  });
+  assert.ok(on, "the mark is on a line with the word");
+  await page.keyboard.press("Enter");
+  assert.match(await count.textContent(), /2 of/);
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.press("Shift+Enter");
+  assert.match(await count.textContent(), new RegExp(`${total} of ${total}`), "goes round");
+  await page.locator('.pdfview button[aria-label="Zoom in"]').click();
+  await page.waitForTimeout(700);
+  assert.ok(await page.locator(".pdfview .hit").count() >= total, "still marked after zooming");
+  await bar.getByRole("textbox").fill("zzzz");
+  await page.waitForFunction(() => /Not found/.test(document.querySelector(".pdfview .find [role=status]")?.textContent ?? ""));
+  await page.keyboard.press("Escape");
+  assert.equal(await bar.count(), 0);
+  assert.equal(await page.locator(".pdfview .hit").count(), 0);
+  // The bar in the editor says what it searches, in plain words.
+  await page.locator(".cm-content").click();
+  await page.keyboard.press("Control+f");
+  await page.locator(".cm-search").getByText("whole words").waitFor();
+  await page.getByPlaceholder("Find in this file").waitFor();
+  await page.keyboard.press("Escape");
+  // From anywhere, and with a button.
+  await page.locator(".cm-content").click();
+  await page.keyboard.press("Control+Alt+f");
+  await bar.waitFor();
+  await page.getByRole("button", { name: "Find in PDF", exact: true }).click();
+  assert.equal(await bar.count(), 0);
+
+  // The project search: a Markdown book keeps to its chapters.
+  await page.getByRole("tab", { name: "Search" }).click();
+  assert.equal(await page.getByLabel("Only Markdown files").count(), 0, "no Markdown, no choice");
+  await page.evaluate(() => window.__mock.externalEdit("src/ch01.md", "A package of ideas.\n"));
+  const only = page.getByLabel("Only Markdown files");
+  await only.waitFor();
+  assert.equal(await only.isChecked(), false, "a LaTeX document: everything");
+  await page.evaluate(() => window.__vexeltex.updateProjectSettings({ mainFile: "src/ch01.md" }));
+  await page.waitForFunction(() => document.querySelector(".only input").checked);
+  await page.getByRole("textbox", { name: "Search in project" }).fill("package");
+  await page.waitForFunction(() => document.querySelectorAll(".file-head").length === 1);
+  await only.uncheck();
+  await page.waitForFunction(() => document.querySelectorAll(".file-head").length > 1);
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});
+
+test("A restart goes on where one was: project, tabs, the one in front and the cursor", async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "en-US" });
+  await context.addInitScript(() => localStorage.getItem("vexeltex.settings.v1") ?? localStorage.setItem("vexeltex.settings.v1", JSON.stringify({ welcomed: true })));
+  const page = await context.newPage();
+  await page.goto(`${BASE}/`);
+  await page.waitForFunction(() => window.__vexeltex);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const state = () => page.evaluate(() => [window.__vexeltex.tabs.map((t) => t.path), window.__vexeltex.active, window.__vexeltex.editor.cursorLine()]);
+  const root = "/home/demo/Documents/Welcome to VexelTeX";
+  await page.evaluate((r) => window.__vexeltex.openProject(r), root);
+  await idle(page);
+  await page.evaluate(async () => {
+    const ws = window.__vexeltex;
+    await ws.openFile("references.bib", 4);
+    await ws.openFile("chapters/appendix.tex");
+    await ws.openFile("main.tex", 12);
+  });
+  await page.waitForTimeout(200);
+  const before = await state();
+  assert.equal(before[0].length, 3);
+  assert.deepEqual(before.slice(1), ["main.tex", 12]);
+  await page.reload();
+  await idle(page);
+  assert.deepEqual(await state(), before);
+  await page.evaluate(() => window.__vexeltex.activate("references.bib"));
+  assert.equal((await state())[2], 4, "the others at their lines too");
+
+  // A restart keeps the sidebar as it was; a folder opened anew shows its files.
+  await page.getByRole("tab", { name: "Search" }).click();
+  await page.waitForTimeout(400);
+  await page.reload();
+  await idle(page);
+  assert.equal(await page.getByRole("tab", { name: "Search" }).getAttribute("aria-selected"), "true");
+
+  // The start screen stays the start screen; the project still knows its tabs.
+  await page.evaluate(() => window.__vexeltex.closeProject());
+  await page.waitForTimeout(200);
+  await page.reload();
+  await page.getByText(/drop a \.tex, \.typ or \.md file/).waitFor();
+  assert.equal(await page.evaluate(() => window.__vexeltex.project), null);
+  await page.evaluate((r) => window.__vexeltex.openProject(r), root);
+  await idle(page);
+  assert.equal((await state())[0].length, 3);
+  assert.ok(await page.getByRole("treeitem", { name: /main\.tex/ }).isVisible(), "its files are shown");
   assert.deepEqual(errors, []);
   await page.context().close();
 });

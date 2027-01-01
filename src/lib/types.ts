@@ -434,6 +434,8 @@ export interface SearchQuery {
   caseSensitive: boolean;
   wholeWord: boolean;
   regex: boolean;
+  /** Only `.md` files. */
+  markdownOnly?: boolean;
 }
 
 /** Positions are 1-based; columns count UTF-16 code units, like the editor. */

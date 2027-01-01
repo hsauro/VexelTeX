@@ -25,6 +25,8 @@ export const ui = $state({
   about: false,
   /** The formula builder. */
   formula: false,
+  /** Counts up to open the search in the PDF (and to put the cursor there again). */
+  findPdf: 0,
   /** Bottom panel tab. */
   bottomTab: "problems" as "problems" | "details" | "log",
   /** Folder under the pointer while files are dragged over the tree ("" = root, null = none). */
@@ -158,6 +160,7 @@ export const commands: Command[] = [
   { id: "bold", keywords: "strong fett textbf emphasis format", title: "Bold", group: "Edit", shortcut: "Mod+B", when: canEmphasize, run: () => emphasizeActive("bold") },
   { id: "italic", keywords: "emphasis kursiv emph format", title: "Italic", group: "Edit", shortcut: "Mod+I", when: canEmphasize, run: () => emphasizeActive("italic") },
   { id: "formula", keywords: "equation math formula symbol greek fraction root integral sum matrix gleichung formel bruch wurzel", title: "Insert or edit formula…", group: "Edit", shortcut: "Alt+=", when: formulaEditorOpen, run: () => (ui.formula = true) },
+  { id: "findPdf", keywords: "search document preview book text", title: "Find in PDF", group: "Edit", shortcut: "Mod+Alt+F", when: () => ws.mainFile != null, run: () => { if (isCompact()) ui.mobileView = "pdf"; else settings.layout.pdfOpen = true; ui.findPdf++; } },
   { id: "projectSearch", keywords: "find grep all files everywhere", title: "Search in project", group: "Edit", shortcut: "Mod+Shift+F", when: () => hasProject() && !isCompact(), run: () => openProjectSearch() },
   { id: "projectReplace", keywords: "rename find all files everywhere", title: "Replace in project", group: "Edit", shortcut: "Mod+Shift+H", when: () => hasProject() && !isCompact(), run: () => openProjectSearch({ replace: true }) },
   { id: "outline", keywords: "structure sections chapters toc table of contents navigate", title: "Show document outline", group: "View", shortcut: "Mod+Shift+O", when: () => hasProject() && !isCompact(), run: () => { settings.layout.treeOpen = true; settings.layout.side = "outline"; } },

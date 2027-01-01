@@ -93,7 +93,7 @@ pub fn new_project(parent: &Path, name: &str, template: Template) -> Result<Path
     }
     fs::create_dir_all(&root).map_err(|e| AppError::io("create the project", &root, e))?;
     project::write_text(&root, template.main_name(), template.main_tex())?;
-    project::write_text(&root, ".gitignore", &gitignore())?;
+    project::write_text(&root, ".gitignore", &format!("{}/main.pdf\n", gitignore()))?;
     if matches!(template, Template::AccessibleArticle | Template::AccessibleTalk) {
         // Tectonic is XeTeX-based and can't tag; the formulas need LuaLaTeX.
         settings::save(&root, &ProjectSettings { engine: Some(Engine::Latexmk), flavor: Some(TexFlavor::Lualatex), ..Default::default() })?;
@@ -136,7 +136,7 @@ fn write_example(parent: &Path, name: &str, main: &str, files: &[(&str, &[u8])],
     }
     let gi = root.join(".gitignore");
     if !gi.exists() {
-        project::write_text(&root, ".gitignore", &gitignore())?;
+        project::write_text(&root, ".gitignore", &format!("{}/main.pdf\n", gitignore()))?;
     }
     Ok(root)
 }
@@ -153,7 +153,7 @@ mod tests {
 
         let p = new_project(&base, "Thesis", Template::Report).unwrap();
         assert!(fs::read_to_string(p.join("main.tex")).unwrap().contains("{report}"));
-        assert_eq!(fs::read_to_string(p.join(".gitignore")).unwrap(), ".vexeltex/out/\n");
+        assert_eq!(fs::read_to_string(p.join(".gitignore")).unwrap(), ".vexeltex/out/\n/main.pdf\n");
         assert_eq!(settings::load(&p).engine, None, "the user's own choice");
         for (name, template, class) in
             [("Paper", Template::AccessibleArticle, "{article}"), ("Talk", Template::AccessibleTalk, "{ltx-talk}")]

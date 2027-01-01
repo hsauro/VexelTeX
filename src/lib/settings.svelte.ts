@@ -62,6 +62,8 @@ const defaults = {
   searchCase: false,
   searchWord: false,
   searchRegex: false,
+  /** Which files the project search looks in: "auto" = Markdown only when the main file is Markdown. */
+  searchFiles: "auto" as "auto" | "markdown" | "all",
   /** Formula builder: blocks used last (ids, newest first), favourites, and the form chosen last. */
   formulaRecent: [] as string[],
   formulaFavorites: [] as string[],

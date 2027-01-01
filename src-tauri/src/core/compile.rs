@@ -8,6 +8,7 @@ use super::diagnostics::Fix;
 use super::diagnostics::{self, Diagnostic, Severity};
 use super::downloads::{dir_size, DownloadProgress, DownloadTracker};
 use super::error::{AppError, ErrorSource, Result};
+use super::output_pdf;
 use super::project::{self, BUILD_DIR};
 use serde::{Deserialize, Serialize};
 use std::io::{BufRead, BufReader, Read};
@@ -449,7 +450,8 @@ fn compile_once(req: &CompileRequest, cancel: &CancelHandle, on_progress: &mut (
 
     let duration_ms = start.elapsed().as_millis() as u64;
     let stem = main_abs.file_stem().unwrap().to_string_lossy().into_owned();
-    let pdf = out_dir.join(format!("{stem}.pdf"));
+    let made = out_dir.join(format!("{stem}.pdf"));
+    let pdf = output_pdf::beside(&root, &req.main_file)?;
 
     let status = match status {
         Ok(s) => s,
@@ -567,6 +569,31 @@ fn compile_once(req: &CompileRequest, cancel: &CancelHandle, on_progress: &mut (
             hint: Some("Without the sandbox a document can read and write files outside the project. Usually the project is on a drive without file permissions (FAT, exFAT, some network drives): move it to an NTFS drive.".into()),
             fixes: vec![],
         });
+    }
+
+    // Written by this build, or still good (latexmk had nothing to do); not one left by an older, failed build.
+    let fresh = |p: &Path| {
+        let age = std::fs::metadata(p).and_then(|m| m.modified()).ok().and_then(|m| m.elapsed().ok()).unwrap_or_default();
+        age <= start.elapsed() + Duration::from_secs(2)
+    };
+    if made.is_file() && (status.success() || fresh(&made)) {
+        if let Err(e) = output_pdf::place(&root, &req.main_file, &made) {
+            diags.insert(
+                0,
+                Diagnostic {
+                    severity: Severity::Error,
+                    source: "VexelTeX".into(),
+                    file: None,
+                    line: None,
+                    column: None,
+                    end_line: None,
+                    end_column: None,
+                    message: e.title,
+                    hint: e.hint,
+                    fixes: vec![],
+                },
+            );
+        }
     }
 
     let has_errors = diags.iter().any(|d| d.severity == Severity::Error);

@@ -529,6 +529,9 @@ export interface EditorOptions {
   completionAccept: CompletionAccept;
 }
 
+/** Plainer words in the search bar than CodeMirror's own. */
+const SEARCH_WORDS = { "by word": "whole words", Find: "Find in this file" };
+
 /**
  * The completion keys, with the accept key(s) chosen by the user. Precedence
  * is highest, so while the list is open Tab takes the suggestion instead of
@@ -554,7 +557,7 @@ export function createEditor(parent: HTMLElement, host: EditorHost, opts: Editor
   const extensions = (path: string): Extension[] => [
     lineNumbers(), highlightActiveLineGutter(), highlightSpecialChars(), history(), foldGutter(), drawSelection(), dropCursor(),
     EditorState.allowMultipleSelections.of(true), indentOnInput(), bracketMatching(), closeBrackets(), rectangularSelection(),
-    highlightActiveLine(), highlightSelectionMatches(), search({ top: true }),
+    highlightActiveLine(), highlightSelectionMatches(), search({ top: true }), EditorState.phrases.of(SEARCH_WORDS),
     isTypst(path) ? typstLang : isMarkdown(path) ? markdownLang : latex, syntaxHighlighting(highlight), baseTheme,
     autocompletion({
       override: isMarkdown(path)

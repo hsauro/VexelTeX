@@ -1,10 +1,11 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import { git } from "../lib/git.svelte";
+  import { lastProject, saveTabs } from "../lib/session";
   import { ws } from "../lib/workspace.svelte";
   import { settings, effectiveTheme, setSystemDark } from "../lib/settings.svelte";
   import { ui, handleGlobalKey } from "../lib/commands.svelte";
-  import { isTauri } from "../lib/api";
+  import { api, isTauri } from "../lib/api";
   import { initMenu } from "../lib/menu.svelte";
   import { toast } from "../lib/toasts.svelte";
   import { checkCrashReport } from "../lib/crash";
@@ -150,6 +151,19 @@
     return row?.dataset.dir ?? "";
   }
 
+  // The open project and its tabs, for the next start.
+  let following = $state(false);
+  const lines = new Map<string, number>();
+  $effect(() => {
+    const root = ws.project?.root ?? null;
+    const tabs = ws.tabs.map((t) => t.path);
+    const active = ws.active;
+    const cursor = ws.cursor;
+    if (!following || ws.busy) return; // while a project opens, its tabs aren't there yet
+    if (root && cursor) lines.set(`${root}\n${cursor.path}`, cursor.line);
+    saveTabs(root, root ? { tabs: tabs.map((path) => ({ path, line: lines.get(`${root}\n${path}`) ?? 1 })), active } : null);
+  });
+
   // Git status follows the open project and every write VexelTeX makes.
   $effect(() => {
     void ws.project?.root;
@@ -213,6 +227,12 @@
         });
       });
     }
+    // Go on where the user was; after that, keep track of it.
+    const last = new URLSearchParams(location.search).has("demo") || new URLSearchParams(location.search).has("mobile") ? null : lastProject();
+    void (async () => {
+      if (last && (await api.projectExists(last).catch(() => false))) await ws.openProject(last, { resume: true });
+      following = true;
+    })();
     // First start: open the example project, compiled.
     if (!settings.welcomed && settings.recent.length === 0 && !new URLSearchParams(location.search).has("mobile")) ws.openWelcome();
     const params = new URLSearchParams(location.search);

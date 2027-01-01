@@ -38,6 +38,9 @@ pub struct SearchQuery {
     pub whole_word: bool,
     #[serde(default)]
     pub regex: bool,
+    /// Only the chapters of a Markdown book (`.md`), not its figures, scripts and styles.
+    #[serde(default)]
+    pub markdown_only: bool,
 }
 
 /// A compiled query.
@@ -213,7 +216,8 @@ pub fn search(root: &Path, q: &SearchQuery, buffers: &HashMap<String, String>) -
     if files.len() >= MAX_FILES {
         res.truncated = true;
     }
-    for c in files {
+    let markdown = |rel: &str| [".md", ".markdown"].iter().any(|e| rel.to_ascii_lowercase().ends_with(e));
+    for c in files.into_iter().filter(|c| !q.markdown_only || markdown(&c.rel)) {
         if res.match_count >= MAX_MATCHES {
             res.truncated = true;
             break;
@@ -497,6 +501,21 @@ mod tests {
 
     fn q(query: &str) -> SearchQuery {
         SearchQuery { query: query.into(), ..Default::default() }
+    }
+
+    #[test]
+    fn markdown_only_leaves_other_files_out() {
+        let root = tmp("mdonly");
+        for f in ["src/ch01.md", "src/figures/plot.tex", "tools/build.py", "README.MD"] {
+            write(&root, f, "feedback\n");
+        }
+        let paths = |markdown_only| -> Vec<String> {
+            let query = SearchQuery { markdown_only, ..q("feedback") };
+            search(&root, &query, &HashMap::new()).unwrap().files.into_iter().map(|f| f.path).collect()
+        };
+        assert_eq!(paths(false).len(), 4);
+        assert_eq!(paths(true), ["README.MD", "src/ch01.md"]);
+        fs::remove_dir_all(root).ok();
     }
 
     fn tmp(name: &str) -> std::path::PathBuf {

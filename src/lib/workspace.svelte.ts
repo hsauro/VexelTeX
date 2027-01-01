@@ -10,6 +10,7 @@ import { toast, toastError } from "./toasts.svelte";
 import { usepackageInsertPos, preambleIncludes, packageLoads } from "./latex/packages";
 import { dirOf } from "./latex/outline";
 import { setRulePos } from "./math/typst";
+import { savedTabs } from "./session";
 import { makesTaggedPdf } from "./latex/accessible";
 import { parseMacros, katexMacros, type Macro } from "./math/macros";
 import { mergeDownloads } from "./downloads";
@@ -284,13 +285,18 @@ class Workspace {
 
   // ---------- Projects ----------
 
-  async openProject(root: string, opts: { compile?: boolean; file?: string; main?: string | null } = {}) {
+  async openProject(root: string, opts: { compile?: boolean; file?: string; main?: string | null; resume?: boolean } = {}) {
     if (this.project && !(await this.confirmDiscard())) return;
     this.busy = "Opening project…";
     try {
       const info = await api.openProject(root);
       this.closeAllTabs();
       this.project = info;
+      if (!opts.resume) {
+        // A folder just opened shows its files, whatever the sidebar showed before.
+        settings.layout.side = "files";
+        settings.layout.treeOpen = true;
+      }
       this.#watch(info.root);
       this.#lastOkBuildMs = this.#lastBuildMs = null;
       this.#toldAutoCompilePaused = false;
@@ -314,7 +320,9 @@ class Workspace {
         return;
       }
       const main = this.mainFile;
-      if (main) await this.openFile(main);
+      if (await this.#restoreTabs(info)) {
+        // as it was left
+      } else if (main) await this.openFile(main);
       else toast({ kind: "info", source: "VexelTeX", title: "No main file found", body: "Right-click your root .tex file in the file tree and choose “Set as main file”." });
       this.pdfVersion++;
       // A build command may take long, and may not be allowed yet: the last PDF is shown until the user compiles.
@@ -326,6 +334,24 @@ class Workspace {
     } finally {
       this.busy = null;
     }
+  }
+
+  /** The tabs that were open when this project was last used, each at its line. False: none (any more). */
+  async #restoreTabs(p: ProjectInfo): Promise<boolean> {
+    const saved = savedTabs(p.root);
+    if (!saved) return false;
+    const files = new Set<string>();
+    const collect = (nodes: FileNode[]) => nodes.forEach((n) => (n.isDir ? collect(n.children) : files.add(n.path)));
+    collect(p.tree);
+    const tabs = saved.tabs.filter((t) => files.has(t.path));
+    // The one in front last, so that it is in front again.
+    const front = tabs.find((t) => t.path === saved.active) ?? tabs.at(-1);
+    for (const t of tabs) {
+      await this.openFile(t.path, t.line);
+      await Promise.resolve(); // its cursor is set before the next one opens
+    }
+    if (front && front !== tabs.at(-1)) await this.openFile(front.path, front.line);
+    return tabs.length > 0;
   }
 
   /** Opens source files dropped on the window: in the project they belong to, compiled if they are documents. */
@@ -396,6 +422,12 @@ class Workspace {
   async openFolderDialog() {
     const dir = await pickFolder("Open a LaTeX project folder");
     if (dir) await this.openProject(dir);
+  }
+
+  /** The PDF that is shown, relative to the project: where the project's own command puts it, else beside the main file. */
+  get pdfFile(): string | null {
+    if (this.build) return this.build.pdf;
+    return this.mainFile ? this.mainFile.replace(/\.[^./]+$/, "") + ".pdf" : null;
   }
 
   /** True when the main file is a Typst document (compiled by the built-in Typst). */
@@ -580,6 +612,10 @@ class Workspace {
     const p = this.project;
     if (!p || changes.length === 0) return;
     for (const c of changes) this.#incDisk.delete(c.path);
+    // The PDF was built outside VexelTeX: show that one. (After a build of our own it is loaded anyway.)
+    const pdf = this.pdfFile?.replace(/\\/g, "/").replace(/^(\.\/)+/, "").toLowerCase();
+    const madePdf = (path: string) => pdf === path.toLowerCase() || pdf?.startsWith(path.toLowerCase() + "/");
+    if (this.status.state !== "running" && changes.some((c) => c.exists && madePdf(c.path))) this.pdfVersion++;
     // Refresh the tree only when files appeared or disappeared, not on every save.
     const known = filePaths(p.tree);
     const dirs = new Set<string>();
@@ -1308,6 +1344,8 @@ class Workspace {
       if (this.project !== p) return null;
       this.status = { state: "done", result };
       this.log = result.log;
+      // A stopped build command may have rewritten its PDF already.
+      if (result.canceled && build) this.pdfVersion++;
       if (!result.canceled) {
         this.#lastBuildMs = result.durationMs;
         if (result.ok) {

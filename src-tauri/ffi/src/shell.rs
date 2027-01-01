@@ -16,7 +16,7 @@ use vexeltex_lib::core::askpass::{self, Answer, Prompts};
 use vexeltex_lib::core::compile::{self, CancelHandle, CompileRequest};
 use vexeltex_lib::core::error::{AppError, ErrorSource, Result};
 use vexeltex_lib::core::git::{self, GitCancel};
-use vexeltex_lib::core::project::{self, BUILD_DIR};
+use vexeltex_lib::core::project;
 use vexeltex_lib::core::settings::{self, ProjectSettings};
 use vexeltex_lib::core::spell::{self, Lang};
 use vexeltex_lib::core::synctex;
@@ -86,9 +86,7 @@ fn shown(path: PathBuf) -> String {
 }
 
 fn pdf_path(root: &Path, main_file: &str) -> Result<PathBuf> {
-    project::resolve(root, main_file)?;
-    let stem = Path::new(main_file).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-    Ok(root.join(BUILD_DIR).join("out").join(format!("{stem}.pdf")))
+    vexeltex_lib::core::custom_build::shown_pdf(root, main_file)
 }
 
 fn credentials() -> Result<PathBuf> {

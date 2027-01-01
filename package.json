@@ -11,6 +11,7 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "tauri": "tauri",
     "setup:tectonic": "node scripts/fetch-tectonic.mjs",
+    "build:quick": "node scripts/quick-build.mjs",
     "build:mcp": "node scripts/build-mcp-proxy.mjs",
     "build:embed": "vite build --config vite.embed.config.ts",
     "test:scripts": "node --test \"scripts/**/*.test.mjs\"",

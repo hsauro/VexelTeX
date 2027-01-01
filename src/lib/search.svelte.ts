@@ -8,6 +8,8 @@ import { api, confirmDialog, toAppError } from "./api";
 import { ws } from "./workspace.svelte";
 import { settings } from "./settings.svelte";
 import { toast, toastError } from "./toasts.svelte";
+import { isMarkdown } from "./latex/mathRanges";
+import type { FileNode } from "./types";
 import type { AppError, FileMatches, MatchAt, SearchQuery, SearchResults } from "./types";
 
 /** Pause after typing in the search field before searching. */
@@ -44,8 +46,21 @@ export const search = $state({
   focusRequest: 0,
 });
 
+/** The project has Markdown files, so searching only them is a choice. */
+export function hasMarkdown(): boolean {
+  const any = (nodes: FileNode[]): boolean => nodes.some((n) => (n.isDir ? any(n.children) : isMarkdown(n.path)));
+  return any(ws.project?.tree ?? []);
+}
+
+/** Search only the Markdown files: as the user chose, else when the book itself is written in Markdown. */
+export function markdownOnly(): boolean {
+  if (settings.searchFiles === "all") return false;
+  const book = ws.mainFile != null && isMarkdown(ws.mainFile);
+  return settings.searchFiles === "markdown" ? book || hasMarkdown() : book;
+}
+
 export function currentQuery(): SearchQuery {
-  return { query: search.query, caseSensitive: settings.searchCase, wholeWord: settings.searchWord, regex: settings.searchRegex };
+  return { query: search.query, caseSensitive: settings.searchCase, wholeWord: settings.searchWord, regex: settings.searchRegex, markdownOnly: markdownOnly() };
 }
 
 /** Unsaved text of open files, by path. */
@@ -103,7 +118,7 @@ export function trackSearch(active: () => boolean) {
     if (untrack(() => search.root) !== root) untrack(resetSearch);
   });
   $effect(() => {
-    void [search.query, settings.searchCase, settings.searchWord, settings.searchRegex];
+    void [search.query, settings.searchCase, settings.searchWord, settings.searchRegex, markdownOnly()];
     if (!untrack(active)) return;
     schedule(TYPE_DEBOUNCE_MS);
   });

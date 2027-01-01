@@ -10,6 +10,7 @@ const CHOICES: Record<string, readonly unknown[]> = {
   flavor: ["pdflatex", "xelatex", "lualatex"],
   autoCompile: ["always", "fast", "off"],
   completionAccept: ["tab", "enter", "both"],
+  searchFiles: ["auto", "markdown", "all"],
   formulaMode: ["inline", "display", "numbered", "lines"],
 };
 
