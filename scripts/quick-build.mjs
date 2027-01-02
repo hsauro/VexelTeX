@@ -1,15 +1,15 @@
 // A build for trying a change: minutes faster than a release, because it skips
 // the heavy optimization (`[profile.quick]` in src-tauri/Cargo.toml) and the installer.
 //
-//   npm run build:quick             build, then put the exe where the release one is
-//   npm run build:quick -- --place  only put the last one there (after closing VexelTeX)
+//   npm run build:quick   build, then put the exe where the release one is
 //
-// It builds beside the release (src-tauri/target/quick), so VexelTeX may stay open
-// meanwhile; only the last step needs it closed. Releases are built with `tauri build`.
+// VexelTeX may stay open: it runs on, and the next start is the new one (see
+// in-use.mjs). Releases are built with `tauri build`.
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { replaceProgram } from "./in-use.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const target = join(root, "src-tauri", "target");
@@ -31,27 +31,16 @@ function build() {
 }
 
 function put() {
-  if (!existsSync(made)) {
-    console.error("There is no quick build yet. Run: npm run build:quick");
-    process.exit(1);
-  }
   mkdirSync(join(target, "release"), { recursive: true });
-  try {
-    // Windows refuses this while the program runs.
-    copyFileSync(made, place);
-  } catch (e) {
-    if (e.code !== "EBUSY" && e.code !== "EPERM" && e.code !== "EACCES") throw e;
-    console.error(`\nVexelTeX is open, so ${place} is still the old one.\nClose it, then run: npm run build:quick -- --place`);
-    process.exit(2);
-  }
+  const running = replaceProgram(made, place);
   // The engine and the helper for AI assistants stand beside it; the release build may not have run here.
   for (const name of ["tectonic", "vexeltex-mcp"]) {
     const file = process.platform === "win32" ? `${name}.exe` : name;
     const [from, to] = [join(target, "quick", file), join(target, "release", file)];
     if (!existsSync(to) && existsSync(from)) copyFileSync(from, to);
   }
-  console.log(`Ready: ${place}`);
+  console.log(`Ready: ${place}${running ? "\nVexelTeX is open: the next start is the new one." : ""}`);
 }
 
-if (!process.argv.includes("--place")) build();
+build();
 put();

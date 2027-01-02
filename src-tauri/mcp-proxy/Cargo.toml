@@ -1,6 +1,6 @@
 [package]
 name = "vexeltex-mcp"
-version = "1.1.0"
+version = "1.2.0"
 description = "Connects AI agents (MCP clients) to the running VexelTeX app"
 authors = ["VexelTeX contributors", "Nicolas Sauer (KernTeX, the original)"]
 license = "MIT"

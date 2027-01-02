@@ -3,7 +3,7 @@ members = ["mcp-proxy", "ffi"]
 
 [package]
 name = "vexeltex"
-version = "1.1.0"
+version = "1.2.0"
 description = "A fast, modern, local LaTeX editor"
 authors = ["VexelTeX contributors", "Nicolas Sauer (KernTeX, the original)"]
 license = "MIT"
