@@ -26,6 +26,7 @@ particular remembered window size and position. A full list of changes is given 
 - **Accessible PDFs** — templates for an article and slides (`ltx-talk`) that LuaLaTeX turns into tagged PDFs, and a warning for pictures and drawings without a description.
 - **Drag and drop of source files** — a `.tex`, `.typ` or `.md` file dropped on the start screen or the editor opens and compiles.
 - **Find in the PDF** — search the finished document and open the source of any match. The project search can keep to Markdown files.
+- **Right-click menu in the text** — cut, copy, paste, comment out or uncomment, bold, italic, and show in the PDF.
 - **A restart continues where you left off** — the project, its open tabs and the window position and size are remembered.
 - **The PDF is saved beside its source**, as `main.pdf` next to `main.tex`, like in other editors.
 - **Very large folders** open quickly: about 10,000 files are listed at most.

@@ -2,7 +2,9 @@
   import { onMount, untrack } from "svelte";
   import X from "@lucide/svelte/icons/x";
   import FileText from "@lucide/svelte/icons/file-text";
-  import { createEditor } from "../lib/latex/editor";
+  import { createEditor, isCommented, toggleCommentLines } from "../lib/latex/editor";
+  import { commandById } from "../lib/commands.svelte";
+  import { editAction } from "../lib/menu.svelte";
   import { takesFormulas } from "../lib/latex/mathRanges";
   import { chaptersBeside, figuresBeside, followLink } from "../lib/frames.svelte";
   import { searchZotero, citedFromCompletion } from "../lib/zotero.svelte";
@@ -92,6 +94,26 @@
       });
   }
 
+  /** Right-click in the text. */
+  function textMenu(x: number, y: number, view: EditorView) {
+    const path = ws.active ?? "";
+    const selected = !view.state.selection.main.empty;
+    const edit = (label: string, action: string, key: string, disabled = false) => ({ label, shortcut: fmt(`Mod+${key}`), disabled, run: () => { view.focus(); void editAction(action); } });
+    /** A command, if it is for this kind of file. */
+    const command = (id: string, label?: string): MenuEntry[] => {
+      const c = commandById(id);
+      return c && (!c.when || c.when()) ? [{ label: label ?? c.title, shortcut: fmt(c.shortcut), run: () => c.run() }] : [];
+    };
+    const comment: MenuEntry[] = command("comment").length ? [{ label: isCommented(view, path) ? "Uncomment" : "Comment out", shortcut: fmt("Mod+/"), run: () => toggleCommentLines(view) }] : [];
+    const groups: MenuEntry[][] = [
+      [edit("Cut", "cut", "X", !selected), edit("Copy", "copy", "C", !selected), edit("Paste", "paste", "V")],
+      comment,
+      [...command("bold"), ...command("italic")],
+      /\.(tex|ltx|typ|md|markdown)$/i.test(path) ? [{ label: "Show in PDF", run: () => void ws.showInPdf() }] : [],
+    ];
+    menu = { x, y, items: groups.filter((g) => g.length).flatMap((g, i): MenuEntry[] => (i ? ["separator", ...g] : g)), version: (menu?.version ?? 0) + 1 };
+  }
+
   async function addWord(word: string) {
     const p = ws.project;
     if (!p) return;
@@ -133,6 +155,7 @@
         formulaShortcut: fmt("Alt+="),
         spellCheck,
         spellMenu,
+        contextMenu: textMenu,
         getFrames: chaptersBeside,
         getFigures: figuresBeside,
         followLink,

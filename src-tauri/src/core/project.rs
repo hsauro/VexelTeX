@@ -468,10 +468,31 @@ pub fn write_text(root: &Path, rel: &str, content: &str) -> Result<()> {
         let _ = fs::remove_file(&tmp);
         return Err(AppError::io("save", &abs, e));
     }
-    fs::rename(&tmp, &abs).map_err(|e| {
+    replace_patiently(&tmp, &abs).map_err(|e| {
         let _ = fs::remove_file(&tmp);
         AppError::io("save", &abs, e)
     })
+}
+
+/// How long a save waits for another program to let go of the file.
+const PATIENCE: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// Renames `tmp` to `abs`. Windows refuses that while another program has the
+/// file open: TeX keeps a chapter open while it typesets it, and virus scanners
+/// look at every new file. Both are done soon, so try again instead of failing.
+fn replace_patiently(tmp: &Path, abs: &Path) -> std::io::Result<()> {
+    let start = std::time::Instant::now();
+    let mut pause = 20;
+    loop {
+        match fs::rename(tmp, abs) {
+            // 5: access denied, 32: in use by another process
+            Err(e) if cfg!(windows) && matches!(e.raw_os_error(), Some(5 | 32)) && start.elapsed() < PATIENCE => {
+                std::thread::sleep(std::time::Duration::from_millis(pause));
+                pause = (pause * 2).min(250);
+            }
+            done => return done,
+        }
+    }
 }
 
 /// `main.tex` → `main.tex.<pid>-<n>.vexeltex-tmp`, unique within this run.
@@ -904,6 +925,29 @@ mod tests {
         assert_eq!(some.len(), 6, "everything at the top is there");
         assert_eq!(some[5].name, "zz.tex");
         assert!((20..=30).contains(&count_nodes(&some)), "{}", count_nodes(&some));
+        fs::remove_dir_all(root).ok();
+    }
+
+    /// TeX has the chapter open while it typesets it; saving waits for it.
+    #[cfg(windows)]
+    #[test]
+    fn saving_waits_for_a_program_that_reads_the_file() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let root = std::env::temp_dir().join(format!("vexeltex-busy-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        write_text(&root, "ch.tex", "old").unwrap();
+        // As C programs open files: others may read and write, but not replace it.
+        let file = fs::OpenOptions::new().read(true).share_mode(1 | 2).open(root.join("ch.tex")).unwrap();
+        fs::write(root.join("new.tmp"), "x").unwrap();
+        let refused = fs::rename(root.join("new.tmp"), root.join("ch.tex")).unwrap_err();
+        assert_eq!(refused.raw_os_error(), Some(5), "the error a single try gives");
+        let reader = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(900));
+            drop(file);
+        });
+        write_text(&root, "ch.tex", "new").unwrap();
+        reader.join().unwrap();
+        assert_eq!(fs::read_to_string(root.join("ch.tex")).unwrap(), "new");
         fs::remove_dir_all(root).ok();
     }
 }

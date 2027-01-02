@@ -7,7 +7,7 @@ import {
   dropCursor, rectangularSelection, highlightSpecialChars, hoverTooltip,
   closeHoverTooltips,
 } from "@codemirror/view";
-import { defaultKeymap, history, historyKeymap, indentWithTab, isolateHistory } from "@codemirror/commands";
+import { defaultKeymap, toggleComment, history, historyKeymap, indentWithTab, isolateHistory } from "@codemirror/commands";
 import { StreamLanguage, bracketMatching, syntaxHighlighting, HighlightStyle, indentOnInput, foldGutter, foldKeymap } from "@codemirror/language";
 import { stex } from "@codemirror/legacy-modes/mode/stex";
 import { search, searchKeymap, highlightSelectionMatches } from "@codemirror/search";
@@ -26,6 +26,23 @@ import type { Diagnostic, ProjectRefs, ZoteroFound } from "../types";
 import { mathHover } from "./mathHover";
 import { spellChecking, recheckSpelling, spellMenuAtCursor, type SpellHost } from "./spell";
 import { emphasisMarks, toggleEmphasis, type Emphasis } from "./emphasis";
+
+/** Comments out the lines of the selection (or the cursor's line), or takes the comment off again. */
+export function toggleCommentLines(view: EditorView) {
+  toggleComment(view);
+  view.focus();
+}
+
+/** Whether the selected lines are commented out already, by the rules of the file. */
+export function isCommented(view: EditorView, path: string): boolean {
+  const { from, to } = view.state.selection.main;
+  const doc = view.state.doc;
+  const text = doc.sliceString(doc.lineAt(from).from, doc.lineAt(to).to).trim();
+  if (!text) return false;
+  if (isMarkdown(path)) return text.startsWith("<!--") && text.endsWith("-->");
+  const mark = isTypst(path) ? "//" : "%";
+  return text.split("\n").every((l) => !l.trim() || l.trim().startsWith(mark));
+}
 
 /** Mod+B / Mod+I: bold or italic around every selection (one undo step). False: not a file for it. */
 export function emphasize(view: EditorView, path: string, kind: Emphasis): boolean {
@@ -63,6 +80,8 @@ export interface EditorHost extends SpellHost {
   removeLine?(path: string, line: number): void;
   /** The document's own math commands, as KaTeX macros, for the formula preview on hover. */
   mathMacros?(path: string): Record<string, string>;
+  /** Right-click: the menu with cut, copy, paste, comment … */
+  contextMenu?(x: number, y: number, view: EditorView): void;
   /** Opens the formula builder on the formula at `pos` (the button under the preview on hover). */
   editFormula?(view: EditorView, pos: number): void;
   formulaShortcut?: string;
@@ -569,6 +588,19 @@ export function createEditor(parent: HTMLElement, host: EditorHost, opts: Editor
     latexLinter(host, () => current), lintGutter(), packageHover,
     /\.(tex|ltx)$/i.test(path) || isMarkdown(path) ? mathHover({ ranges: rangesOf(path), macros: () => host.mathMacros?.(current) ?? {}, edit: host.editFormula ? { run: (v, pos) => host.editFormula!(v, pos), shortcut: host.formulaShortcut ?? "" } : undefined }) : [], syncClick(host, () => current),
     /\.(tex|ltx)$/i.test(path) ? spellChecking(host, () => current) : [],
+    // After the spell checker: on a misspelled word its suggestions come first.
+    EditorView.domEventHandlers({
+      contextmenu(e, v) {
+        if (!host.contextMenu) return false;
+        const pos = v.posAtCoords({ x: e.clientX, y: e.clientY });
+        const sel = v.state.selection.main;
+        // What is selected stays selected; elsewhere the cursor goes to the click.
+        if (pos != null && (sel.empty || pos < sel.from || pos > sel.to)) v.dispatch({ selection: { anchor: pos } });
+        e.preventDefault();
+        host.contextMenu(e.clientX, e.clientY, v);
+        return true;
+      },
+    }),
     wrapC.of(opts.wrap ? EditorView.lineWrapping : []),
     fontC.of(fontTheme(opts.fontSize)),
     // Mod+B / Mod+I, before the keymap (Mod-i is "select the syntax around" there). Not

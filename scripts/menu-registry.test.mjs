@@ -45,7 +45,7 @@ test("command ids named in menu.rs exist", () => {
 
 test("every ⌘ shortcut becomes a macOS key equivalent", () => {
   // Keys `mac_accelerator` in menu.rs turns into an accelerator.
-  const keyOk = (k) => /^[A-Za-z0-9]$/.test(k) || ["Enter", "=", "-", ",", "."].includes(k);
+  const keyOk = (k) => /^[A-Za-z0-9]$/.test(k) || ["Enter", "=", "-", ",", ".", "/"].includes(k);
   for (const { id, shortcut } of commands) {
     if (!shortcut?.includes("Mod")) continue;
     const parts = shortcut.split("+");

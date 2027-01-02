@@ -310,7 +310,7 @@ pub fn mac_accelerator(shortcut: &str) -> Option<String> {
         return None;
     }
     let key_ok = match key {
-        "Enter" | "=" | "-" | "," | "." => true,
+        "Enter" | "=" | "-" | "," | "." | "/" => true,
         k => k.len() == 1 && k.chars().all(|c| c.is_ascii_alphanumeric()),
     };
     key_ok.then(|| format!("{}+{}", out.join("+"), key.to_ascii_uppercase()))
@@ -362,6 +362,7 @@ pub fn gtk_accelerator(label: &str) -> Option<String> {
         "+" => "plus".to_string(),
         "," => "comma".to_string(),
         "." => "period".to_string(),
+        "/" => "slash".to_string(),
         k if k.len() == 1 && k.chars().all(|c| c.is_ascii_alphanumeric()) => k.to_ascii_lowercase(),
         k if k.len() > 1 && k.starts_with('F') && k[1..].parse::<u8>().is_ok() => k.to_string(),
         _ => return None,

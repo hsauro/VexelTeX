@@ -1032,3 +1032,45 @@ test("A restart goes on where one was: project, tabs, the one in front and the c
   assert.deepEqual(errors, []);
   await page.context().close();
 });
+
+test("Right-click in the text: comment out and uncomment, by the rules of the file", async () => {
+  const page = await open();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.evaluate(() => window.__mock.externalEdit("notes.md", "One.\n\nTwo lines\nof text.\n"));
+  const text = () => page.evaluate(() => window.__vexeltex.editor.view.state.doc.toString());
+  const write = async (path, doc, from, to) => {
+    await page.evaluate(async ([path, doc]) => { await window.__vexeltex.openFile(path); const { view } = window.__vexeltex.editor; view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: doc } }); }, [path, doc]);
+    await page.evaluate(([from, to]) => { const { view } = window.__vexeltex.editor; const d = view.state.doc.toString(); view.dispatch({ selection: { anchor: d.indexOf(from), head: d.indexOf(to) + to.length } }); view.focus(); }, [from, to]);
+  };
+  const rightClick = async (word) => {
+    const [x, y] = await page.evaluate((w) => { const { view } = window.__vexeltex.editor; const c = view.coordsAtPos(view.state.doc.toString().indexOf(w) + 1); return [c.left, (c.top + c.bottom) / 2]; }, word);
+    await page.mouse.click(x, y, { button: "right" });
+  };
+  const item = (name) => page.locator(".menu button, [role=menuitem]", { hasText: name }).first();
+
+  await write("main.tex", "alpha\nbeta\ngamma\n", "alpha", "beta");
+  await rightClick("beta");
+  await item("Comment out").waitFor();
+  assert.ok(await item("Copy").isEnabled());
+  await item("Comment out").click();
+  assert.equal(await text(), "% alpha\n% beta\ngamma\n");
+  await rightClick("beta");
+  await item("Uncomment").click();
+  assert.equal(await text(), "alpha\nbeta\ngamma\n");
+  // Somewhere else: the line that was clicked.
+  await rightClick("gamma");
+  await item("Comment out").click();
+  assert.equal(await text(), "alpha\nbeta\n% gamma\n");
+
+  await write("notes.md", "One.\n\nTwo lines\nof text.\n", "Two", "text.");
+  await rightClick("lines");
+  await item("Comment out").click();
+  assert.equal(await text(), "One.\n\n<!-- Two lines\nof text. -->\n");
+  await rightClick("lines");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+/");
+  assert.equal(await text(), "One.\n\nTwo lines\nof text.\n");
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});

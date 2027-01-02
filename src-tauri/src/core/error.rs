@@ -71,7 +71,7 @@ impl AppError {
                 "The file or folder doesn't exist (anymore). It may have been moved, renamed or deleted outside VexelTeX — refresh the file tree."
             }
             io::ErrorKind::PermissionDenied => {
-                "Your user account isn't allowed to access this location. Check the folder permissions, or close other programs (e.g. a PDF viewer) that may lock the file."
+                "Another program probably has it open (a PDF viewer, a virus scanner). Close it there and try again. If nothing has it open, check the permissions of the folder."
             }
             io::ErrorKind::AlreadyExists => "Something with this name already exists. Choose a different name.",
             io::ErrorKind::InvalidData => "The file isn't valid UTF-8 text. VexelTeX can only edit text files; binary files (images, PDFs) can be used from LaTeX but not edited.",

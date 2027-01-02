@@ -15,7 +15,7 @@ import { mcp, disconnectAgents } from "./mcp.svelte";
 import { platform, isCompact } from "./platform.svelte";
 import { zotero, citeFromZotero, addMissingCited, zoteroReachable } from "./zotero.svelte";
 import { openProjectSearch } from "./search.svelte";
-import { emphasize } from "./latex/editor";
+import { emphasize, toggleCommentLines } from "./latex/editor";
 import { emphasisMarks, type Emphasis } from "./latex/emphasis";
 
 export const ui = $state({
@@ -108,6 +108,9 @@ function toggleTabFocus() {
   ws.editor.view.focus();
 }
 
+/** A file whose comments the editor knows is in front. */
+const canComment = () => ws.editor != null && /\.(tex|ltx|sty|cls|bib|typ|md|markdown)$/i.test(ws.active ?? "") && ws.tabs.some((t) => t.path === ws.active && t.kind === "text");
+
 /** A file with bold and italic markup (LaTeX, Typst) is in front. */
 const canEmphasize = () => ws.editor != null && ws.active != null && ws.tabs.some((t) => t.path === ws.active && t.kind === "text") && emphasisMarks(ws.active, "bold") != null;
 function emphasizeActive(kind: Emphasis) {
@@ -157,6 +160,7 @@ export const commands: Command[] = [
   { id: "showInPdf", keywords: "synctex forward search sync jump pdf", title: `Show in PDF (jump from the cursor; or ${isMac ? "⌘" : "Ctrl"}+click in the editor)`, group: "Edit", when: () => ws.project != null && ws.tabs.some((t) => t.path === ws.active && t.kind === "text"), run: () => ws.showInPdf() },
   { id: "tabFocus", keywords: "accessibility keyboard tab indent focus escape trap", title: "Tab key moves focus out of the editor (toggle; once: Esc, then Tab)", group: "Edit", when: () => ws.editor != null && ws.tabs.some((t) => t.path === ws.active && t.kind === "text"), run: () => toggleTabFocus() },
   { id: "find", keywords: "search replace", title: "Find / replace in file", group: "Edit", shortcut: "Mod+F", when: () => ws.active != null, run: () => { if (ws.editor) openSearchPanel(ws.editor.view); } },
+  { id: "comment", keywords: "uncomment disable hide lines percent auskommentieren", title: "Comment out / uncomment", group: "Edit", shortcut: "Mod+/", when: () => canComment(), run: () => { if (ws.editor) toggleCommentLines(ws.editor.view); } },
   { id: "bold", keywords: "strong fett textbf emphasis format", title: "Bold", group: "Edit", shortcut: "Mod+B", when: canEmphasize, run: () => emphasizeActive("bold") },
   { id: "italic", keywords: "emphasis kursiv emph format", title: "Italic", group: "Edit", shortcut: "Mod+I", when: canEmphasize, run: () => emphasizeActive("italic") },
   { id: "formula", keywords: "equation math formula symbol greek fraction root integral sum matrix gleichung formel bruch wurzel", title: "Insert or edit formula…", group: "Edit", shortcut: "Alt+=", when: formulaEditorOpen, run: () => (ui.formula = true) },

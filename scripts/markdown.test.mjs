@@ -91,3 +91,10 @@ test("highlighting: formulas, directives, boxes, code, emphasis", () => {
   has("[[fb-loop]]", "atom");
   assert.ok(!t.some(([a]) => a.includes("5") || a.includes("snake")), "a price and a name with underscores are plain text");
 });
+
+test("highlighting: a comment over several lines, and what follows it", () => {
+  const t = tokens("a <!-- one $x$\n\n@goto two --> **b**\n$y$");
+  assert.deepEqual(t.filter(([, s]) => s === "comment").map(([x]) => x), ["<!-- one $x$", "@goto two -->"]);
+  assert.ok(t.some(([x, s]) => x === "**b**" && s === "strong"));
+  assert.ok(t.some(([x, s]) => x === "y" && s === "variableName.special"));
+});

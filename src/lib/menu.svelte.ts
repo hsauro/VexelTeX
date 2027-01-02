@@ -100,7 +100,7 @@ function runMenuItem(id: string) {
 type TextField = HTMLInputElement | HTMLTextAreaElement;
 
 /** Undo, copy, paste … for the editor or the focused text field, like the keyboard shortcuts. */
-async function editAction(action: string) {
+export async function editAction(action: string) {
   const el = document.activeElement as HTMLElement | null;
   const view = ws.editor?.view;
   if (view && el && view.dom.contains(el)) {

@@ -10,6 +10,8 @@ interface State {
   /** The fence that ends the code block we are in. */
   fence: string | null;
   math: "$" | "$$" | null;
+  /** Inside `<!-- … -->`. */
+  comment: boolean;
   /** Front matter (`---` … `---`) at the top of the file. */
   front: "possible" | "inside" | "done";
 }
@@ -35,7 +37,7 @@ function opensMath(stream: StringStream): boolean {
 
 export const markdown: StreamParser<State> = {
   name: "markdown",
-  startState: () => ({ fence: null, math: null, front: "possible" }),
+  startState: () => ({ fence: null, math: null, comment: false, front: "possible" }),
   copyState: (s) => ({ ...s }),
   blankLine(state) {
     // A formula inside a paragraph ends with it.
@@ -63,6 +65,11 @@ export const markdown: StreamParser<State> = {
       return "string";
     }
     if (state.math) return mathToken(stream, state);
+    if (state.comment || stream.match("<!--")) {
+      state.comment = !stream.match(/^.*?-->/);
+      if (state.comment) stream.skipToEnd();
+      return "comment";
+    }
 
     if (stream.sol()) {
       const fence = stream.string.match(/^\s*(`{3,}|~{3,})/);
@@ -96,7 +103,6 @@ export const markdown: StreamParser<State> = {
       state.math = "$";
       return "keyword";
     }
-    if (stream.match(/^<!--.*?-->/)) return "comment";
     if (stream.match(/^\*\*(?=\S)[^*]*\S?\*\*/) || stream.match(/^__(?=\S)[^_]*__/)) return "strong";
     if (stream.match(/^\*(?=[^\s*])[^*]*[^\s*]\*/) || stream.match(/^\*[^\s*]\*/)) return "emphasis";
     if (stream.match(/^!?\[[^\]]*\]\([^)]*\)/)) return "tagName";
@@ -105,4 +111,5 @@ export const markdown: StreamParser<State> = {
     stream.next();
     return null;
   },
+  languageData: { commentTokens: { block: { open: "<!--", close: "-->" } } },
 };
